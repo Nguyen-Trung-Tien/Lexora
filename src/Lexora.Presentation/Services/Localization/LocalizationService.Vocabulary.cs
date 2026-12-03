@@ -8,7 +8,6 @@ public partial class LocalizationService
         // Vocabulary — vi-VN (Tiếng Việt)
         // ==========================================
         vi["Vocab_DidYouMean"] = "Có phải bạn muốn tìm:";
-        vi["Vocab_ApplyTypo"] = "Áp dụng";
         // Vocabulary Hub
         vi["Vocab_Title"] = "Kho Từ Vựng";
         vi["Vocab_ViewList"] = "Danh sách từ";
@@ -25,14 +24,10 @@ public partial class LocalizationService
         vi["Vocab_ImportCsv"] = "Nhập từ file CSV...";
         vi["Vocab_ImportTxt"] = "Nhập từ file TXT...";
         vi["Vocab_TopicFilter"] = "Chủ đề / Bài học";
-        vi["Vocab_LevelFilter"] = "Trình độ CEFR";
-        vi["Vocab_PosFilter"] = "Từ loại";
         vi["Vocab_ExamFilter"] = "Kỳ thi mục tiêu";
-        vi["Vocab_StatusFilter"] = "Trạng thái ôn tập";
         vi["Vocab_Export"] = "Xuất dữ liệu";
         vi["Vocab_ExportAll"] = "Xuất đầy đủ dữ liệu từ vựng";
         vi["Vocab_ExportVocabOnly"] = "Xuất chỉ Từ vựng & Nghĩa";
-        vi["Vocab_ExportVocabOnly_Desc"] = "Chỉ xuất danh sách từ và định nghĩa, không kèm ngữ pháp hay dữ liệu học khác";
         vi["Vocab_ExportVocabOnlyJson"] = "JSON (Chỉ từ vựng & nghĩa)";
         vi["Vocab_ExportVocabOnlyCsv"] = "CSV (Chỉ từ vựng & nghĩa)";
         vi["Vocab_ExportVocabOnlyTxt"] = "TXT / Flashcard (Chỉ từ vựng & nghĩa)";
@@ -48,12 +43,7 @@ public partial class LocalizationService
         vi["Vocab_AssignToTopicTitle"] = "Gán từ vựng vào chủ đề";
         vi["Vocab_AssignToTopicPrompt"] = "Chọn chủ đề để gán {0} từ vựng đã chọn:";
         vi["Vocab_AssignSuccess"] = "Đã gán {0} từ vựng vào chủ đề \"{1}\"";
-        vi["Vocab_UnassignSuccess"] = "Đã bỏ gán {0} từ vựng khỏi chủ đề";
-        vi["Vocab_ManageWords"] = "Quản lý từ trong chủ đề";
-        vi["Vocab_UnassignFromUnit"] = "Bỏ khỏi chủ đề này";
         vi["Vocab_BulkDeleteProgress"] = "Đang xóa {0}/{1} từ vựng...";
-        vi["Vocab_DeleteCancelledTitle"] = "Thao tác đã hủy";
-        vi["Vocab_DeleteCancelledMsg"] = "Đã hủy thao tác xóa. Dữ liệu đã được bảo toàn nguyên vẹn.";
         vi["Vocab_BulkDeleteSuccessMsg"] = "Đã xóa an toàn {0} từ vựng.";
         vi["Vocab_ConfirmBulkDeleteTitle"] = "Xác nhận xóa nhiều từ vựng";
         vi["Vocab_ConfirmBulkDeleteMsg"] = "Bạn có chắc chắn muốn xóa vĩnh viễn {0} từ vựng đã chọn? Thao tác này sẽ xóa đồng thời các định nghĩa, ví dụ và thẻ ôn tập liên quan.";
@@ -65,17 +55,12 @@ public partial class LocalizationService
         vi["Vocab_NoTopicsSelected"] = "Vui lòng chọn ít nhất một chủ đề để xóa.";
         vi["Vocab_NoTopicsAvailable"] = "Không có chủ đề nào khả dụng.";
         vi["Vocab_UnitNotFoundOrDeleted"] = "Chủ đề này không tồn tại hoặc vừa bị xóa.";
-        vi["Vocab_CannotDeleteGeneralUnit"] = "Chủ đề chung của hệ thống không thể bị xóa.";
         vi["Vocab_SelectedUnitsCount"] = "Đã chọn {0} chủ đề";
         vi["TopicEditor_TitleEdit"] = "Chỉnh sửa chủ đề";
         vi["Vocab_Import"] = "Nhập dữ liệu";
         vi["Vocab_ImportFailed"] = "Lỗi nhập từ vựng: {0}";
-        vi["Vocab_WordAlreadyExists"] = "Từ vựng '{0}' đã tồn tại trong kho từ vựng.";
         vi["Vocab_SmartImport"] = "Nhập thông minh...";
         vi["Vocab_SortBy"] = "Sắp xếp theo";
-        vi["Vocab_SortDefault"] = "Mặc định (Mới nhất)";
-        vi["Vocab_SortAlpha"] = "Bảng chữ cái (A - Z)";
-        vi["Vocab_SortDueDate"] = "Ưu tiên cần ôn";
         vi["Vocab_SortTermAsc"] = "Từ vựng (A - Z)";
         vi["Vocab_SortTermDesc"] = "Từ vựng (Z - A)";
         vi["Vocab_SortLevelAsc"] = "Trình độ CEFR (A1 - C2)";
@@ -86,21 +71,9 @@ public partial class LocalizationService
         vi["Vocab_SortMultiPos"] = "Từ đa dạng (Đa từ loại trước)";
         vi["Vocab_SortRelevance"] = "Độ liên quan cao nhất";
         vi["Vocab_RelatedTitle"] = "Từ vựng liên quan & Gợi ý";
-        vi["Vocab_RelatedSubtitle"] = "Đồng nghĩa, họ từ, cụm từ và chủ đề tương quan";
-        vi["Vocab_TabSynonyms"] = "Đồng nghĩa";
-        vi["Vocab_TabAntonyms"] = "Trái nghĩa";
-        vi["Vocab_TabWordFamily"] = "Họ từ";
-        vi["Vocab_TabCollocations"] = "Cụm từ";
-        vi["Vocab_TabSameTopic"] = "Cùng chủ đề";
-        vi["Vocab_TabAll"] = "Tất cả";
-        vi["Vocab_NoSuggestionsFound"] = "Chưa có gợi ý liên quan cho từ này";
-        vi["Vocab_RelevanceScore"] = "Độ khớp";
         vi["Vocab_TagIdiom"] = "Thành ngữ (Idiom)";
         vi["Vocab_TagPhrasalVerb"] = "Cụm động từ";
-        vi["Vocab_TagNounPhrase"] = "Cụm danh từ";
         vi["Vocab_MultiPosBadge"] = "Đa từ loại";
-        vi["Vocab_AllPartsOfSpeechTitle"] = "Các góc từ loại của mục từ này:";
-        vi["Vocab_BulkDeleteSuccess"] = "Đã xóa thành công {0} từ vựng.";
         vi["Vocab_AllTopics"] = "Tất cả chủ đề";
         vi["Vocab_AllLevels"] = "Tất cả trình độ";
         vi["Vocab_AllPos"] = "Tất cả từ loại";
@@ -111,22 +84,14 @@ public partial class LocalizationService
         vi["Vocab_NextPage"] = "Trang sau";
         vi["Vocab_FirstPage"] = "Trang đầu";
         vi["Vocab_LastPage"] = "Trang cuối";
-        vi["Vocab_PageSize"] = "Số lượng/trang:";
         vi["Vocab_PageSizeSuffix"] = "/ trang";
-        vi["Vocab_PageDisplay"] = "Trang {0} / {1}";
-        vi["Vocab_PageSummary"] = "Hiển thị {0}-{1} / {2} từ";
         vi["Vocab_EmptyTitle"] = "Không tìm thấy từ vựng nào";
         vi["Vocab_EmptySubtitle"] = "Thử xóa bộ lọc tìm kiếm hoặc thêm từ vựng mới để bắt đầu học tập.";
         vi["Vocab_SelectPromptTitle"] = "Chọn một từ vựng";
         vi["Vocab_SelectPromptSubtitle"] = "Chọn một từ bên trái để xem phát âm chuẩn UK/US, định nghĩa chi tiết Oxford/Cambridge và ví dụ ngữ cảnh.";
-        vi["Vocab_DefinitionVi"] = "Định nghĩa Tiếng Việt";
-        vi["Vocab_DefinitionEn"] = "Định nghĩa Tiếng Anh";
-        vi["Vocab_Examples"] = "Câu ví dụ thực tế";
         vi["Vocab_Notes"] = "Ghi chú & Cụm từ đi kèm";
-        vi["Vocab_Sm2Status"] = "Trạng thái thuật toán SM-2";
         vi["Vocab_EaseFactor"] = "Hệ số dễ (EF)";
         vi["Vocab_Interval"] = "Khoảng lặp";
-        vi["Vocab_NextReview"] = "Lần ôn tiếp";
         // Quick Filter Chips
         vi["Vocab_FilterAll"] = "Tất cả";
         vi["Vocab_FilterDueToday"] = "Cần ôn hôm nay";
@@ -137,11 +102,6 @@ public partial class LocalizationService
         vi["Vocab_FilterNew"] = "Từ mới";
         // Memory Strength & Ebbinghaus Retention
         vi["Vocab_MemoryStrength"] = "Sức bền trí nhớ (Ebbinghaus)";
-        vi["Vocab_RetentionGood"] = "Trí nhớ rất tốt";
-        vi["Vocab_RetentionFair"] = "Trí nhớ trung bình";
-        vi["Vocab_RetentionPoor"] = "Trí nhớ suy giảm (Cần ôn ngay)";
-        vi["Vocab_NextDueIn"] = "Hạn ôn tiếp:";
-        vi["Vocab_DueNow"] = "Đã đến hạn ôn tập!";
         vi["Vocab_LapsesCount"] = "Số lần quên:";
         vi["Vocab_TotalReviewsCount"] = "Lượt ôn tập:";
         vi["Vocab_OpenKnowledgeGraphPopup"] = "Xem nhanh đồ thị";
@@ -158,15 +118,12 @@ public partial class LocalizationService
         vi["TopicIcon_Goal"] = "Mục tiêu & Quan trọng";
         vi["TopicIcon_Chat"] = "Giao tiếp & Hội thoại";
         vi["TopicIcon_Health"] = "Y tế & Sức khỏe";
-        vi["Vocab_EmptyDetailTitle"] = "Chọn một từ vựng";
-        vi["Vocab_EmptyDetailSubtitle"] = "Chọn một từ vựng bên trái để xem đầy đủ định nghĩa, ngữ cảnh và câu ví dụ minh họa.";
         // Topic Editor Dialog
         vi["TopicEditor_TitleAdd"] = "Tạo chủ đề từ vựng mới";
         vi["TopicEditor_Save"] = "Lưu chủ đề";
         vi["TopicEditor_Cancel"] = "Hủy bỏ";
         vi["TopicEditor_ValidationTitle"] = "Lỗi kiểm tra dữ liệu";
         vi["TopicEditor_ErrNameRequired"] = "Vui lòng nhập tên chủ đề từ vựng.";
-        vi["TopicEditor_ErrNameDuplicate"] = "Chủ đề với tên này đã tồn tại.";
         vi["TopicEditor_HeaderName"] = "Tên chủ đề *";
         vi["TopicEditor_PlaceholderName"] = "Ví dụ: Business & Negotiations, Travel, Technology...";
         vi["TopicEditor_HeaderDesc"] = "Mô tả chủ đề";
@@ -176,11 +133,6 @@ public partial class LocalizationService
         vi["Vocab_UnitsHeaderTitle"] = "Chủ đề & Bài học (Context Units)";
         vi["Vocab_UnitsHeaderDesc"] = "Nhóm từ vựng theo ngữ cảnh thực tế và chủ điểm giao tiếp";
         vi["Vocab_UnitsCount"] = "chủ đề";
-        vi["Vocab_UnitAddWord"] = "Thêm từ";
-        vi["Vocab_UnitAddWordTooltip"] = "Thêm từ vựng mới vào chủ đề này";
-        vi["Vocab_UnitViewWords"] = "Xem từ";
-        vi["Vocab_UnitReview"] = "Ôn tập";
-        vi["Vocab_UnitQuiz"] = "Kiểm tra";
         vi["Vocab_EmptyUnitsTitle"] = "Không tìm thấy chủ đề nào phù hợp";
         vi["Vocab_EmptyUnitsSubtitle"] = "Thêm từ vựng có gắn thẻ chủ đề hoặc tạo chủ đề mới để bắt đầu học theo ngữ cảnh.";
         // Vocabulary Status Notifications
@@ -197,24 +149,11 @@ public partial class LocalizationService
         vi["Vocab_ContextualExamples"] = "Ví dụ theo ngữ cảnh:";
         vi["Vocab_WordsSuffix"] = "từ";
         vi["Vocab_MasteryLevel"] = "Mức độ thành thạo";
-        vi["Vocab_StatusMasteredCount"] = "thành thạo";
-        vi["Vocab_StatusLearningCount"] = "đang học";
-        vi["Vocab_BtnViewUnit"] = "Xem chi tiết";
-        vi["Vocab_BtnAddWordToUnit"] = "+ Thêm từ";
-        vi["Vocab_BtnReviewUnit"] = "Ôn tập";
-        vi["Vocab_BtnQuizUnit"] = "Kiểm tra";
         vi["Vocab_DeleteTitle"] = "Xóa từ vựng";
         vi["Vocab_DeleteConfirm"] = "Bạn có chắc chắn muốn xóa từ '{0}'? Hành động này không thể hoàn tác.";
         vi["Vocab_ExportCompleteTitle"] = "Xuất dữ liệu hoàn tất";
         vi["Vocab_ExportCompleteMsg"] = "Đã xuất {0} từ vựng sang {1} thành công.";
-        vi["Vocab_ImportJsonTitle"] = "Nhập từ vựng (JSON)";
-        vi["Vocab_ImportCsvTitle"] = "Nhập từ vựng (CSV)";
-        vi["Vocab_ImportTxtTitle"] = "Nhập từ vựng (TXT)";
-        vi["Vocab_ImportPastePlaceholderJson"] = "Dán nội dung JSON vào đây hoặc để trống để chọn tệp...";
-        vi["Vocab_ImportPastePlaceholderCsv"] = "Dán nội dung CSV vào đây hoặc để trống để chọn tệp...";
-        vi["Vocab_ImportPastePlaceholderTxt"] = "Dán nội dung TXT vào đây hoặc để trống để chọn tệp...";
         vi["Vocab_ExportFailedTitle"] = "Lỗi xuất dữ liệu";
-        vi["Vocab_ImportFailedTitle"] = "Lỗi nhập dữ liệu";
         vi["Vocab_ExportFailed"] = "Xuất dữ liệu thất bại";
         vi["Vocab_TopicAdded"] = "Đã tạo chủ đề \"{0}\" thành công.";
         // Newly Added Vocabulary
@@ -233,7 +172,6 @@ public partial class LocalizationService
         vi["Vocab_ErrorMarkStatus"] = "Lỗi đánh dấu từ";
         vi["Vocab_MarkRemembered"] = "Đã đánh dấu nhớ";
         vi["Vocab_MarkNotRemembered"] = "Đã đánh dấu chưa nhớ";
-        vi["Vocab_ImportSummaryFormat"] = "Đã nhập: {0} từ\nBỏ qua: {1} từ\nLỗi: {2}";
         vi["Vocab_NoWordsInUnitTitle"] = "Chưa có từ vựng";
         vi["Vocab_NoWordsInUnitTestMsg"] = "Chủ đề '{0}' chưa có từ vựng nào để làm bài kiểm tra.";
         vi["Vocab_NoWordsInUnitReviewMsg"] = "Chủ đề '{0}' chưa có từ vựng nào để luyện ngắt quãng.";
@@ -250,7 +188,6 @@ public partial class LocalizationService
         // Vocabulary — en-US (English)
         // ==========================================
         en["Vocab_DidYouMean"] = "Did you mean:";
-        en["Vocab_ApplyTypo"] = "Apply";
         // Vocabulary Hub
         en["Vocab_Title"] = "Vocabulary Hub";
         en["Vocab_ViewList"] = "Word List";
@@ -267,14 +204,10 @@ public partial class LocalizationService
         en["Vocab_ImportCsv"] = "Import from CSV...";
         en["Vocab_ImportTxt"] = "Import from TXT...";
         en["Vocab_TopicFilter"] = "Unit / Topic";
-        en["Vocab_LevelFilter"] = "CEFR Level";
-        en["Vocab_PosFilter"] = "Part of Speech";
         en["Vocab_ExamFilter"] = "Exam Target";
-        en["Vocab_StatusFilter"] = "Review Status";
         en["Vocab_Export"] = "Export Data";
         en["Vocab_ExportAll"] = "Export Full Vocabulary Data";
         en["Vocab_ExportVocabOnly"] = "Export Vocabulary & Meanings Only";
-        en["Vocab_ExportVocabOnly_Desc"] = "Export only terms and definitions without grammar or study metadata";
         en["Vocab_ExportVocabOnlyJson"] = "JSON (Vocab & meanings only)";
         en["Vocab_ExportVocabOnlyCsv"] = "CSV (Vocab & meanings only)";
         en["Vocab_ExportVocabOnlyTxt"] = "TXT / Flashcard (Vocab & meanings only)";
@@ -290,12 +223,7 @@ public partial class LocalizationService
         en["Vocab_AssignToTopicTitle"] = "Assign Words to Topic";
         en["Vocab_AssignToTopicPrompt"] = "Select topic to assign {0} selected words to:";
         en["Vocab_AssignSuccess"] = "Successfully assigned {0} words to \"{1}\"";
-        en["Vocab_UnassignSuccess"] = "Successfully unassigned {0} words from topic";
-        en["Vocab_ManageWords"] = "Manage Words in Topic";
-        en["Vocab_UnassignFromUnit"] = "Remove from this topic";
         en["Vocab_BulkDeleteProgress"] = "Deleting {0}/{1} words...";
-        en["Vocab_DeleteCancelledTitle"] = "Operation Cancelled";
-        en["Vocab_DeleteCancelledMsg"] = "Deletion cancelled. Data has been safely rolled back.";
         en["Vocab_BulkDeleteSuccessMsg"] = "Successfully deleted {0} words.";
         en["Vocab_ConfirmBulkDeleteTitle"] = "Confirm Bulk Deletion";
         en["Vocab_ConfirmBulkDeleteMsg"] = "Are you sure you want to permanently delete {0} selected words? This will also remove their meanings, examples, and review cards.";
@@ -307,17 +235,12 @@ public partial class LocalizationService
         en["Vocab_NoTopicsSelected"] = "Please select at least one topic to delete.";
         en["Vocab_NoTopicsAvailable"] = "No topics available.";
         en["Vocab_UnitNotFoundOrDeleted"] = "This topic does not exist or was recently deleted.";
-        en["Vocab_CannotDeleteGeneralUnit"] = "System General Context cannot be deleted.";
         en["Vocab_SelectedUnitsCount"] = "Selected {0} topic(s)";
         en["TopicEditor_TitleEdit"] = "Edit Topic";
         en["Vocab_Import"] = "Import Data";
         en["Vocab_ImportFailed"] = "Vocabulary import failed: {0}";
-        en["Vocab_WordAlreadyExists"] = "Word '{0}' already exists in vocabulary.";
         en["Vocab_SmartImport"] = "Smart Import...";
         en["Vocab_SortBy"] = "Sort by";
-        en["Vocab_SortDefault"] = "Default (Newest)";
-        en["Vocab_SortAlpha"] = "Alphabetical (A - Z)";
-        en["Vocab_SortDueDate"] = "Sort by Due Date";
         en["Vocab_SortTermAsc"] = "Term (A - Z)";
         en["Vocab_SortTermDesc"] = "Term (Z - A)";
         en["Vocab_SortLevelAsc"] = "CEFR Level (A1 - C2)";
@@ -328,21 +251,9 @@ public partial class LocalizationService
         en["Vocab_SortMultiPos"] = "Multi-Category Words First";
         en["Vocab_SortRelevance"] = "Highest Relevance";
         en["Vocab_RelatedTitle"] = "Related Vocabulary & Suggestions";
-        en["Vocab_RelatedSubtitle"] = "Synonyms, word family, collocations and related topics";
-        en["Vocab_TabSynonyms"] = "Synonyms";
-        en["Vocab_TabAntonyms"] = "Antonyms";
-        en["Vocab_TabWordFamily"] = "Word Family";
-        en["Vocab_TabCollocations"] = "Phrases & Collocations";
-        en["Vocab_TabSameTopic"] = "Same Topic";
-        en["Vocab_TabAll"] = "All";
-        en["Vocab_NoSuggestionsFound"] = "No related suggestions found for this word";
-        en["Vocab_RelevanceScore"] = "Relevance";
         en["Vocab_TagIdiom"] = "Idiom";
         en["Vocab_TagPhrasalVerb"] = "Phrasal Verb";
-        en["Vocab_TagNounPhrase"] = "Noun Phrase";
         en["Vocab_MultiPosBadge"] = "Multi-POS";
-        en["Vocab_AllPartsOfSpeechTitle"] = "Parts of speech for this entry:";
-        en["Vocab_BulkDeleteSuccess"] = "Successfully deleted {0} vocabulary word(s).";
         en["Vocab_AllTopics"] = "All Topics";
         en["Vocab_AllLevels"] = "All CEFR Levels";
         en["Vocab_AllPos"] = "All Parts of Speech";
@@ -353,22 +264,14 @@ public partial class LocalizationService
         en["Vocab_NextPage"] = "Next page";
         en["Vocab_FirstPage"] = "First page";
         en["Vocab_LastPage"] = "Last page";
-        en["Vocab_PageSize"] = "Per page:";
         en["Vocab_PageSizeSuffix"] = "/ page";
-        en["Vocab_PageDisplay"] = "Page {0} of {1}";
-        en["Vocab_PageSummary"] = "Showing {0}-{1} of {2} words";
         en["Vocab_EmptyTitle"] = "No vocabulary found";
         en["Vocab_EmptySubtitle"] = "Try clearing your search filters or add a new word to get started.";
         en["Vocab_SelectPromptTitle"] = "Select a Word";
         en["Vocab_SelectPromptSubtitle"] = "Choose a word on the left to inspect Oxford/Cambridge definitions, phonetics, audio, and examples.";
-        en["Vocab_DefinitionVi"] = "Vietnamese Definition";
-        en["Vocab_DefinitionEn"] = "English Definition";
-        en["Vocab_Examples"] = "Contextual Examples";
         en["Vocab_Notes"] = "Usage Notes & Collocations";
-        en["Vocab_Sm2Status"] = "SM-2 Algorithm Status";
         en["Vocab_EaseFactor"] = "Ease Factor (EF)";
         en["Vocab_Interval"] = "Interval";
-        en["Vocab_NextReview"] = "Next Review";
         // Quick Filter Chips
         en["Vocab_FilterAll"] = "All";
         en["Vocab_FilterDueToday"] = "Due Today";
@@ -379,11 +282,6 @@ public partial class LocalizationService
         en["Vocab_FilterNew"] = "New";
         // Memory Strength & Ebbinghaus Retention
         en["Vocab_MemoryStrength"] = "Memory Strength (Ebbinghaus)";
-        en["Vocab_RetentionGood"] = "Optimal Retention";
-        en["Vocab_RetentionFair"] = "Moderate Retention";
-        en["Vocab_RetentionPoor"] = "Decaying (Review Now)";
-        en["Vocab_NextDueIn"] = "Next due in:";
-        en["Vocab_DueNow"] = "Due for review now!";
         en["Vocab_LapsesCount"] = "Lapses:";
         en["Vocab_TotalReviewsCount"] = "Total Reviews:";
         en["Vocab_OpenKnowledgeGraphPopup"] = "Quick Graph View";
@@ -400,15 +298,12 @@ public partial class LocalizationService
         en["TopicIcon_Goal"] = "Goals & Priority";
         en["TopicIcon_Chat"] = "Communication & Conversation";
         en["TopicIcon_Health"] = "Health & Medicine";
-        en["Vocab_EmptyDetailTitle"] = "Select a Vocabulary Word";
-        en["Vocab_EmptyDetailSubtitle"] = "Select a vocabulary word on the left to view complete definitions, contexts, and illustrative example sentences.";
         // Topic Editor Dialog
         en["TopicEditor_TitleAdd"] = "Create New Vocabulary Topic";
         en["TopicEditor_Save"] = "Save Topic";
         en["TopicEditor_Cancel"] = "Cancel";
         en["TopicEditor_ValidationTitle"] = "Validation Error";
         en["TopicEditor_ErrNameRequired"] = "Please enter a topic name.";
-        en["TopicEditor_ErrNameDuplicate"] = "A topic with this name already exists.";
         en["TopicEditor_HeaderName"] = "Topic Name *";
         en["TopicEditor_PlaceholderName"] = "e.g. Business & Negotiations, Travel, Technology...";
         en["TopicEditor_HeaderDesc"] = "Topic Description";
@@ -418,11 +313,6 @@ public partial class LocalizationService
         en["Vocab_UnitsHeaderTitle"] = "Context Units & Topics";
         en["Vocab_UnitsHeaderDesc"] = "Group vocabulary by practical contexts and thematic domains";
         en["Vocab_UnitsCount"] = "topics";
-        en["Vocab_UnitAddWord"] = "Add Word";
-        en["Vocab_UnitAddWordTooltip"] = "Add a new word to this topic";
-        en["Vocab_UnitViewWords"] = "View";
-        en["Vocab_UnitReview"] = "Review";
-        en["Vocab_UnitQuiz"] = "Quiz";
         en["Vocab_EmptyUnitsTitle"] = "No context units match your query";
         en["Vocab_EmptyUnitsSubtitle"] = "Add vocabulary with topic tags or create a new topic to explore units.";
         // Vocabulary Status Notifications
@@ -439,24 +329,11 @@ public partial class LocalizationService
         en["Vocab_ContextualExamples"] = "Contextual Examples:";
         en["Vocab_WordsSuffix"] = "words";
         en["Vocab_MasteryLevel"] = "Mastery Level";
-        en["Vocab_StatusMasteredCount"] = "mastered";
-        en["Vocab_StatusLearningCount"] = "learning";
-        en["Vocab_BtnViewUnit"] = "View";
-        en["Vocab_BtnAddWordToUnit"] = "+ Word";
-        en["Vocab_BtnReviewUnit"] = "Review";
-        en["Vocab_BtnQuizUnit"] = "Quiz";
         en["Vocab_DeleteTitle"] = "Delete Word";
         en["Vocab_DeleteConfirm"] = "Are you sure you want to delete '{0}'? This action cannot be undone.";
         en["Vocab_ExportCompleteTitle"] = "Export Complete";
         en["Vocab_ExportCompleteMsg"] = "Successfully exported {0} words to {1}.";
-        en["Vocab_ImportJsonTitle"] = "Import Vocabulary (JSON)";
-        en["Vocab_ImportCsvTitle"] = "Import Vocabulary (CSV)";
-        en["Vocab_ImportTxtTitle"] = "Import Vocabulary (TXT)";
-        en["Vocab_ImportPastePlaceholderJson"] = "Paste JSON content here or leave empty to choose file...";
-        en["Vocab_ImportPastePlaceholderCsv"] = "Paste CSV content here or leave empty to choose file...";
-        en["Vocab_ImportPastePlaceholderTxt"] = "Paste TXT content here or leave empty to choose file...";
         en["Vocab_ExportFailedTitle"] = "Export Failed";
-        en["Vocab_ImportFailedTitle"] = "Import Failed";
         en["Vocab_ExportFailed"] = "Export Failed";
         en["Vocab_TopicAdded"] = "Topic \"{0}\" created successfully.";
         // Newly Added Vocabulary
@@ -475,7 +352,6 @@ public partial class LocalizationService
         en["Vocab_ErrorMarkStatus"] = "Failed to update word status";
         en["Vocab_MarkRemembered"] = "Marked as remembered";
         en["Vocab_MarkNotRemembered"] = "Marked as not remembered";
-        en["Vocab_ImportSummaryFormat"] = "Imported: {0} words\nSkipped: {1} words\nErrors: {2}";
         en["Vocab_NoWordsInUnitTitle"] = "No Vocabulary Words";
         en["Vocab_NoWordsInUnitTestMsg"] = "Unit '{0}' does not have any vocabulary words for a test.";
         en["Vocab_NoWordsInUnitReviewMsg"] = "Unit '{0}' does not have any vocabulary words for spaced review.";

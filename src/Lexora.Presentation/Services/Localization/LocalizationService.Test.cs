@@ -13,7 +13,6 @@ public partial class LocalizationService
         vi["Test_StartTest"] = "Bắt đầu thi";
         vi["Test_ExitTest"] = "Thoát bài thi";
         vi["Test_Question"] = "Câu hỏi";
-        vi["Test_SubmitAnswer"] = "Xác nhận đáp án";
         vi["Test_NextQuestion"] = "Câu tiếp theo";
         vi["Test_FinishTest"] = "Hoàn thành bài thi";
         vi["Test_ResultTitle"] = "Kết Quả Bài Kiểm Tra";
@@ -76,9 +75,6 @@ public partial class LocalizationService
         vi["Test_DetailedReview"] = "Chi tiết từng câu hỏi & đáp án";
         vi["Test_YourAnswer"] = "Đáp án của bạn:";
         vi["Test_CorrectAnswerPrefix"] = "• Đáp án đúng:";
-        vi["Test_SeverityError"] = "Lỗi cấu hình bài thi";
-        vi["Test_SeverityWarning"] = "Cảnh báo bài thi";
-        vi["Test_SeverityInfo"] = "Thông tin bài thi";
         // Test & Quiz Dynamic Messages
         vi["Quiz_ProgressFormat"] = "Câu {0} / {1}";
         vi["Test_Status_Preparing"] = "Đang chuẩn bị câu hỏi kiểm tra...";
@@ -90,21 +86,10 @@ public partial class LocalizationService
         vi["Test_Result_Good"] = "Làm tốt lắm! Tiếp tục duy trì và cải thiện!";
         vi["Test_Result_NeedsPractice"] = "Cần luyện tập thêm. Hãy ôn tập lại các từ bị quên!";
         // Additional Test
-        vi["Test_MetricTotalQuestions"] = "Tổng câu hỏi";
-        vi["Test_MetricTimeElapsed"] = "Thời gian";
         // Newly Added Test
         vi["Test_ErrorFormat"] = "Lỗi tạo bài thi: {0}";
         vi["Test_FinalizeErrorFormat"] = "Không thể hoàn thành bài thi: {0}";
-        vi["Test_QuestionOfFormat"] = "Câu hỏi {0} / {1}";
         // Adaptive Quiz (CAT)
-        vi["AdaptiveQuiz_Title"] = "Trắc nghiệm Thích ứng Thông minh (CAT)";
-        vi["AdaptiveQuiz_Subtitle"] = "Độ khó tự động điều chỉnh theo năng lực thực tế để ước tính chính xác trình độ";
-        vi["AdaptiveQuiz_Start"] = "Bắt đầu bài thi thích ứng";
-        vi["AdaptiveQuiz_EstimatedCefr"] = "Ước tính trình độ";
-        vi["AdaptiveQuiz_QuestionProgress"] = "Câu {0}/{1}";
-        vi["AdaptiveQuiz_SummaryTitle"] = "Báo cáo Kết quả Trắc nghiệm Thích ứng";
-        vi["AdaptiveQuiz_EstimatedScores"] = "Dự đoán Điểm thi Chứng chỉ";
-        vi["AdaptiveQuiz_ReviewWeakWords"] = "Thêm các từ sai vào Ôn tập";
         vi["AdaptiveQuiz_FinalLevelFormat"] = "Trình độ ước tính: {0}";
         vi["AdaptiveQuiz_CatModeTitle"] = "Kiểm tra thích ứng (CAT)";
         vi["AdaptiveQuiz_CatModeDesc"] = "Thuật toán tự động hiệu chỉnh độ khó CEFR của câu hỏi tiếp theo dựa trên độ chính xác";
@@ -130,7 +115,6 @@ public partial class LocalizationService
         en["Test_StartTest"] = "Start Test";
         en["Test_ExitTest"] = "Exit Test";
         en["Test_Question"] = "Question";
-        en["Test_SubmitAnswer"] = "Submit Answer";
         en["Test_NextQuestion"] = "Next Question";
         en["Test_FinishTest"] = "Finish Test";
         en["Test_ResultTitle"] = "Test Results";
@@ -193,9 +177,6 @@ public partial class LocalizationService
         en["Test_DetailedReview"] = "Detailed Questions & Answers Review";
         en["Test_YourAnswer"] = "Your answer:";
         en["Test_CorrectAnswerPrefix"] = "• Correct answer:";
-        en["Test_SeverityError"] = "Test Configuration Error";
-        en["Test_SeverityWarning"] = "Test Warning";
-        en["Test_SeverityInfo"] = "Test Information";
         // Test & Quiz Dynamic Messages
         en["Quiz_ProgressFormat"] = "Question {0} of {1}";
         en["Test_Status_Preparing"] = "Preparing test questions...";
@@ -207,21 +188,10 @@ public partial class LocalizationService
         en["Test_Result_Good"] = "Good job! Keep reviewing to improve!";
         en["Test_Result_NeedsPractice"] = "Needs practice. Let's review the weak words!";
         // Additional Test
-        en["Test_MetricTotalQuestions"] = "Total Questions";
-        en["Test_MetricTimeElapsed"] = "Time Elapsed";
         // Newly Added Test
         en["Test_ErrorFormat"] = "Error creating test: {0}";
         en["Test_FinalizeErrorFormat"] = "Failed to finalize test: {0}";
-        en["Test_QuestionOfFormat"] = "Question {0} of {1}";
         // Adaptive Quiz (CAT)
-        en["AdaptiveQuiz_Title"] = "Computerized Adaptive Testing (CAT)";
-        en["AdaptiveQuiz_Subtitle"] = "Dynamically calibrates question difficulty to measure your true CEFR level";
-        en["AdaptiveQuiz_Start"] = "Start Adaptive Quiz";
-        en["AdaptiveQuiz_EstimatedCefr"] = "Estimated Level";
-        en["AdaptiveQuiz_QuestionProgress"] = "Question {0}/{1}";
-        en["AdaptiveQuiz_SummaryTitle"] = "Adaptive Diagnostic Quiz Report";
-        en["AdaptiveQuiz_EstimatedScores"] = "Estimated Exam Score Projections";
-        en["AdaptiveQuiz_ReviewWeakWords"] = "Add Weak Words to Review";
         en["AdaptiveQuiz_FinalLevelFormat"] = "Estimated Level: {0}";
         en["AdaptiveQuiz_CatModeTitle"] = "Computerized Adaptive Testing (CAT)";
         en["AdaptiveQuiz_CatModeDesc"] = "Algorithm automatically recalibrates question CEFR difficulty based on real-time accuracy";

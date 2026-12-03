@@ -15,6 +15,7 @@ public class LearningStorageRepository : Repository<LearningStorageItem>, ILearn
     public async Task<LearningStorageItem?> GetWithDetailsAsync(Guid id, CancellationToken cancellationToken = default)
     {
         return await DbSet
+            .AsSplitQuery()
             .Include(x => x.Word)
                 .ThenInclude(w => w!.Meanings)
                     .ThenInclude(m => m.Examples)
@@ -61,6 +62,7 @@ public class LearningStorageRepository : Repository<LearningStorageItem>, ILearn
     {
         var query = DbSet
             .AsNoTracking()
+            .AsSplitQuery()
             .Include(x => x.Word)
                 .ThenInclude(w => w!.Meanings)
                     .ThenInclude(m => m.Examples)
@@ -132,6 +134,7 @@ public class LearningStorageRepository : Repository<LearningStorageItem>, ILearn
     {
         var query = DbSet
             .AsNoTracking()
+            .AsSplitQuery()
             .Include(x => x.Word)
                 .ThenInclude(w => w!.Meanings)
                     .ThenInclude(m => m.Examples)
@@ -163,6 +166,7 @@ public class LearningStorageRepository : Repository<LearningStorageItem>, ILearn
     {
         var query = DbSet
             .AsNoTracking()
+            .AsSplitQuery()
             .Include(x => x.Word)
                 .ThenInclude(w => w!.Meanings)
                     .ThenInclude(m => m.Examples)

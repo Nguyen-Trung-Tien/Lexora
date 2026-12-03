@@ -272,10 +272,9 @@ public class UpdateService : IUpdateService
         {
             throw new InvalidOperationException("Update asset download URL is missing.");
         }
-        if (!Uri.TryCreate(update.DownloadUrl, UriKind.Absolute, out var downloadUri)
-            || !string.Equals(downloadUri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+        if (!IsTrustedGitHubUrl(update.DownloadUrl))
         {
-            throw new SecurityException($"Insecure or invalid update download URL blocked: '{update.DownloadUrl}'.");
+            throw new SecurityException($"Untrusted or insecure update download URL blocked: '{update.DownloadUrl}'.");
         }
 
         const long maxUpdateDownloadBytes = 500L * 1024 * 1024; // 500 MB ceiling
@@ -322,6 +321,12 @@ public class UpdateService : IUpdateService
 
         using (response)
         {
+            var finalRequestUri = response.RequestMessage?.RequestUri?.ToString();
+            if (!string.IsNullOrWhiteSpace(finalRequestUri) && !IsTrustedGitHubUrl(finalRequestUri))
+            {
+                throw new SecurityException($"Redirect to untrusted update host blocked: '{finalRequestUri}'.");
+            }
+
             response.EnsureSuccessStatusCode();
 
             var totalBytes = response.Content.Headers.ContentLength ?? update.FileSizeBytes;
@@ -330,6 +335,7 @@ public class UpdateService : IUpdateService
                 throw new InvalidDataException($"Update package exceeds maximum allowed size ({maxUpdateDownloadBytes / (1024 * 1024)} MB).");
             }
 
+            bool exceededSize = false;
             await using (var remoteStream = await response.Content.ReadAsStreamAsync(cancellationToken))
             await using (var fileStream = new FileStream(fullPath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true))
             {
@@ -342,9 +348,8 @@ public class UpdateService : IUpdateService
                     totalRead += bytesRead;
                     if (totalRead > maxUpdateDownloadBytes)
                     {
-                        fileStream.Dispose();
-                        try { File.Delete(fullPath); } catch { /* best effort cleanup */ }
-                        throw new InvalidDataException($"Update stream exceeded maximum allowed size ({maxUpdateDownloadBytes / (1024 * 1024)} MB).");
+                        exceededSize = true;
+                        break;
                     }
 
                     await fileStream.WriteAsync(buffer.AsMemory(0, bytesRead), cancellationToken);
@@ -352,6 +357,12 @@ public class UpdateService : IUpdateService
                     var percent = totalBytes > 0 ? (double)totalRead / totalBytes * 100 : 0;
                     progress?.Report(new UpdateDownloadProgress(totalRead, totalBytes, percent));
                 }
+            }
+
+            if (exceededSize)
+            {
+                try { File.Delete(fullPath); } catch { /* best effort cleanup */ }
+                throw new InvalidDataException($"Update stream exceeded maximum allowed size ({maxUpdateDownloadBytes / (1024 * 1024)} MB).");
             }
         }
 
@@ -383,12 +394,33 @@ public class UpdateService : IUpdateService
     /// <inheritdoc/>
     public async Task LaunchInstallerAndExitAsync(string installerFilePath, bool silent = true)
     {
-        if (string.IsNullOrWhiteSpace(installerFilePath) || !File.Exists(installerFilePath))
+        if (string.IsNullOrWhiteSpace(installerFilePath))
         {
-            throw new FileNotFoundException("Installer executable was not found.", installerFilePath);
+            throw new SecurityException("Installer executable path cannot be empty.");
         }
 
-        _logger.LogInformation("Initiating pre-update database snapshot and application exit for {Installer}", installerFilePath);
+        var expectedUpdatesDir = Path.Combine(Path.GetTempPath(), "Lexora", "updates");
+        string validatedInstallerPath;
+        try
+        {
+            validatedInstallerPath = SafePathHelper.ValidatePathWithinDirectory(installerFilePath, expectedUpdatesDir);
+        }
+        catch (Exception ex) when (ex is not SecurityException)
+        {
+            throw new SecurityException($"Installer path is outside the trusted updates directory: '{installerFilePath}'.", ex);
+        }
+
+        if (!string.Equals(Path.GetExtension(validatedInstallerPath), ".exe", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new SecurityException($"Blocked launching non-executable update file: '{validatedInstallerPath}'.");
+        }
+
+        if (!File.Exists(validatedInstallerPath))
+        {
+            throw new FileNotFoundException("Installer executable was not found.", validatedInstallerPath);
+        }
+
+        _logger.LogInformation("Initiating pre-update database snapshot and application exit for {Installer}", validatedInstallerPath);
 
         // Step 1: Pre-update database backup snapshot
         try
@@ -424,7 +456,7 @@ public class UpdateService : IUpdateService
 
         var startInfo = new ProcessStartInfo
         {
-            FileName = installerFilePath,
+            FileName = validatedInstallerPath,
             Arguments = arguments,
             UseShellExecute = true
         };

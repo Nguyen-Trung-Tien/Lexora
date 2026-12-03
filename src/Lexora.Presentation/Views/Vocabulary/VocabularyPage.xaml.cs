@@ -414,7 +414,7 @@ public sealed partial class VocabularyPage : Page, ILocalizableView, IThemeAware
         {
             var target = suggestion.SearchTerm ?? suggestion.Title;
             sender.Text = target;
-            await ViewModel.ApplySearchTermAsync(target);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.ApplySearchTermAsync(target), nameof(SearchBox_SuggestionChosen));
         }
     }
 
@@ -427,7 +427,7 @@ public sealed partial class VocabularyPage : Page, ILocalizableView, IThemeAware
         if (!string.IsNullOrWhiteSpace(target))
         {
             sender.Text = target;
-            await ViewModel.ApplySearchTermAsync(target);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.ApplySearchTermAsync(target), nameof(SearchBox_QuerySubmitted));
         }
     }
 
@@ -775,58 +775,61 @@ public sealed partial class VocabularyPage : Page, ILocalizableView, IThemeAware
             return;
         }
 
-        var theme = (this.XamlRoot?.Content as FrameworkElement)?.ActualTheme == ElementTheme.Dark ? ElementTheme.Dark : ElementTheme.Light;
-        var confirmDialog = new ContentDialog
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
         {
-            Title = Loc.GetString("Vocab_ConfirmBulkDeleteTopicsTitle"),
-            Content = string.Format(Loc.GetString("Vocab_ConfirmBulkDeleteTopicsMsg"), count),
-            PrimaryButtonText = Loc.GetString("Action_Delete"),
-            CloseButtonText = Loc.GetString("Action_Cancel"),
-            DefaultButton = ContentDialogButton.Close,
-            XamlRoot = this.XamlRoot ?? App.Current.MainWindow?.Content?.XamlRoot,
-            RequestedTheme = theme
-        };
+            var theme = (this.XamlRoot?.Content as FrameworkElement)?.ActualTheme == ElementTheme.Dark ? ElementTheme.Dark : ElementTheme.Light;
+            var confirmDialog = new ContentDialog
+            {
+                Title = Loc.GetString("Vocab_ConfirmBulkDeleteTopicsTitle"),
+                Content = string.Format(Loc.GetString("Vocab_ConfirmBulkDeleteTopicsMsg"), count),
+                PrimaryButtonText = Loc.GetString("Action_Delete"),
+                CloseButtonText = Loc.GetString("Action_Cancel"),
+                DefaultButton = ContentDialogButton.Close,
+                XamlRoot = this.XamlRoot ?? App.Current.MainWindow?.Content?.XamlRoot,
+                RequestedTheme = theme
+            };
 
-        var result = await confirmDialog.ShowAsyncSafe();
-        if (result != ContentDialogResult.Primary) return;
+            var result = await confirmDialog.ShowAsyncSafe();
+            if (result != ContentDialogResult.Primary) return;
 
-        await DispatcherQueue.EnsureOnUIThreadAsync();
-
-        var idsToDelete = ViewModel.SelectedContextUnitIds.ToList();
-        if (idsToDelete.Count == 0) return;
-
-        BtnDeleteSelectedUnits.IsEnabled = false;
-        BtnSelectMode.IsEnabled = false;
-
-        int deletedCount = 0;
-        Exception? deleteError = null;
-
-        try
-        {
-            deletedCount = await ViewModel.DeleteSelectedContextUnitsAsync(idsToDelete);
-        }
-        catch (Exception ex)
-        {
-            deleteError = ex;
-        }
-        finally
-        {
             await DispatcherQueue.EnsureOnUIThreadAsync();
-            BtnSelectMode.IsEnabled = true;
-            PopulateTopicFilterCombo();
-            UpdateAllUnitCheckBoxes();
-            UpdateSelectionModeUI();
 
-            if (deleteError != null)
+            var idsToDelete = ViewModel.SelectedContextUnitIds.ToList();
+            if (idsToDelete.Count == 0) return;
+
+            BtnDeleteSelectedUnits.IsEnabled = false;
+            BtnSelectMode.IsEnabled = false;
+
+            int deletedCount = 0;
+            Exception? deleteError = null;
+
+            try
             {
-                ShowNotification(InfoBarSeverity.Error, Loc.GetString("Action_Delete"), deleteError.Message);
+                deletedCount = await ViewModel.DeleteSelectedContextUnitsAsync(idsToDelete);
             }
-            else
+            catch (Exception ex)
             {
-                var successMsg = string.Format(Loc.GetString("Vocab_BulkDeleteTopicsSuccess"), deletedCount);
-                ShowNotification(InfoBarSeverity.Success, Loc.GetString("Action_Delete"), successMsg);
+                deleteError = ex;
             }
-        }
+            finally
+            {
+                await DispatcherQueue.EnsureOnUIThreadAsync();
+                BtnSelectMode.IsEnabled = true;
+                PopulateTopicFilterCombo();
+                UpdateAllUnitCheckBoxes();
+                UpdateSelectionModeUI();
+
+                if (deleteError != null)
+                {
+                    ShowNotification(InfoBarSeverity.Error, Loc.GetString("Action_Delete"), deleteError.Message);
+                }
+                else
+                {
+                    var successMsg = string.Format(Loc.GetString("Vocab_BulkDeleteTopicsSuccess"), deletedCount);
+                    ShowNotification(InfoBarSeverity.Success, Loc.GetString("Action_Delete"), successMsg);
+                }
+            }
+        }, nameof(DeleteSelectedUnits_Click));
     }
 
     private void ShowNotification(InfoBarSeverity severity, string title, string message, int autoCloseMs = 4500)
@@ -913,56 +916,59 @@ public sealed partial class VocabularyPage : Page, ILocalizableView, IThemeAware
     {
         if (ViewModel.SelectedWordIds.Count == 0) return;
 
-        var count = ViewModel.SelectedWordIds.Count;
-        var theme = (this.XamlRoot?.Content as FrameworkElement)?.ActualTheme == ElementTheme.Dark ? ElementTheme.Dark : ElementTheme.Light;
-        var confirmDialog = new ContentDialog
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
         {
-            Title = Loc.GetString("Vocab_ConfirmBulkDeleteTitle"),
-            Content = string.Format(Loc.GetString("Vocab_ConfirmBulkDeleteMsg"), count),
-            PrimaryButtonText = Loc.GetString("Action_Delete"),
-            CloseButtonText = Loc.GetString("Action_Cancel"),
-            DefaultButton = ContentDialogButton.Close,
-            XamlRoot = this.XamlRoot ?? App.Current.MainWindow?.Content?.XamlRoot,
-            RequestedTheme = theme
-        };
+            var count = ViewModel.SelectedWordIds.Count;
+            var theme = (this.XamlRoot?.Content as FrameworkElement)?.ActualTheme == ElementTheme.Dark ? ElementTheme.Dark : ElementTheme.Light;
+            var confirmDialog = new ContentDialog
+            {
+                Title = Loc.GetString("Vocab_ConfirmBulkDeleteTitle"),
+                Content = string.Format(Loc.GetString("Vocab_ConfirmBulkDeleteMsg"), count),
+                PrimaryButtonText = Loc.GetString("Action_Delete"),
+                CloseButtonText = Loc.GetString("Action_Cancel"),
+                DefaultButton = ContentDialogButton.Close,
+                XamlRoot = this.XamlRoot ?? App.Current.MainWindow?.Content?.XamlRoot,
+                RequestedTheme = theme
+            };
 
-        var result = await confirmDialog.ShowAsyncSafe();
-        if (result != ContentDialogResult.Primary) return;
+            var result = await confirmDialog.ShowAsyncSafe();
+            if (result != ContentDialogResult.Primary) return;
 
-        await DispatcherQueue.EnsureOnUIThreadAsync();
-
-        var idsToDelete = ViewModel.SelectedWordIds.ToList();
-        if (idsToDelete.Count == 0) return;
-
-        BtnDeleteSelectedWords.IsEnabled = false;
-        BtnSelectMode.IsEnabled = false;
-
-        int deletedCount = 0;
-        Exception? deleteError = null;
-
-        try
-        {
-            deletedCount = await ViewModel.DeleteSelectedWordsAsync(idsToDelete);
-        }
-        catch (Exception ex)
-        {
-            deleteError = ex;
-        }
-        finally
-        {
             await DispatcherQueue.EnsureOnUIThreadAsync();
-            BtnSelectMode.IsEnabled = true;
-            UpdateSelectionModeUI();
 
-            if (deleteError != null)
+            var idsToDelete = ViewModel.SelectedWordIds.ToList();
+            if (idsToDelete.Count == 0) return;
+
+            BtnDeleteSelectedWords.IsEnabled = false;
+            BtnSelectMode.IsEnabled = false;
+
+            int deletedCount = 0;
+            Exception? deleteError = null;
+
+            try
             {
-                ShowNotification(InfoBarSeverity.Error, Loc.GetString("Action_Delete"), deleteError.Message);
+                deletedCount = await ViewModel.DeleteSelectedWordsAsync(idsToDelete);
             }
-            else
+            catch (Exception ex)
             {
-                ShowNotification(InfoBarSeverity.Success, Loc.GetString("Action_Delete"), string.Format(Loc.GetString("Vocab_BulkDeleteSuccessMsg"), deletedCount));
+                deleteError = ex;
             }
-        }
+            finally
+            {
+                await DispatcherQueue.EnsureOnUIThreadAsync();
+                BtnSelectMode.IsEnabled = true;
+                UpdateSelectionModeUI();
+
+                if (deleteError != null)
+                {
+                    ShowNotification(InfoBarSeverity.Error, Loc.GetString("Action_Delete"), deleteError.Message);
+                }
+                else
+                {
+                    ShowNotification(InfoBarSeverity.Success, Loc.GetString("Action_Delete"), string.Format(Loc.GetString("Vocab_BulkDeleteSuccessMsg"), deletedCount));
+                }
+            }
+        }, nameof(DeleteSelectedWords_Click));
     }
 
     private async void AssignSelectedToTopic_Click(object sender, RoutedEventArgs e)
@@ -975,37 +981,40 @@ public sealed partial class VocabularyPage : Page, ILocalizableView, IThemeAware
             return;
         }
 
-        var selectedIds = ViewModel.SelectedWordIds.ToList();
-        var count = selectedIds.Count;
-
-        var activeTheme = (this.XamlRoot?.Content as FrameworkElement)?.ActualTheme == ElementTheme.Dark ? ElementTheme.Dark : ElementTheme.Light;
-        var dialog = new AssignTopicDialog(ViewModel.AvailableTopics, count)
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
         {
-            XamlRoot = this.XamlRoot,
-            RequestedTheme = activeTheme
-        };
+            var selectedIds = ViewModel.SelectedWordIds.ToList();
+            var count = selectedIds.Count;
 
-        var result = await dialog.ShowAsyncSafe();
-        if (result == ContentDialogResult.Primary && dialog.SelectedTopicId.HasValue)
-        {
-            var targetTopicId = dialog.SelectedTopicId.Value;
-            var topic = ViewModel.AvailableTopics.FirstOrDefault(t => t.Id == targetTopicId);
-            var topicName = topic?.Name ?? string.Empty;
-
-            try
+            var activeTheme = (this.XamlRoot?.Content as FrameworkElement)?.ActualTheme == ElementTheme.Dark ? ElementTheme.Dark : ElementTheme.Light;
+            var dialog = new AssignTopicDialog(ViewModel.AvailableTopics, count)
             {
-                await ViewModel.AssignWordsToTopicAsync(targetTopicId, selectedIds);
-                ViewModel.SelectedWordIds.Clear();
-                ViewModel.IsSelectionMode = false;
-                UpdateSelectionModeUI();
+                XamlRoot = this.XamlRoot,
+                RequestedTheme = activeTheme
+            };
 
-                ShowNotification(InfoBarSeverity.Success, Loc.GetString("Common_Success"), string.Format(Loc.GetString("Vocab_AssignSuccess"), count, topicName));
-            }
-            catch (Exception ex)
+            var result = await dialog.ShowAsyncSafe();
+            if (result == ContentDialogResult.Primary && dialog.SelectedTopicId.HasValue)
             {
-                ShowNotification(InfoBarSeverity.Error, Loc.GetString("Common_Error"), ex.Message);
+                var targetTopicId = dialog.SelectedTopicId.Value;
+                var topic = ViewModel.AvailableTopics.FirstOrDefault(t => t.Id == targetTopicId);
+                var topicName = topic?.Name ?? string.Empty;
+
+                try
+                {
+                    await ViewModel.AssignWordsToTopicAsync(targetTopicId, selectedIds);
+                    ViewModel.SelectedWordIds.Clear();
+                    ViewModel.IsSelectionMode = false;
+                    UpdateSelectionModeUI();
+
+                    ShowNotification(InfoBarSeverity.Success, Loc.GetString("Common_Success"), string.Format(Loc.GetString("Vocab_AssignSuccess"), count, topicName));
+                }
+                catch (Exception ex)
+                {
+                    ShowNotification(InfoBarSeverity.Error, Loc.GetString("Common_Error"), ex.Message);
+                }
             }
-        }
+        }, nameof(AssignSelectedToTopic_Click));
     }
 
     private async void QuickFilter_Click(object sender, RoutedEventArgs e)
@@ -2087,26 +2096,29 @@ public sealed partial class VocabularyPage : Page, ILocalizableView, IThemeAware
     {
         if (sender is FrameworkElement fe && (fe.Tag as ContextUnitDto ?? fe.DataContext as ContextUnitDto) is ContextUnitDto unit)
         {
-            await ViewModel.FilterByUnitAsync(unit);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
+            {
+                await ViewModel.FilterByUnitAsync(unit);
 
-            // Sync TopicFilterCombo selection
-            if (unit.Id == Guid.Empty)
-            {
-                TopicFilterCombo.SelectedIndex = 0;
-            }
-            else
-            {
-                for (int i = 0; i < TopicFilterCombo.Items.Count; i++)
+                // Sync TopicFilterCombo selection
+                if (unit.Id == Guid.Empty)
                 {
-                    if (TopicFilterCombo.Items[i] is ComboBoxItem cbi && cbi.Tag is Guid gid && gid == unit.Id)
+                    TopicFilterCombo.SelectedIndex = 0;
+                }
+                else
+                {
+                    for (int i = 0; i < TopicFilterCombo.Items.Count; i++)
                     {
-                        TopicFilterCombo.SelectedIndex = i;
-                        break;
+                        if (TopicFilterCombo.Items[i] is ComboBoxItem cbi && cbi.Tag is Guid gid && gid == unit.Id)
+                        {
+                            TopicFilterCombo.SelectedIndex = i;
+                            break;
+                        }
                     }
                 }
-            }
 
-            UpdateViewModeButtons();
+                UpdateViewModeButtons();
+            }, nameof(ViewUnitWords_Click));
         }
     }
 
@@ -2121,7 +2133,7 @@ public sealed partial class VocabularyPage : Page, ILocalizableView, IThemeAware
             }
             else
             {
-                await ShowErrorDialogAsync(Loc.GetString("Vocab_NoWordsInUnitTitle"), string.Format(Loc.GetString("Vocab_NoWordsInUnitTestMsg"), unit.Name));
+                await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ShowErrorDialogAsync(Loc.GetString("Vocab_NoWordsInUnitTitle"), string.Format(Loc.GetString("Vocab_NoWordsInUnitTestMsg"), unit.Name)), nameof(TestUnit_Click));
             }
         }
     }
@@ -2137,7 +2149,7 @@ public sealed partial class VocabularyPage : Page, ILocalizableView, IThemeAware
             }
             else
             {
-                await ShowErrorDialogAsync(Loc.GetString("Vocab_NoWordsInUnitTitle"), string.Format(Loc.GetString("Vocab_NoWordsInUnitReviewMsg"), unit.Name));
+                await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ShowErrorDialogAsync(Loc.GetString("Vocab_NoWordsInUnitTitle"), string.Format(Loc.GetString("Vocab_NoWordsInUnitReviewMsg"), unit.Name)), nameof(ReviewUnit_Click));
             }
         }
     }
@@ -2253,7 +2265,7 @@ public sealed partial class VocabularyPage : Page, ILocalizableView, IThemeAware
     {
         if (sender is Button btn && btn.Content is string suggestion)
         {
-            await ViewModel.ApplyClosestSuggestionAsync(suggestion);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.ApplyClosestSuggestionAsync(suggestion), nameof(ClosestSuggestion_Click));
         }
     }
 
@@ -2261,7 +2273,7 @@ public sealed partial class VocabularyPage : Page, ILocalizableView, IThemeAware
     {
         if (e.ClickedItem is WordSuggestionItemDto suggestion)
         {
-            await ViewModel.SelectSuggestedWordAsync(suggestion);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.SelectSuggestedWordAsync(suggestion), nameof(SuggestionsListView_ItemClick));
         }
     }
 

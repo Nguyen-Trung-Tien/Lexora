@@ -83,10 +83,13 @@ public sealed partial class ListeningLabDialog : ContentDialog, INotifyPropertyC
 
     private async void ListeningLabDialog_Loaded(object sender, RoutedEventArgs e)
     {
-        SelectTab(0);
-        await LoadNextDictationAsync();
-        await LoadMinimalPairsAsync();
-        AccentComparisonList = await _labService.GetAccentComparisonListAsync();
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
+        {
+            SelectTab(0);
+            await LoadNextDictationAsync();
+            await LoadMinimalPairsAsync();
+            AccentComparisonList = await _labService.GetAccentComparisonListAsync();
+        }, nameof(ListeningLabDialog_Loaded));
     }
 
     private void TabDictation_Click(object sender, RoutedEventArgs e) => SelectTab(0);
@@ -186,13 +189,13 @@ public sealed partial class ListeningLabDialog : ContentDialog, INotifyPropertyC
     private async void PlayUkAudio_Click(object sender, RoutedEventArgs e)
     {
         if (CurrentDictation == null || _audioService == null) return;
-        await _audioService.PlayPronunciationAsync(GetCurrentAudioTarget(), "uk", _playbackRate);
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => _audioService.PlayPronunciationAsync(GetCurrentAudioTarget(), "uk", _playbackRate), nameof(PlayUkAudio_Click));
     }
 
     private async void PlayUsAudio_Click(object sender, RoutedEventArgs e)
     {
         if (CurrentDictation == null || _audioService == null) return;
-        await _audioService.PlayPronunciationAsync(GetCurrentAudioTarget(), "us", _playbackRate);
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => _audioService.PlayPronunciationAsync(GetCurrentAudioTarget(), "us", _playbackRate), nameof(PlayUsAudio_Click));
     }
 
     private void SpeedComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -414,7 +417,7 @@ public sealed partial class ListeningLabDialog : ContentDialog, INotifyPropertyC
 
     private async void NextDictation_Click(object sender, RoutedEventArgs e)
     {
-        await LoadNextDictationAsync();
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => LoadNextDictationAsync(), nameof(NextDictation_Click));
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -442,7 +445,7 @@ public sealed partial class ListeningLabDialog : ContentDialog, INotifyPropertyC
     private async void PlayPairPrompt_Click(object sender, RoutedEventArgs e)
     {
         if (CurrentPair == null || _audioService == null) return;
-        await _audioService.PlayPronunciationAsync(CurrentPair.TargetWord, "uk", _playbackRate);
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => _audioService.PlayPronunciationAsync(CurrentPair.TargetWord, "uk", _playbackRate), nameof(PlayPairPrompt_Click));
     }
 
     private void ChoiceA_Click(object sender, RoutedEventArgs e)
@@ -501,7 +504,7 @@ public sealed partial class ListeningLabDialog : ContentDialog, INotifyPropertyC
     {
         if (sender is Button btn && btn.Tag is string term && _audioService != null)
         {
-            await _audioService.PlayPronunciationAsync(term, "uk", _playbackRate);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => _audioService.PlayPronunciationAsync(term, "uk", _playbackRate), nameof(PlayUkItem_Click));
         }
     }
 
@@ -509,7 +512,7 @@ public sealed partial class ListeningLabDialog : ContentDialog, INotifyPropertyC
     {
         if (sender is Button btn && btn.Tag is string term && _audioService != null)
         {
-            await _audioService.PlayPronunciationAsync(term, "us", _playbackRate);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => _audioService.PlayPronunciationAsync(term, "us", _playbackRate), nameof(PlayUsItem_Click));
         }
     }
 

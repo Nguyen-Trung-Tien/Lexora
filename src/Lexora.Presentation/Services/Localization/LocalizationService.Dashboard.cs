@@ -8,19 +8,12 @@ public partial class LocalizationService
         // Dashboard — vi-VN (Tiếng Việt)
         // ==========================================
         // Dashboard
-        vi["Dashboard_HeroTitle"] = "Ôn tập ngắt quãng (SM-2)";
-        vi["Dashboard_OfflineReady"] = "Sẵn sàng ngoại tuyến";
-        vi["Dashboard_HeroGreeting"] = "Sẵn sàng chinh phục mục tiêu từ vựng hôm nay?";
         vi["Dashboard_StartReview"] = "Ôn tập ngay";
         vi["Dashboard_QuickPractice"] = "Kiểm tra nhanh";
         vi["Dashboard_TotalWords"] = "Tổng số từ";
         vi["Dashboard_DueToday"] = "Cần ôn hôm nay";
         vi["Dashboard_Mastered"] = "Đã thành thạo";
         vi["Dashboard_Streak"] = "Chuỗi ngày học";
-        vi["Dashboard_DaysStreak"] = "ngày liên tiếp";
-        vi["Dashboard_RetentionChart"] = "Độ bền ghi nhớ (SM-2 Retention Curve)";
-        vi["Dashboard_ActivityHeatmap"] = "Bản đồ nhiệt hoạt động (30 ngày gần nhất)";
-        vi["Dashboard_EmptyActivity"] = "Chưa có lượt học gần đây. Hãy ôn tập ngay để thắp sáng chuỗi ngày học!";
         vi["Dashboard_RetentionDistribution"] = "Phân bố ghi nhớ từ vựng (SM-2)";
         vi["Dashboard_RetentionSubtitle"] = "Phân bố từ vựng theo các giai đoạn ghi nhớ lặp lại ngắt quãng";
         vi["Dashboard_OverallAccuracy"] = "Tỷ lệ chính xác chung:";
@@ -40,8 +33,6 @@ public partial class LocalizationService
         vi["Dashboard_PosBreakdown"] = "Phân bố theo từ loại";
         vi["Dashboard_RecentSessions"] = "Lịch sử học tập & kiểm tra gần đây";
         vi["Dashboard_NoRecentSessions"] = "Chưa có phiên học nào gần đây. Hãy bắt đầu ôn tập hoặc luyện tập ngay!";
-        vi["Dashboard_SessionCards"] = "Số thẻ:";
-        vi["Dashboard_SessionCorrect"] = "Chính xác:";
         vi["Dashboard_AdvisorTitle"] = "Cố Vấn Học Tập Thông Minh";
         vi["Dashboard_AdvisorBadge"] = "Đề xuất thông minh";
         vi["Dashboard_ForecastTitle"] = "Dự Báo Khối Lượng Ôn Tập (7 Ngày Tới)";
@@ -52,11 +43,7 @@ public partial class LocalizationService
         // Dashboard Analytics & Cards
         vi["Dashboard_Cards"] = "Số thẻ:";
         vi["Dashboard_Correct"] = "Chính xác:";
-        vi["Dashboard_Total"] = "Tổng";
-        vi["Dashboard_Learning"] = "Đang học";
         // Newly Added Dashboard
-        vi["Dashboard_HeroBadge"] = "SPACED REPETITION (SM-2)";
-        vi["Dashboard_DailyConsistency"] = "Thói quen hàng ngày";
         vi["Dashboard_StudyPlannerAction"] = "Lộ trình học";
         vi["Dashboard_ListeningLabAction"] = "Luyện nghe";
         vi["Dashboard_Subtitle"] = "Tổng quan tiến độ học tập, từ đến hạn và mục tiêu mỗi ngày";
@@ -78,8 +65,6 @@ public partial class LocalizationService
         vi["Dashboard_ForgettingCurveSubtitle"] = "So sánh tỷ lệ duy trì kiến thức thực tế của bạn so với đường suy giảm tự nhiên";
         vi["Dashboard_RetentionTheoretical"] = "Lý thuyết tự nhiên";
         vi["Dashboard_RetentionEmpirical"] = "Thực tế của bạn";
-        vi["Dashboard_RetentionExceeds"] = "Vượt trội +{0}%";
-        vi["Dashboard_CardsAtStage"] = "{0} từ tại mốc này";
         // Dashboard Study Session Types
         vi["Session_SpacedRepetition"] = "Ôn tập ngắt quãng (SM-2)";
         vi["Session_LearnNew"] = "Học từ vựng mới";
@@ -101,14 +86,10 @@ public partial class LocalizationService
         vi["DataHealth_RunDiagnostics"] = "Chạy chẩn đoán";
         vi["DataHealth_RepairAndOptimize"] = "Tối ưu & Sửa lỗi (1-Click)";
         vi["DataHealth_IntegrityStatus"] = "Toàn vẹn SQLite (Integrity)";
-        vi["DataHealth_QuickCheck"] = "Kiểm tra nhanh (Quick Check)";
         vi["DataHealth_DbSize"] = "Kích thước cơ sở dữ liệu";
-        vi["DataHealth_WalSize"] = "Kích thước tệp WAL";
         vi["DataHealth_PageStats"] = "Số trang & Phân mảnh";
         vi["DataHealth_Reclaimable"] = "Dung lượng có thể giải phóng";
         vi["DataHealth_Orphans"] = "Bản ghi mồ côi (Orphan Records)";
-        vi["DataHealth_MissingCards"] = "Thẻ ôn tập thiếu";
-        vi["DataHealth_InvalidCards"] = "Thẻ ôn tập sai thông số";
         vi["DataHealth_AudioCache"] = "Bộ nhớ đệm âm thanh TTS";
         vi["DataHealth_ClearAudioCache"] = "Xóa bộ đệm âm thanh";
         vi["DataHealth_AudioCleared"] = "Đã giải phóng {0} bộ đệm âm thanh";
@@ -138,12 +119,6 @@ public partial class LocalizationService
         vi["StudyPlanner_OpenTask"] = "Mở";
         vi["StudyPlanner_TargetScorePlaceholder"] = "VD: 750+, 7.0, B2";
         // Learning Intelligence
-        vi["Intelligence_Title"] = "Phân tích Trí tuệ Học tập";
-        vi["Intelligence_Subtitle"] = "Hiệu suất não bộ, vận tốc ghi nhớ và xác suất duy trì trí nhớ Ebbinghaus";
-        vi["Intelligence_CognitiveSlots"] = "Khung giờ học tối ưu nhất";
-        vi["Intelligence_MasteryVelocity"] = "Vận tốc làm chủ từ vựng";
-        vi["Intelligence_ExamReadiness"] = "Chỉ số sẵn sàng kỳ thi";
-        vi["Intelligence_WordsPerWeek"] = "từ/tuần";
         vi["LearningIntel_Title"] = "Trí tuệ học tập & Trí nhớ nhận thức";
         vi["LearningIntel_Desc"] = "Dự báo đường cong suy giảm trí nhớ Ebbinghaus, tải nhận thức và tỷ lệ duy trì thời gian thực";
         vi["LearningIntel_PeakTime"] = "Khung giờ vàng";
@@ -169,19 +144,12 @@ public partial class LocalizationService
         // Dashboard — en-US (English)
         // ==========================================
         // Dashboard
-        en["Dashboard_HeroTitle"] = "Spaced Repetition (SM-2)";
-        en["Dashboard_OfflineReady"] = "Offline Ready";
-        en["Dashboard_HeroGreeting"] = "Ready to conquer your vocabulary goals today?";
         en["Dashboard_StartReview"] = "Start Today's Review";
         en["Dashboard_QuickPractice"] = "Quick Practice Test";
         en["Dashboard_TotalWords"] = "Total Vocabulary";
         en["Dashboard_DueToday"] = "Due For Review";
         en["Dashboard_Mastered"] = "Mastered Words";
         en["Dashboard_Streak"] = "Day Streak";
-        en["Dashboard_DaysStreak"] = "days streak";
-        en["Dashboard_RetentionChart"] = "Memory Retention Curve (SM-2)";
-        en["Dashboard_ActivityHeatmap"] = "Activity Heatmap (Last 30 Days)";
-        en["Dashboard_EmptyActivity"] = "No recent activity recorded. Complete a review to light up your streak!";
         en["Dashboard_RetentionDistribution"] = "Memory Retention Distribution (SM-2)";
         en["Dashboard_RetentionSubtitle"] = "Distribution of vocabulary across spaced repetition learning stages";
         en["Dashboard_OverallAccuracy"] = "Overall Accuracy:";
@@ -201,8 +169,6 @@ public partial class LocalizationService
         en["Dashboard_PosBreakdown"] = "Part of Speech Breakdown";
         en["Dashboard_RecentSessions"] = "Recent Learning & Test Sessions";
         en["Dashboard_NoRecentSessions"] = "No recent study sessions yet. Start reviewing or practicing today!";
-        en["Dashboard_SessionCards"] = "Cards:";
-        en["Dashboard_SessionCorrect"] = "Correct:";
         en["Dashboard_AdvisorTitle"] = "Smart Study Advisor";
         en["Dashboard_AdvisorBadge"] = "Smart Recommendation";
         en["Dashboard_ForecastTitle"] = "Workload Forecast (Next 7 Days)";
@@ -213,11 +179,7 @@ public partial class LocalizationService
         // Dashboard Analytics & Cards
         en["Dashboard_Cards"] = "Cards:";
         en["Dashboard_Correct"] = "Correct:";
-        en["Dashboard_Total"] = "Total";
-        en["Dashboard_Learning"] = "Learning";
         // Newly Added Dashboard
-        en["Dashboard_HeroBadge"] = "SPACED REPETITION (SM-2)";
-        en["Dashboard_DailyConsistency"] = "Daily Consistency";
         en["Dashboard_StudyPlannerAction"] = "Study Planner";
         en["Dashboard_ListeningLabAction"] = "Listening Lab";
         en["Dashboard_Subtitle"] = "Daily progress, due reviews, and study goals at a glance";
@@ -239,8 +201,6 @@ public partial class LocalizationService
         en["Dashboard_ForgettingCurveSubtitle"] = "Compare your actual retention rate against natural cognitive forgetting decay";
         en["Dashboard_RetentionTheoretical"] = "Theoretical Decay";
         en["Dashboard_RetentionEmpirical"] = "Your Actual Retention";
-        en["Dashboard_RetentionExceeds"] = "+{0}% Superior";
-        en["Dashboard_CardsAtStage"] = "{0} words at this stage";
         // Dashboard Study Session Types
         en["Session_SpacedRepetition"] = "Spaced Repetition (SM-2)";
         en["Session_LearnNew"] = "Learn New Words";
@@ -262,14 +222,10 @@ public partial class LocalizationService
         en["DataHealth_RunDiagnostics"] = "Run Diagnostics";
         en["DataHealth_RepairAndOptimize"] = "Optimize & Repair (1-Click)";
         en["DataHealth_IntegrityStatus"] = "SQLite Integrity";
-        en["DataHealth_QuickCheck"] = "Quick Check";
         en["DataHealth_DbSize"] = "Database Size";
-        en["DataHealth_WalSize"] = "WAL File Size";
         en["DataHealth_PageStats"] = "Pages & Fragmentation";
         en["DataHealth_Reclaimable"] = "Reclaimable Free Space";
         en["DataHealth_Orphans"] = "Orphan Records";
-        en["DataHealth_MissingCards"] = "Missing Review Cards";
-        en["DataHealth_InvalidCards"] = "Invalid Review Cards";
         en["DataHealth_AudioCache"] = "TTS Audio Cache";
         en["DataHealth_ClearAudioCache"] = "Clear Audio Cache";
         en["DataHealth_AudioCleared"] = "Freed {0} audio cache";
@@ -299,12 +255,6 @@ public partial class LocalizationService
         en["StudyPlanner_OpenTask"] = "Open";
         en["StudyPlanner_TargetScorePlaceholder"] = "e.g. 750+, 7.0, B2";
         // Learning Intelligence
-        en["Intelligence_Title"] = "Learning Intelligence & Memory Analytics";
-        en["Intelligence_Subtitle"] = "Cognitive efficiency, mastery velocity, and Ebbinghaus retention probability";
-        en["Intelligence_CognitiveSlots"] = "Optimal Peak Study Time";
-        en["Intelligence_MasteryVelocity"] = "Vocabulary Mastery Velocity";
-        en["Intelligence_ExamReadiness"] = "Exam Readiness Index";
-        en["Intelligence_WordsPerWeek"] = "words/week";
         en["LearningIntel_Title"] = "Learning Intelligence & Cognitive Analytics";
         en["LearningIntel_Desc"] = "Ebbinghaus retention forecast, learning velocity, and score estimates";
         en["LearningIntel_PeakTime"] = "Peak Time";

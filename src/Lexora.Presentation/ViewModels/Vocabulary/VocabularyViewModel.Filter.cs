@@ -348,11 +348,6 @@ public partial class VocabularyViewModel
             : Array.Empty<string>();
     }
 
-    public IReadOnlyList<string> GetClosestSuggestions(string query, int maxSuggestions = 4)
-    {
-        return GetClosestSuggestionsAsync(query, maxSuggestions).GetAwaiter().GetResult();
-    }
-
     public async Task<IReadOnlyList<WordDto>> SearchWordSuggestionsAsync(string query, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(query)) return Array.Empty<WordDto>();

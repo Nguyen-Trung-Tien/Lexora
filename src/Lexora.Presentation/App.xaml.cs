@@ -139,22 +139,6 @@ public partial class App : Microsoft.UI.Xaml.Application
                 AddIsolatedScopedViewModel<LearningStorageViewModel>(services);
                 AddIsolatedScopedViewModel<SettingsViewModel>(services);
                 AddIsolatedScopedViewModel<HelpViewModel>(services);
-
-                // Views
-                services.AddTransient<ShellPage>();
-                services.AddTransient<DashboardPage>();
-                services.AddTransient<RoadmapPage>();
-                services.AddTransient<VocabularyPage>();
-                services.AddTransient<HomophonesPage>();
-                services.AddTransient<PhrasesPage>();
-                services.AddTransient<MemoryTipsPage>();
-                services.AddTransient<KnowledgeGraphPage>();
-                services.AddTransient<ReviewPage>();
-                services.AddTransient<TestPage>();
-                services.AddTransient<GrammarPage>();
-                services.AddTransient<LearningStoragePage>();
-                services.AddTransient<SettingsPage>();
-                services.AddTransient<HelpPage>();
             })
             .Build();
     }

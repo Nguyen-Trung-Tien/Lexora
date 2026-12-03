@@ -10,6 +10,14 @@ namespace Lexora.Presentation.Services;
 
 public static class ThemeResourceHelper
 {
+    private static readonly Windows.UI.ViewManagement.UISettings? SharedUiSettings = CreateUiSettings();
+
+    private static Windows.UI.ViewManagement.UISettings? CreateUiSettings()
+    {
+        try { return new Windows.UI.ViewManagement.UISettings(); }
+        catch { return null; }
+    }
+
     // High-contrast, theme-accurate fallback brushes to guarantee readability
     private static readonly Brush LightPrimaryText = new SolidColorBrush(Color.FromArgb(255, 24, 24, 24));
     private static readonly Brush LightSecondaryText = new SolidColorBrush(Color.FromArgb(255, 71, 84, 103)); // #475467
@@ -75,9 +83,11 @@ public static class ThemeResourceHelper
         // In Windows Dark mode: Background is pure Black (0, 0, 0) -> sum = 0 < 384
         try
         {
-            var uiSettings = new Windows.UI.ViewManagement.UISettings();
-            var bg = uiSettings.GetColorValue(Windows.UI.ViewManagement.UIColorType.Background);
-            return (bg.R + bg.G + bg.B) > 384;
+            if (SharedUiSettings != null)
+            {
+                var bg = SharedUiSettings.GetColorValue(Windows.UI.ViewManagement.UIColorType.Background);
+                return (bg.R + bg.G + bg.B) > 384;
+            }
         }
         catch { }
 

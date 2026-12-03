@@ -103,12 +103,10 @@ public class NavigationService : INavigationService
 
         if (_frame.DispatcherQueue != null && !_frame.DispatcherQueue.HasThreadAccess)
         {
-            bool dispatchedResult = false;
-            _frame.DispatcherQueue.TryEnqueue(() =>
+            return _frame.DispatcherQueue.TryEnqueue(() =>
             {
-                dispatchedResult = Navigate(pageType, parameter, transitionInfo, force);
+                Navigate(pageType, parameter, transitionInfo, force);
             });
-            return dispatchedResult;
         }
 
         // Avoid redundant navigation to current active/target page if parameter hasn't changed

@@ -10,20 +10,13 @@ public partial class LocalizationService
         vi["Review_Reminder_Title"] = "Nhắc nhở ôn tập";
         vi["Review_Now"] = "Ôn tập ngay";
         vi["Review_RetentionLabel"] = "Độ bền ghi nhớ";
-        vi["Review_PredictedInterval"] = "Tái xuất hiện sau";
         // Spaced Review
         vi["Review_Undo"] = "Hoàn tác";
         vi["Review_UndoTooltip"] = "Hoàn tác đánh giá thẻ vừa rồi (Ctrl+Z)";
         vi["Review_UndoSuccess"] = "Đã hoàn tác đánh giá thẻ ôn tập vừa rồi.";
-        vi["Review_CardProgress"] = "Thẻ ôn tập";
-        vi["Review_FlipCard"] = "Nhấn Phím Cách (Space) hoặc Click để lật thẻ";
-        vi["Review_CompletedTitle"] = "Hoàn Thành Ôn Tập Hôm Nay!";
-        vi["Review_CompletedSubtitle"] = "Xuất sắc! Bạn đã ôn tập hết các thẻ từ vựng đến hạn hôm nay theo thuật toán SM-2.";
-        vi["Review_BackDashboard"] = "Về Trang Chủ";
         vi["Review_TodayDue"] = "Cần ôn hôm nay";
         vi["Review_LearnNew"] = "Học từ mới";
         vi["Review_Difficult"] = "Từ khó & Lapses";
-        vi["Review_TypingDrill"] = "Luyện gõ từ";
         vi["Review_Remaining"] = "Còn lại:";
         vi["Review_AllCaughtUp"] = "Đã hoàn thành hết!";
         vi["Review_AllCaughtUpDesc"] = "Bạn có 0 thẻ cần ôn trong danh sách này. Thật xuất sắc trong việc duy trì chuỗi học tập!";
@@ -59,14 +52,12 @@ public partial class LocalizationService
         vi["Review_AudioUk"] = "Phát âm (UK)";
         vi["Review_AudioUs"] = "Phát âm (US)";
         vi["Review_ReplayAudio"] = "Nghe lại phát âm (R)";
-        vi["Review_DefinitionSection"] = "Định nghĩa & Ý nghĩa";
         vi["Review_Accuracy"] = "Độ chính xác";
         vi["Review_Sm2Insights"] = "Thông số ghi nhớ SM-2";
         vi["Review_StatusLabel"] = "Trạng thái:";
         vi["Review_IntervalLabel"] = "Khoảng cách ôn:";
         vi["Review_EaseFactorLabel"] = "Hệ số dễ (EF):";
         vi["Review_LapsesLabel"] = "Số lần quên:";
-        vi["Review_HotkeysTitle"] = "Phím tắt thao tác";
         vi["Review_HotkeyFlip"] = "Phím cách: Lật thẻ";
         vi["Review_HotkeyRate"] = "1 - 4: Đánh giá độ nhớ";
         vi["Review_SessionCompletedTitle"] = "Hoàn thành phiên học!";
@@ -79,7 +70,6 @@ public partial class LocalizationService
         vi["Review_TypingFeedbackCorrect"] = "Chính xác! Hoàn hảo";
         vi["Review_TypingFeedbackIncorrectFormat"] = "Chưa chính xác: \"{0}\" ➔ Đáp án đúng: \"{1}\"";
         vi["Review_LettersCountFormat"] = "{0} ký tự";
-        vi["Review_UnitPrefix"] = "Chủ đề";
         vi["Review_Session_ByTopicFormat"] = "Chủ đề: {0}";
         // Review Presets Dynamic Flyout
         vi["Review_PresetFlyoutTitle"] = "Bộ lọc Ôn tập Thông minh (Smart Presets)";
@@ -87,21 +77,13 @@ public partial class LocalizationService
         vi["Review_CardsAvailableBadge"] = "{0} từ sẵn sàng";
         // Smart Review & Memory Stability
         vi["SmartReview_Presets"] = "Chế độ ôn tập thông minh";
-        vi["SmartReview_PresetsTitle"] = "Chế độ Ôn tập Thông minh";
         vi["SmartReview_UrgentOverdue"] = "Cần ôn gấp (Quá hạn)";
         vi["SmartReview_HighForgettingRisk"] = "Nguy cơ quên cao (R < 70%)";
         vi["SmartReview_ExamHighYield"] = "Trọng tâm bài thi (High-Yield)";
         vi["SmartReview_FreshLearned"] = "Từ mới nạp (Củng cố)";
         vi["SmartReview_LongTermConsolidation"] = "Khắc sâu dài hạn";
-        vi["SmartReview_MemoryStability"] = "Độ bền trí nhớ";
         vi["SmartReview_Retrievability"] = "Khả năng nhớ";
-        vi["SmartReview_HealthPermanent"] = "Vĩnh viễn";
-        vi["SmartReview_HealthStable"] = "Vững chắc";
-        vi["SmartReview_HealthDeveloping"] = "Đang nhớ";
-        vi["SmartReview_HealthFragile"] = "Dễ quên";
-        vi["SmartReview_PredictedInterval"] = "Dự kiến chu kỳ tiếp theo";
         vi["SmartReview_Stability"] = "Độ bền trí nhớ";
-        vi["SmartReview_HalfLife"] = "Chu kỳ bán rã";
         vi["Review_Help_Title"] = "Trợ giúp: Ôn tập Spaced Repetition";
         vi["Review_Help_Subtitle"] = "Quy tắc đánh giá 4 mức nhớ";
         vi["Review_Help_Content"] = "Nhấn Phím Cách (Space) để lật thẻ. Chọn 1 (Again: quên hẳn), 2 (Hard: nhớ khó khăn), 3 (Good: nhớ chuẩn), 4 (Easy: thuộc lòng). Dùng Ctrl+Z nếu đánh giá nhầm.";
@@ -127,20 +109,13 @@ public partial class LocalizationService
         en["Review_Reminder_Title"] = "Review Reminder";
         en["Review_Now"] = "Review Now";
         en["Review_RetentionLabel"] = "Memory Retention";
-        en["Review_PredictedInterval"] = "Next review in";
         // Spaced Review
         en["Review_Undo"] = "Undo";
         en["Review_UndoTooltip"] = "Undo last card rating (Ctrl+Z)";
         en["Review_UndoSuccess"] = "Last card rating undone successfully.";
-        en["Review_CardProgress"] = "Card";
-        en["Review_FlipCard"] = "Press Spacebar or Click to Flip Card";
-        en["Review_CompletedTitle"] = "Today's Review Completed!";
-        en["Review_CompletedSubtitle"] = "Awesome! You've reviewed all due words scheduled for today according to SM-2.";
-        en["Review_BackDashboard"] = "Back to Dashboard";
         en["Review_TodayDue"] = "Today's Due";
         en["Review_LearnNew"] = "Learn New Words";
         en["Review_Difficult"] = "Difficult & Lapses";
-        en["Review_TypingDrill"] = "Typing Drill";
         en["Review_Remaining"] = "Remaining:";
         en["Review_AllCaughtUp"] = "All Caught Up!";
         en["Review_AllCaughtUpDesc"] = "You have 0 pending reviews in this queue. Excellent job keeping your review streak active!";
@@ -176,14 +151,12 @@ public partial class LocalizationService
         en["Review_AudioUk"] = "Audio (UK)";
         en["Review_AudioUs"] = "Audio (US)";
         en["Review_ReplayAudio"] = "Replay Pronunciation (R)";
-        en["Review_DefinitionSection"] = "Definition & Meaning";
         en["Review_Accuracy"] = "Accuracy";
         en["Review_Sm2Insights"] = "SM-2 Memory Insights";
         en["Review_StatusLabel"] = "Status:";
         en["Review_IntervalLabel"] = "Interval:";
         en["Review_EaseFactorLabel"] = "Ease Factor:";
         en["Review_LapsesLabel"] = "Lapses:";
-        en["Review_HotkeysTitle"] = "Hotkeys";
         en["Review_HotkeyFlip"] = "Space: Flip card";
         en["Review_HotkeyRate"] = "1 - 4: Rate recall";
         en["Review_SessionCompletedTitle"] = "Session Completed!";
@@ -196,7 +169,6 @@ public partial class LocalizationService
         en["Review_TypingFeedbackCorrect"] = "Correct! Well done";
         en["Review_TypingFeedbackIncorrectFormat"] = "Incorrect: \"{0}\" ➔ Correct answer: \"{1}\"";
         en["Review_LettersCountFormat"] = "{0} letters";
-        en["Review_UnitPrefix"] = "Unit";
         en["Review_Session_ByTopicFormat"] = "Unit: {0}";
         // Review Presets Dynamic Flyout
         en["Review_PresetFlyoutTitle"] = "Smart Review Presets";
@@ -204,21 +176,13 @@ public partial class LocalizationService
         en["Review_CardsAvailableBadge"] = "{0} cards ready";
         // Smart Review & Memory Stability
         en["SmartReview_Presets"] = "Smart Presets";
-        en["SmartReview_PresetsTitle"] = "Smart Review Presets";
         en["SmartReview_UrgentOverdue"] = "Urgent Overdue";
         en["SmartReview_HighForgettingRisk"] = "High Forgetting Risk (R < 70%)";
         en["SmartReview_ExamHighYield"] = "Exam High-Yield";
         en["SmartReview_FreshLearned"] = "Recently Learned (Consolidation)";
         en["SmartReview_LongTermConsolidation"] = "Long-Term Consolidation";
-        en["SmartReview_MemoryStability"] = "Memory Stability";
         en["SmartReview_Retrievability"] = "Retrievability";
-        en["SmartReview_HealthPermanent"] = "Permanent";
-        en["SmartReview_HealthStable"] = "Stable";
-        en["SmartReview_HealthDeveloping"] = "Developing";
-        en["SmartReview_HealthFragile"] = "Fragile";
-        en["SmartReview_PredictedInterval"] = "Predicted next interval";
         en["SmartReview_Stability"] = "Memory Stability";
-        en["SmartReview_HalfLife"] = "Half-Life";
         en["Review_Help_Title"] = "Quick Help: Spaced Repetition";
         en["Review_Help_Subtitle"] = "4-Tier Rating Guidelines";
         en["Review_Help_Content"] = "Press Space to flip the card. Choose 1 (Again: complete blackout), 2 (Hard: hesitation), 3 (Good: standard recall), 4 (Easy: instant reflex). Press Ctrl+Z to undo mistakes.";

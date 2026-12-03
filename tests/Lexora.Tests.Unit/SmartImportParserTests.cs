@@ -152,4 +152,15 @@ public class SmartImportParserTests
         row.DefinitionVi.Should().Be("Tỉ mỉ, kỹ lưỡng");
         row.Examples.Should().Contain("He was meticulous about keeping records.");
     }
+
+    [Theory]
+    [InlineData("=SUM(A1:A2)", "\"'=SUM(A1:A2)\"")]
+    [InlineData(" =1+1", "\"' =1+1\"")]
+    [InlineData("+cmd|' /C calc'!A0", "\"'+cmd|' /C calc'!A0\"")]
+    [InlineData("normal word", "normal word")]
+    public void EscapeCsv_ShouldNeutralizeFormulaInjectionEvenWithLeadingWhitespace(string input, string expected)
+    {
+        var escaped = SmartImportParser.EscapeCsv(input);
+        escaped.Should().Be(expected);
+    }
 }

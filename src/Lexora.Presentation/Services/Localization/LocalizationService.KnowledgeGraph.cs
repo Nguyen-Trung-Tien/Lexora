@@ -13,27 +13,17 @@ public partial class LocalizationService
         vi["KnowledgeGraph_CatalogHeader"] = "Danh mục Từ vựng";
         vi["KnowledgeGraph_CatalogSubtitle"] = "Chọn từ để trực quan hóa mạng liên kết ngữ nghĩa";
         vi["KnowledgeGraph_SearchInCatalog"] = "Tìm khái niệm trong kho...";
-        vi["KnowledgeGraph_AllLevels"] = "Tất cả cấp độ";
         vi["KnowledgeGraph_FilterAll"] = "Tất cả";
         vi["KnowledgeGraph_RecommendButton"] = "Gợi ý khám phá";
         vi["KnowledgeGraph_RecommendTitle"] = "Từ đề xuất khám phá mạng nghĩa";
         vi["KnowledgeGraph_RecommendSubtitle"] = "Các từ cốt lõi với cấu trúc liên kết và họ từ phong phú";
-        vi["KnowledgeGraph_ResetView"] = "Làm mới";
         vi["KnowledgeGraph_HistoryBack"] = "Quay lại từ trước";
         vi["KnowledgeGraph_VisualGraphMode"] = "Bản đồ Mạng lưới";
         vi["KnowledgeGraph_CardsListMode"] = "Thẻ Liên kết";
         vi["KnowledgeGraph_InspectDetails"] = "Chi tiết Nút Liên kết";
-        vi["KnowledgeGraph_InspectSubtitle"] = "Thông tin nghĩa, ví dụ và ngữ cảnh liên kết";
-        vi["KnowledgeGraph_NoSelection"] = "Chọn một nút trong mạng lưới để xem giải nghĩa chi tiết";
-        vi["KnowledgeGraph_EmptyConnections"] = "Chưa có liên kết nào cho danh mục này";
         vi["KnowledgeGraph_ViewInVocab"] = "Xem trong Kho từ";
-        vi["KnowledgeGraph_PracticeConcept"] = "Luyện tập từ này";
-        vi["KnowledgeGraph_ConnectionsCountFormat"] = "{0} liên kết";
-        vi["KnowledgeGraph_PagingFormat"] = "Trang {0} / {1}";
         vi["KnowledgeGraph_PagingItemsFormat"] = "Hiển thị {0} - {1} trong {2} từ";
-        vi["KnowledgeGraph_WhyRelated"] = "Cơ sở liên kết";
         vi["KnowledgeGraph_ExampleSentence"] = "Câu ví dụ thực tế";
-        vi["KnowledgeGraph_WeightLabel"] = "Độ gắn kết ngữ nghĩa";
         vi["KnowledgeGraph_SynonymsTab"] = "Đồng nghĩa";
         vi["KnowledgeGraph_AntonymsTab"] = "Trái nghĩa";
         vi["KnowledgeGraph_FamilyTab"] = "Họ từ";
@@ -91,8 +81,6 @@ public partial class LocalizationService
         vi["KnowledgeGraph_Import_ErrNoValid"] = "Không phát hiện được quan hệ ngữ nghĩa nào hợp lệ trong dữ liệu nhập.";
         vi["KnowledgeGraph_SemanticGraph"] = "Mạng lưới ngữ nghĩa";
         vi["KnowledgeGraph_Help_Title"] = "Trợ giúp: Đồ thị tri thức ngữ nghĩa";
-        vi["KnowledgeGraph_Help_Subtitle"] = "Mạng lưới liên tưởng từ vựng đa chiều";
-        vi["KnowledgeGraph_Help_Content"] = "Đồ thị kết nối các từ vựng theo mối quan hệ từ đồng nghĩa, trái nghĩa và cùng chủ đề. Kéo cuộn canvas để khám phá cụm từ, nhấp vào node để nghe phát âm và bấm 'Pivot' để lấy từ đó làm tâm điểm đồ thị.";
 
         // ==========================================
         // KnowledgeGraph — en-US (English)
@@ -103,27 +91,17 @@ public partial class LocalizationService
         en["KnowledgeGraph_CatalogHeader"] = "Vocabulary Concepts";
         en["KnowledgeGraph_CatalogSubtitle"] = "Select a concept to visualize its semantic relationship network";
         en["KnowledgeGraph_SearchInCatalog"] = "Search concepts...";
-        en["KnowledgeGraph_AllLevels"] = "All Levels";
         en["KnowledgeGraph_FilterAll"] = "All";
         en["KnowledgeGraph_RecommendButton"] = "Smart Recommendations";
         en["KnowledgeGraph_RecommendTitle"] = "Recommended Concepts to Explore";
         en["KnowledgeGraph_RecommendSubtitle"] = "High-value core concepts with rich relationship networks";
-        en["KnowledgeGraph_ResetView"] = "Reset";
         en["KnowledgeGraph_HistoryBack"] = "Back to previous";
         en["KnowledgeGraph_VisualGraphMode"] = "Visual Graph";
         en["KnowledgeGraph_CardsListMode"] = "Connections List";
         en["KnowledgeGraph_InspectDetails"] = "Node Details";
-        en["KnowledgeGraph_InspectSubtitle"] = "Meanings, examples, and relationship rationale";
-        en["KnowledgeGraph_NoSelection"] = "Select a node in the graph to inspect in-depth details";
-        en["KnowledgeGraph_EmptyConnections"] = "No semantic connections found in this category";
         en["KnowledgeGraph_ViewInVocab"] = "View in Vocabulary";
-        en["KnowledgeGraph_PracticeConcept"] = "Practice Concept";
-        en["KnowledgeGraph_ConnectionsCountFormat"] = "{0} connections";
-        en["KnowledgeGraph_PagingFormat"] = "Page {0} / {1}";
         en["KnowledgeGraph_PagingItemsFormat"] = "Showing {0} - {1} of {2} concepts";
-        en["KnowledgeGraph_WhyRelated"] = "Relationship Rationale";
         en["KnowledgeGraph_ExampleSentence"] = "Example Sentence";
-        en["KnowledgeGraph_WeightLabel"] = "Semantic Connection Strength";
         en["KnowledgeGraph_SynonymsTab"] = "Synonyms";
         en["KnowledgeGraph_AntonymsTab"] = "Antonyms";
         en["KnowledgeGraph_FamilyTab"] = "Word Family";
@@ -181,7 +159,5 @@ public partial class LocalizationService
         en["KnowledgeGraph_Import_ErrNoValid"] = "No valid semantic relationships found in the imported data.";
         en["KnowledgeGraph_SemanticGraph"] = "Semantic Knowledge Graph";
         en["KnowledgeGraph_Help_Title"] = "Quick Help: Knowledge Graph";
-        en["KnowledgeGraph_Help_Subtitle"] = "Associative semantic vocabulary network";
-        en["KnowledgeGraph_Help_Content"] = "The graph connects words by synonyms, antonyms, and thematic clusters. Pan and zoom the canvas, click any node to play audio, and click 'Pivot' to re-center the entire semantic web around that term.";
     }
 }

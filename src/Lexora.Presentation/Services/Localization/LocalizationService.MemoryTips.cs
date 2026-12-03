@@ -12,9 +12,6 @@ public partial class LocalizationService
 
         vi["MemoryTips_Title"] = "Mẹo ghi nhớ & Bí kíp làm bài";
         vi["MemoryTips_Subtitle"] = "Mẹo ghi nhớ nhanh, câu thần chú và bẫy đề thi TOEIC, IELTS, VSTEP";
-        vi["MemoryTips_StatTotal"] = "Tổng số mẹo:";
-        vi["MemoryTips_StatPinned"] = "Đã ghim:";
-        vi["MemoryTips_StatTraps"] = "Bẫy đề thi:";
 
         vi["MemoryTips_AddButton"] = "Thêm mẹo mới";
         vi["MemoryTips_SmartImport"] = "Nhập thông minh";
@@ -23,7 +20,6 @@ public partial class LocalizationService
         vi["MemoryTips_CategoryAll"] = "Mọi phân loại";
         vi["MemoryTips_TechniqueAll"] = "Mọi kỹ thuật nhớ";
         vi["MemoryTips_ExamAll"] = "Mọi kỳ thi";
-        vi["MemoryTips_OnlyPinned"] = "Chỉ xem đã ghim";
         vi["MemoryTips_ResetFilters"] = "Đặt lại";
         vi["MemoryTips_FirstPage"] = "Trang đầu";
         vi["MemoryTips_PrevPage"] = "Trang trước";
@@ -31,7 +27,6 @@ public partial class LocalizationService
         vi["MemoryTips_LastPage"] = "Trang cuối";
         vi["MemoryTips_PageSize"] = "Số lượng/trang:";
         vi["MemoryTips_PageSizeSuffix"] = "/ trang";
-        vi["MemoryTips_ShowingRange"] = "Hiển thị {0}-{1} / {2} mẹo";
 
         vi["MemoryTips_ViewSplit"] = "Danh sách & Chi tiết";
         vi["MemoryTips_ViewGrid"] = "Lưới thẻ";
@@ -43,7 +38,6 @@ public partial class LocalizationService
         vi["MemoryTips_CopyHook"] = "Sao chép câu thần chú";
         vi["MemoryTips_CopySuccess"] = "Đã sao chép câu thần chú vào khay nhớ tạm!";
         vi["MemoryTips_NoSelectedTip"] = "Chọn một mẹo ghi nhớ ở danh sách bên trái để xem nội dung chi tiết";
-        vi["MemoryTips_DetailHeader"] = "Chi tiết mẹo ghi nhớ";
         vi["MemoryTips_TipsCount"] = "mẹo";
 
         vi["MemoryTips_EmptyTitle"] = "Chưa tìm thấy mẹo ghi nhớ phù hợp";
@@ -117,9 +111,6 @@ public partial class LocalizationService
 
         en["MemoryTips_Title"] = "Memory Tips & Exam Strategies";
         en["MemoryTips_Subtitle"] = "Mnemonic hooks and common exam traps for TOEIC, IELTS, and VSTEP";
-        en["MemoryTips_StatTotal"] = "Total Tips:";
-        en["MemoryTips_StatPinned"] = "Pinned:";
-        en["MemoryTips_StatTraps"] = "Exam Traps:";
 
         en["MemoryTips_AddButton"] = "Add New Tip";
         en["MemoryTips_SmartImport"] = "Smart Import";
@@ -128,7 +119,6 @@ public partial class LocalizationService
         en["MemoryTips_CategoryAll"] = "All Categories";
         en["MemoryTips_TechniqueAll"] = "All Techniques";
         en["MemoryTips_ExamAll"] = "All Exams";
-        en["MemoryTips_OnlyPinned"] = "Only Pinned";
         en["MemoryTips_ResetFilters"] = "Reset";
         en["MemoryTips_FirstPage"] = "First page";
         en["MemoryTips_PrevPage"] = "Previous page";
@@ -136,7 +126,6 @@ public partial class LocalizationService
         en["MemoryTips_LastPage"] = "Last page";
         en["MemoryTips_PageSize"] = "Per page:";
         en["MemoryTips_PageSizeSuffix"] = "/ page";
-        en["MemoryTips_ShowingRange"] = "Showing {0}-{1} of {2} tips";
 
         en["MemoryTips_ViewSplit"] = "List & Details";
         en["MemoryTips_ViewGrid"] = "Card Grid";
@@ -148,7 +137,6 @@ public partial class LocalizationService
         en["MemoryTips_CopyHook"] = "Copy Mnemonic Hook";
         en["MemoryTips_CopySuccess"] = "Mnemonic hook copied to clipboard!";
         en["MemoryTips_NoSelectedTip"] = "Select a memory tip from the list on the left to view details";
-        en["MemoryTips_DetailHeader"] = "Memory Tip Details";
         en["MemoryTips_TipsCount"] = "tips";
 
         en["MemoryTips_EmptyTitle"] = "No matching memory tips found";

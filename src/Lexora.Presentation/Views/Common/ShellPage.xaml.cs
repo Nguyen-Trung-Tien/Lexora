@@ -466,7 +466,7 @@ public sealed partial class ShellPage : Page
                 suggestions.Add(new SmartSearchSuggestion
                 {
                     Title = word.Term,
-                    Subtitle = string.IsNullOrWhiteSpace(word.PrimaryDefinition) ? posLabel : $"{posLabel} â€¢ {word.PrimaryDefinition}",
+                    Subtitle = string.IsNullOrWhiteSpace(word.PrimaryDefinition) ? posLabel : $"{posLabel} \u2022 {word.PrimaryDefinition}",
                     Glyph = "\uE8BD",
                     SearchTerm = word.Term,
                     TargetType = "Word"
@@ -483,8 +483,8 @@ public sealed partial class ShellPage : Page
             foreach (var rule in matchingRules.Take(4))
             {
                 var sub = !string.IsNullOrWhiteSpace(rule.Structure)
-                    ? $"{prefix} â€¢ {rule.Structure}"
-                    : (!string.IsNullOrWhiteSpace(rule.ExplanationVi) ? $"{prefix} â€¢ {rule.ExplanationVi}" : prefix);
+                    ? $"{prefix} \u2022 {rule.Structure}"
+                    : (!string.IsNullOrWhiteSpace(rule.ExplanationVi) ? $"{prefix} \u2022 {rule.ExplanationVi}" : prefix);
 
                 suggestions.Add(new SmartSearchSuggestion
                 {
@@ -521,7 +521,7 @@ public sealed partial class ShellPage : Page
                         suggestions.Add(new SmartSearchSuggestion
                         {
                             Title = s,
-                            Subtitle = $"{closestLabel} â€¢ {prefix}",
+                            Subtitle = $"{closestLabel} \u2022 {prefix}",
                             Glyph = "\uE8D2",
                             SearchTerm = s,
                             TargetType = "Grammar"

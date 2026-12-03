@@ -24,6 +24,10 @@ public sealed partial class LearningStoragePage : Page, ILocalizableView, ITheme
     private readonly ISmartSearchService _smartSearchService;
     private readonly IToastNotificationService? _toastService;
     private CancellationTokenSource? _searchCts;
+    private readonly Action _noPracticeHandler;
+    private readonly Action<string> _practiceFailedHandler;
+    private readonly SizeChangedEventHandler _sizeChangedHandler;
+    private readonly Windows.Foundation.TypedEventHandler<FrameworkElement, object> _themeChangedHandler;
 
     public LearningStoragePage()
     {
@@ -37,17 +41,38 @@ public sealed partial class LearningStoragePage : Page, ILocalizableView, ITheme
         _storageService = scopeProvider.GetRequiredService<ILearningStorageService>();
         _smartSearchService = App.Current.Services.GetRequiredService<ISmartSearchService>();
         _toastService = App.Current.Services.GetService<IToastNotificationService>();
-        ViewModel.NoPracticeQuestionsAvailable += () =>
-        {
-            _toastService?.ShowWarning(Loc.GetString("Storage_Practice_NoQuestions"));
-        };
-        ViewModel.PracticeFailed += (msg) =>
-        {
-            _toastService?.ShowWarning(msg);
-        };
+
+        _noPracticeHandler = () => _toastService?.ShowWarning(Loc.GetString("Storage_Practice_NoQuestions"));
+        _practiceFailedHandler = msg => _toastService?.ShowWarning(msg);
+        _sizeChangedHandler = (s, e) => UpdateResponsiveLayout(e.NewSize.Width);
+        _themeChangedHandler = (s, e) => OnThemeChanged();
+
+        AttachPageHandlers();
         InitializeComponent();
-        SizeChanged += (s, e) => UpdateResponsiveLayout(e.NewSize.Width);
-        ActualThemeChanged += (s, e) => OnThemeChanged();
+        Unloaded += Page_Unloaded;
+    }
+
+    private void AttachPageHandlers()
+    {
+        ViewModel.NoPracticeQuestionsAvailable -= _noPracticeHandler;
+        ViewModel.NoPracticeQuestionsAvailable += _noPracticeHandler;
+        ViewModel.PracticeFailed -= _practiceFailedHandler;
+        ViewModel.PracticeFailed += _practiceFailedHandler;
+        SizeChanged -= _sizeChangedHandler;
+        SizeChanged += _sizeChangedHandler;
+        ActualThemeChanged -= _themeChangedHandler;
+        ActualThemeChanged += _themeChangedHandler;
+    }
+
+    private void Page_Unloaded(object sender, RoutedEventArgs e)
+    {
+        ViewModel.NoPracticeQuestionsAvailable -= _noPracticeHandler;
+        ViewModel.PracticeFailed -= _practiceFailedHandler;
+        SizeChanged -= _sizeChangedHandler;
+        ActualThemeChanged -= _themeChangedHandler;
+        _searchCts?.Cancel();
+        _searchCts?.Dispose();
+        _searchCts = null;
     }
 
     public void OnLanguageChanged()
@@ -119,6 +144,7 @@ public sealed partial class LearningStoragePage : Page, ILocalizableView, ITheme
 
     private void Page_Loaded(object sender, RoutedEventArgs e)
     {
+        AttachPageHandlers();
         PopulateStatusFilterComboBox();
         UpdateSegmentedButtons();
         UpdateSelectionModeUI();
@@ -170,23 +196,32 @@ public sealed partial class LearningStoragePage : Page, ILocalizableView, ITheme
 
     private async void RefreshBtn_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.InitializeAsync();
-        UpdateSegmentedButtons();
-        UpdateSelectionModeUI();
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
+        {
+            await ViewModel.InitializeAsync();
+            UpdateSegmentedButtons();
+            UpdateSelectionModeUI();
+        }, nameof(RefreshBtn_Click));
     }
 
     private async void TabVocab_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.SwitchTabAsync(0);
-        UpdateSegmentedButtons();
-        UpdateSelectionModeUI();
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
+        {
+            await ViewModel.SwitchTabAsync(0);
+            UpdateSegmentedButtons();
+            UpdateSelectionModeUI();
+        }, nameof(TabVocab_Click));
     }
 
     private async void TabGrammar_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.SwitchTabAsync(1);
-        UpdateSegmentedButtons();
-        UpdateSelectionModeUI();
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
+        {
+            await ViewModel.SwitchTabAsync(1);
+            UpdateSegmentedButtons();
+            UpdateSelectionModeUI();
+        }, nameof(TabGrammar_Click));
     }
 
     private void PopulateStatusFilterComboBox()
@@ -294,18 +329,18 @@ public sealed partial class LearningStoragePage : Page, ILocalizableView, ITheme
         if (ViewModel == null) return;
         if (StatusFilterComboBox?.SelectedItem is ComboBoxItem item && item.Tag is string tag)
         {
-            await ViewModel.ApplyFilterAsync(tag);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.ApplyFilterAsync(tag), nameof(FilterComboBox_SelectionChanged));
         }
     }
 
     private async void PrevPage_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.PreviousPageAsync();
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.PreviousPageAsync(), nameof(PrevPage_Click));
     }
 
     private async void NextPage_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.NextPageAsync();
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.NextPageAsync(), nameof(NextPage_Click));
     }
 
     private async void CardAudioBtn_Click(object sender, RoutedEventArgs e)
@@ -372,8 +407,11 @@ public sealed partial class LearningStoragePage : Page, ILocalizableView, ITheme
     {
         if (sender is MenuFlyoutItem menuItem && menuItem.Tag is LearningStorageItemDto item)
         {
-            await ViewModel.UpdateStatusAsync((item.Id, StorageLearningStatus.Weak));
-            _toastService?.ShowInfo(Loc.GetString("Storage_Toast_StatusUpdated"));
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
+            {
+                await ViewModel.UpdateStatusAsync((item.Id, StorageLearningStatus.Weak));
+                _toastService?.ShowInfo(Loc.GetString("Storage_Toast_StatusUpdated"));
+            }, nameof(MenuMarkWeak_Click));
         }
     }
 
@@ -381,8 +419,11 @@ public sealed partial class LearningStoragePage : Page, ILocalizableView, ITheme
     {
         if (sender is MenuFlyoutItem menuItem && menuItem.Tag is LearningStorageItemDto item)
         {
-            await ViewModel.UpdateStatusAsync((item.Id, StorageLearningStatus.Learning));
-            _toastService?.ShowInfo(Loc.GetString("Storage_Toast_StatusUpdated"));
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
+            {
+                await ViewModel.UpdateStatusAsync((item.Id, StorageLearningStatus.Learning));
+                _toastService?.ShowInfo(Loc.GetString("Storage_Toast_StatusUpdated"));
+            }, nameof(MenuMarkLearning_Click));
         }
     }
 
@@ -390,50 +431,53 @@ public sealed partial class LearningStoragePage : Page, ILocalizableView, ITheme
     {
         if (sender is MenuFlyoutItem menuItem && menuItem.Tag is LearningStorageItemDto item)
         {
-            var noteBox = new TextBox
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
             {
-                Text = item.Note ?? string.Empty,
-                PlaceholderText = Loc.GetString("Storage_Dialog_AddNotePlaceholder"),
-                AcceptsReturn = true,
-                Height = 100,
-                Margin = new Thickness(0, 10, 0, 0)
-            };
-
-            var activeTheme = GetActiveTheme();
-
-            var dialog = new ContentDialog
-            {
-                Title = Loc.GetString("Storage_Dialog_EditNoteTitle"),
-                Content = noteBox,
-                PrimaryButtonText = Loc.GetString("Action_Save"),
-                CloseButtonText = Loc.GetString("Action_Cancel"),
-                DefaultButton = ContentDialogButton.Primary,
-                XamlRoot = this.XamlRoot,
-                RequestedTheme = activeTheme
-            };
-
-            string? savedNoteText = null;
-            dialog.PrimaryButtonClick += (s, args) =>
-            {
-                savedNoteText = noteBox.Text;
-            };
-
-            var res = await dialog.ShowAsyncSafe(this.XamlRoot);
-            await DispatcherQueue.EnsureOnUIThreadAsync();
-
-            if (res == ContentDialogResult.Primary && savedNoteText != null)
-            {
-                try
+                var noteBox = new TextBox
                 {
-                    await ViewModel.SaveNoteAsync((item.Id, savedNoteText));
-                    _toastService?.ShowSuccess(Loc.GetString("Storage_Toast_StatusUpdated"));
-                }
-                catch (Exception ex)
+                    Text = item.Note ?? string.Empty,
+                    PlaceholderText = Loc.GetString("Storage_Dialog_AddNotePlaceholder"),
+                    AcceptsReturn = true,
+                    Height = 100,
+                    Margin = new Thickness(0, 10, 0, 0)
+                };
+
+                var activeTheme = GetActiveTheme();
+
+                var dialog = new ContentDialog
                 {
-                    System.Diagnostics.Debug.WriteLine($"[LearningStoragePage] SaveNote error: {ex.Message}");
-                    _toastService?.ShowError(ex.Message, Loc.GetString("Common_Error"));
+                    Title = Loc.GetString("Storage_Dialog_EditNoteTitle"),
+                    Content = noteBox,
+                    PrimaryButtonText = Loc.GetString("Action_Save"),
+                    CloseButtonText = Loc.GetString("Action_Cancel"),
+                    DefaultButton = ContentDialogButton.Primary,
+                    XamlRoot = this.XamlRoot,
+                    RequestedTheme = activeTheme
+                };
+
+                string? savedNoteText = null;
+                dialog.PrimaryButtonClick += (s, args) =>
+                {
+                    savedNoteText = noteBox.Text;
+                };
+
+                var res = await dialog.ShowAsyncSafe(this.XamlRoot);
+                await DispatcherQueue.EnsureOnUIThreadAsync();
+
+                if (res == ContentDialogResult.Primary && savedNoteText != null)
+                {
+                    try
+                    {
+                        await ViewModel.SaveNoteAsync((item.Id, savedNoteText));
+                        _toastService?.ShowSuccess(Loc.GetString("Storage_Toast_StatusUpdated"));
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"[LearningStoragePage] SaveNote error: {ex.Message}");
+                        _toastService?.ShowError(ex.Message, Loc.GetString("Common_Error"));
+                    }
                 }
-            }
+            }, nameof(MenuEditNote_Click));
         }
     }
 
@@ -441,33 +485,36 @@ public sealed partial class LearningStoragePage : Page, ILocalizableView, ITheme
     {
         if (sender is MenuFlyoutItem menuItem && menuItem.Tag is LearningStorageItemDto item)
         {
-            var activeTheme = GetActiveTheme();
-
-            var dialog = new ContentDialog
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
             {
-                Title = Loc.GetString("Storage_Dialog_ConfirmRemoveTitle"),
-                Content = Loc.GetString("Storage_Dialog_ConfirmRemoveMessage"),
-                PrimaryButtonText = Loc.GetString("Action_Delete"),
-                CloseButtonText = Loc.GetString("Action_Cancel"),
-                DefaultButton = ContentDialogButton.Close,
-                XamlRoot = this.XamlRoot,
-                RequestedTheme = activeTheme
-            };
+                var activeTheme = GetActiveTheme();
 
-            var res = await dialog.ShowAsyncSafe(this.XamlRoot);
-            if (res == ContentDialogResult.Primary)
-            {
-                try
+                var dialog = new ContentDialog
                 {
-                    await ViewModel.RemoveItemAsync(item);
-                    _toastService?.ShowSuccess(Loc.GetString("Storage_Toast_Removed"));
-                }
-                catch (Exception ex)
+                    Title = Loc.GetString("Storage_Dialog_ConfirmRemoveTitle"),
+                    Content = Loc.GetString("Storage_Dialog_ConfirmRemoveMessage"),
+                    PrimaryButtonText = Loc.GetString("Action_Delete"),
+                    CloseButtonText = Loc.GetString("Action_Cancel"),
+                    DefaultButton = ContentDialogButton.Close,
+                    XamlRoot = this.XamlRoot,
+                    RequestedTheme = activeTheme
+                };
+
+                var res = await dialog.ShowAsyncSafe(this.XamlRoot);
+                if (res == ContentDialogResult.Primary)
                 {
-                    System.Diagnostics.Debug.WriteLine($"[LearningStoragePage] RemoveItem error: {ex.Message}");
-                    _toastService?.ShowError(ex.Message, Loc.GetString("Common_Error"));
+                    try
+                    {
+                        await ViewModel.RemoveItemAsync(item);
+                        _toastService?.ShowSuccess(Loc.GetString("Storage_Toast_Removed"));
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"[LearningStoragePage] RemoveItem error: {ex.Message}");
+                        _toastService?.ShowError(ex.Message, Loc.GetString("Common_Error"));
+                    }
                 }
-            }
+            }, nameof(MenuRemove_Click));
         }
     }
 
@@ -552,68 +599,71 @@ public sealed partial class LearningStoragePage : Page, ILocalizableView, ITheme
             return;
         }
 
-        var count = ViewModel.SelectedItemIds.Count;
-        var activeTheme = GetActiveTheme();
-        var confirmDialog = new ContentDialog
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
         {
-            Title = Loc.GetString("Storage_ConfirmBulkDeleteTitle"),
-            Content = string.Format(Loc.GetString("Storage_ConfirmBulkDeleteMsg"), count),
-            PrimaryButtonText = Loc.GetString("Action_Delete"),
-            CloseButtonText = Loc.GetString("Action_Cancel"),
-            DefaultButton = ContentDialogButton.Close,
-            XamlRoot = this.XamlRoot,
-            RequestedTheme = activeTheme
-        };
+            var count = ViewModel.SelectedItemIds.Count;
+            var activeTheme = GetActiveTheme();
+            var confirmDialog = new ContentDialog
+            {
+                Title = Loc.GetString("Storage_ConfirmBulkDeleteTitle"),
+                Content = string.Format(Loc.GetString("Storage_ConfirmBulkDeleteMsg"), count),
+                PrimaryButtonText = Loc.GetString("Action_Delete"),
+                CloseButtonText = Loc.GetString("Action_Cancel"),
+                DefaultButton = ContentDialogButton.Close,
+                XamlRoot = this.XamlRoot,
+                RequestedTheme = activeTheme
+            };
 
-        var result = await confirmDialog.ShowAsyncSafe();
-        if (result != ContentDialogResult.Primary) return;
+            var result = await confirmDialog.ShowAsyncSafe();
+            if (result != ContentDialogResult.Primary) return;
 
-        await DispatcherQueue.EnsureOnUIThreadAsync();
+            await DispatcherQueue.EnsureOnUIThreadAsync();
 
-        // 1. Snapshot the IDs to delete BEFORE resetting selection mode or modifying UI!
-        var idsToDelete = ViewModel.SelectedItemIds.ToList();
-        if (idsToDelete.Count == 0) return;
+            // 1. Snapshot the IDs to delete BEFORE resetting selection mode or modifying UI!
+            var idsToDelete = ViewModel.SelectedItemIds.ToList();
+            if (idsToDelete.Count == 0) return;
 
-        // 2. Disable buttons and exit selection mode cleanly on UI thread FIRST!
-        BtnDeleteSelectedItems.IsEnabled = false;
-        BtnSelectMode.IsEnabled = false;
+            // 2. Disable buttons and exit selection mode cleanly on UI thread FIRST!
+            BtnDeleteSelectedItems.IsEnabled = false;
+            BtnSelectMode.IsEnabled = false;
 
-        // Turn off IsSelectionMode first so StorageListView_SelectionChanged will not clear SelectedItemIds or corrupt SelectionModel
-        ViewModel.IsSelectionMode = false;
-        try
-        {
-            StorageListView.SelectionMode = ListViewSelectionMode.None;
-            StorageListView.SelectedItems.Clear();
-        }
-        catch { }
+            // Turn off IsSelectionMode first so StorageListView_SelectionChanged will not clear SelectedItemIds or corrupt SelectionModel
+            ViewModel.IsSelectionMode = false;
+            try
+            {
+                StorageListView.SelectionMode = ListViewSelectionMode.None;
+                StorageListView.SelectedItems.Clear();
+            }
+            catch { }
 
-        // 3. Perform deletion with graceful error handling and without secondary dialog conflicts
-        int deletedCount = 0;
-        Exception? deleteError = null;
+            // 3. Perform deletion with graceful error handling and without secondary dialog conflicts
+            int deletedCount = 0;
+            Exception? deleteError = null;
 
-        try
-        {
-            deletedCount = await ViewModel.DeleteSelectedItemsAsync(idsToDelete);
-        }
-        catch (Exception ex)
-        {
-            deleteError = ex;
-        }
+            try
+            {
+                deletedCount = await ViewModel.DeleteSelectedItemsAsync(idsToDelete);
+            }
+            catch (Exception ex)
+            {
+                deleteError = ex;
+            }
 
-        // 4. Re-enable selection mode button and refresh UI
-        await DispatcherQueue.EnsureOnUIThreadAsync();
-        BtnSelectMode.IsEnabled = true;
-        UpdateSelectionModeUI();
+            // 4. Re-enable selection mode button and refresh UI
+            await DispatcherQueue.EnsureOnUIThreadAsync();
+            BtnSelectMode.IsEnabled = true;
+            UpdateSelectionModeUI();
 
-        // 5. Toast notification
-        if (deleteError != null)
-        {
-            _toastService?.ShowError(deleteError.Message, Loc.GetString("Common_Error"));
-        }
-        else
-        {
-            _toastService?.ShowSuccess(string.Format(Loc.GetString("Storage_BulkDeleteSuccessMsg"), deletedCount), Loc.GetString("Action_Delete"));
-        }
+            // 5. Toast notification
+            if (deleteError != null)
+            {
+                _toastService?.ShowError(deleteError.Message, Loc.GetString("Common_Error"));
+            }
+            else
+            {
+                _toastService?.ShowSuccess(string.Format(Loc.GetString("Storage_BulkDeleteSuccessMsg"), deletedCount), Loc.GetString("Action_Delete"));
+            }
+        }, nameof(DeleteSelectedItems_Click));
     }
 
     private async void OpenAddDialog_Click(object sender, RoutedEventArgs e)
@@ -1790,7 +1840,7 @@ public sealed partial class LearningStoragePage : Page, ILocalizableView, ITheme
 
     private async void NextPractice_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.NextPracticeQuestionAsync();
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.NextPracticeQuestionAsync(), nameof(NextPractice_Click));
     }
 
     private void ClosePractice_Click(object sender, RoutedEventArgs e)

@@ -206,6 +206,7 @@ public class ReviewRepository : Repository<ReviewCard>, IReviewRepository
     {
         var query = DbSet
             .AsNoTracking()
+            .AsSplitQuery()
             .Include(rc => rc.Word)
                 .ThenInclude(w => w.Meanings)
                     .ThenInclude(m => m.Examples)

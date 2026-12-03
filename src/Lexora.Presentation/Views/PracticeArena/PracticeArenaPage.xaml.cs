@@ -103,11 +103,14 @@ public sealed partial class PracticeArenaPage : Page, ILocalizableView, IThemeAw
 
     private async void OpenListeningLab_Click(object sender, RoutedEventArgs e)
     {
-        using var scope = App.Current.Services.CreateScope();
-        var labService = scope.ServiceProvider.GetRequiredService<IPronunciationListeningLabService>();
-        var audioService = scope.ServiceProvider.GetService<IAudioPlayerService>();
-        var dialog = new ListeningLabDialog(labService, _localizationService, audioService);
-        await dialog.ShowAsyncSafe(this.XamlRoot);
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
+        {
+            using var scope = App.Current.Services.CreateScope();
+            var labService = scope.ServiceProvider.GetRequiredService<IPronunciationListeningLabService>();
+            var audioService = scope.ServiceProvider.GetService<IAudioPlayerService>();
+            var dialog = new ListeningLabDialog(labService, _localizationService, audioService);
+            await dialog.ShowAsyncSafe(this.XamlRoot);
+        }, nameof(OpenListeningLab_Click));
     }
 
     public void OnLanguageChanged()

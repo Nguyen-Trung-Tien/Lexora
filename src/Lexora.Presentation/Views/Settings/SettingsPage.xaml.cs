@@ -16,6 +16,9 @@ public sealed partial class SettingsPage : Page, ILocalizableView, IThemeAwareVi
     private readonly INavigationService _navigationService;
     private bool _isBackupOrRestoreInProgress;
     private bool _isInitialized;
+    private readonly Windows.Foundation.TypedEventHandler<FrameworkElement, object> _themeChangedHandler;
+    private readonly System.ComponentModel.PropertyChangedEventHandler _viewModelPropChangedHandler;
+    private readonly EventHandler<UpdateInfo> _updateFoundHandler;
 
     public SettingsPage()
     {
@@ -26,9 +29,8 @@ public sealed partial class SettingsPage : Page, ILocalizableView, IThemeAwareVi
 
         InitializeComponent();
 
-        ActualThemeChanged += (s, e) => OnThemeChanged();
-
-        ViewModel.PropertyChanged += (s, e) =>
+        _themeChangedHandler = (s, e) => OnThemeChanged();
+        _viewModelPropChangedHandler = (s, e) =>
         {
             if (e.PropertyName == nameof(ViewModel.SelectedThemeIndex))
             {
@@ -52,15 +54,31 @@ public sealed partial class SettingsPage : Page, ILocalizableView, IThemeAwareVi
             {
                 DispatcherQueue.TryEnqueue(UpdateInlineReleaseNotes);
             }
-            else if (e.PropertyName == nameof(ViewModel.CurrentVersionNotes) || (e.PropertyName == nameof(ViewModel.IsShowingCurrentVersionNotes) && ViewModel.IsShowingCurrentVersionNotes))
-            {
-            }
+        };
+        _updateFoundHandler = async (s, updateInfo) =>
+        {
+            await SafeEventHelper.ExecuteSafeAsync(() => ShowUpdateDetailsDialogAsync(updateInfo), nameof(SettingsPage));
         };
 
-        ViewModel.UpdateFound += async (s, updateInfo) =>
-        {
-            await ShowUpdateDetailsDialogAsync(updateInfo);
-        };
+        AttachPageHandlers();
+        Unloaded += SettingsPage_Unloaded;
+    }
+
+    private void AttachPageHandlers()
+    {
+        ActualThemeChanged -= _themeChangedHandler;
+        ActualThemeChanged += _themeChangedHandler;
+        ViewModel.PropertyChanged -= _viewModelPropChangedHandler;
+        ViewModel.PropertyChanged += _viewModelPropChangedHandler;
+        ViewModel.UpdateFound -= _updateFoundHandler;
+        ViewModel.UpdateFound += _updateFoundHandler;
+    }
+
+    private void SettingsPage_Unloaded(object sender, RoutedEventArgs e)
+    {
+        ActualThemeChanged -= _themeChangedHandler;
+        ViewModel.PropertyChanged -= _viewModelPropChangedHandler;
+        ViewModel.UpdateFound -= _updateFoundHandler;
     }
 
     public void OnLanguageChanged()
@@ -117,6 +135,7 @@ public sealed partial class SettingsPage : Page, ILocalizableView, IThemeAwareVi
 
     private async void SettingsPage_Loaded(object sender, RoutedEventArgs e)
     {
+        AttachPageHandlers();
         try
         {
             if (!_isInitialized)
@@ -223,14 +242,20 @@ public sealed partial class SettingsPage : Page, ILocalizableView, IThemeAwareVi
 
     private async void AccentUkButton_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.SetPreferredAccentAsync("uk");
-        DispatcherQueue.TryEnqueue(UpdateAccentButtons);
+        await SafeEventHelper.ExecuteSafeAsync(async () =>
+        {
+            await ViewModel.SetPreferredAccentAsync("uk");
+            DispatcherQueue.TryEnqueue(UpdateAccentButtons);
+        }, nameof(AccentUkButton_Click));
     }
 
     private async void AccentUsButton_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.SetPreferredAccentAsync("us");
-        DispatcherQueue.TryEnqueue(UpdateAccentButtons);
+        await SafeEventHelper.ExecuteSafeAsync(async () =>
+        {
+            await ViewModel.SetPreferredAccentAsync("us");
+            DispatcherQueue.TryEnqueue(UpdateAccentButtons);
+        }, nameof(AccentUsButton_Click));
     }
 
     private void UpdateAlgorithmButtons()
@@ -266,14 +291,20 @@ public sealed partial class SettingsPage : Page, ILocalizableView, IThemeAwareVi
 
     private async void AlgorithmSm2Button_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.SetAlgorithmAsync("SM2");
-        DispatcherQueue.TryEnqueue(UpdateAlgorithmButtons);
+        await SafeEventHelper.ExecuteSafeAsync(async () =>
+        {
+            await ViewModel.SetAlgorithmAsync("SM2");
+            DispatcherQueue.TryEnqueue(UpdateAlgorithmButtons);
+        }, nameof(AlgorithmSm2Button_Click));
     }
 
     private async void AlgorithmFsrsButton_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.SetAlgorithmAsync("FSRS");
-        DispatcherQueue.TryEnqueue(UpdateAlgorithmButtons);
+        await SafeEventHelper.ExecuteSafeAsync(async () =>
+        {
+            await ViewModel.SetAlgorithmAsync("FSRS");
+            DispatcherQueue.TryEnqueue(UpdateAlgorithmButtons);
+        }, nameof(AlgorithmFsrsButton_Click));
     }
 
     private async void TargetRetentionCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -282,7 +313,7 @@ public sealed partial class SettingsPage : Page, ILocalizableView, IThemeAwareVi
         {
             if (Math.Abs(ViewModel.TargetRetention - val) > 0.001)
             {
-                await ViewModel.SetTargetRetentionAsync(val);
+                await SafeEventHelper.ExecuteSafeAsync(() => ViewModel.SetTargetRetentionAsync(val), nameof(TargetRetentionCombo_SelectionChanged));
             }
         }
     }

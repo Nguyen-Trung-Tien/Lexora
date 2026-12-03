@@ -33,6 +33,14 @@ public partial class MemoryTipsViewModel
             return (0, 0);
         }
 
+        const int maxImportPayloadLength = 20 * 1024 * 1024; // 20 MB ceiling per AGENTS.md 6.3
+        if (content.Length > maxImportPayloadLength)
+        {
+            StatusMessage = $"Import payload exceeds the 20 MB limit ({content.Length:N0} chars).";
+            IsErrorStatus = true;
+            return (0, 0);
+        }
+
         IsSubmitting = true;
         try
         {

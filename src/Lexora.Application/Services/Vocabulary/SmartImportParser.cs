@@ -46,7 +46,6 @@ public static class SmartImportParser
     private static readonly Regex PhoneticBracketRegex = new(@"\[([^\]]{1,100})\]", RegexOptions.Compiled);
     private static readonly Regex CefrTagRegex = new(@"\[\s*(A1|A2|B1|B2|C1|C2)\s*\]|\(\s*(A1|A2|B1|B2|C1|C2)\s*\)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
     private static readonly Regex PosTagRegex = new(@"[\(\[]\s*(n|v|adj|adv|prep|conj|pron|int|interj|phr|phrase|idiom|idm|danh từ|động từ|tính từ|trạng từ|giới từ|liên từ|thành ngữ)\s*[\)\]]", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-    private static readonly SearchValues<char> CsvFormulaTriggers = SearchValues.Create("=+-@\t\r");
 
     /// <summary>
     /// Strips markdown code blocks (e.g. ```json ... ```) and leading BOM/whitespace.
@@ -635,19 +634,7 @@ public static class SmartImportParser
     }
 
     public static string EscapeCsv(string field)
-    {
-        if (string.IsNullOrEmpty(field)) return "";
-
-        // Mitigate CSV Formula Injection (CWE-1236)
-        bool isFormula = CsvFormulaTriggers.Contains(field[0]);
-        var safeField = isFormula ? "'" + field : field;
-
-        if (isFormula || safeField.Contains(',') || safeField.Contains('"') || safeField.Contains('\n') || safeField.Contains('\r'))
-        {
-            return $"\"{safeField.Replace("\"", "\"\"")}\"";
-        }
-        return safeField;
-    }
+        => Lexora.Application.Common.SafeCsvHelper.EscapeCsvField(field, alwaysQuote: false);
 
     public static List<List<string>> ParseCsvRecords(string csvContent)
     {

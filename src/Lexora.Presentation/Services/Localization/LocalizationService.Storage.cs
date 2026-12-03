@@ -9,9 +9,6 @@ public partial class LocalizationService
         // ==========================================
         vi["Storage_Title"] = "Kho lưu trữ học tập";
         vi["Storage_Subtitle"] = "Quản lý và ôn luyện các từ vựng & cấu trúc ngữ pháp bạn chưa nhớ hoặc cần củng cố";
-        vi["Storage_StatTotal"] = "Tổng số mục";
-        vi["Storage_StatVocab"] = "Từ vựng";
-        vi["Storage_StatGrammar"] = "Ngữ pháp";
         vi["Storage_StatWeak"] = "Cần củng cố";
         vi["Storage_StatLearning"] = "Đang ghi nhớ";
         vi["Storage_StatMastered"] = "Đã thành thạo";
@@ -21,8 +18,6 @@ public partial class LocalizationService
         vi["Storage_IntervalLabel"] = "Chu kỳ:";
         vi["Storage_MistakesLabel"] = "Lỗi:";
         vi["Storage_CorrectLabel"] = "• Đúng:";
-        vi["Storage_TabVocabulary"] = "Từ vựng ({0})";
-        vi["Storage_TabGrammar"] = "Ngữ pháp ({0})";
         vi["Storage_FilterAll"] = "Tất cả";
         vi["Storage_FilterWeak"] = "Cần củng cố";
         vi["Storage_FilterLearning"] = "Đang ghi nhớ";
@@ -36,10 +31,6 @@ public partial class LocalizationService
         vi["Storage_BtnRemove"] = "Bỏ khỏi kho";
         vi["Storage_BtnMarkMastered"] = "Đánh dấu thành thạo";
         vi["Storage_BtnEditNote"] = "Chỉnh sửa ghi chú";
-        vi["Storage_Status_New"] = "Mới";
-        vi["Storage_Status_Learning"] = "Đang học";
-        vi["Storage_Status_Weak"] = "Yếu / Chưa nhớ";
-        vi["Storage_Status_Mastered"] = "Đã thành thạo";
         vi["Storage_Reason_Manual"] = "Thủ công";
         vi["Storage_Reason_MultipleErrors"] = "Sai nhiều lần";
         vi["Storage_Reason_LowRetention"] = "Ghi nhớ thấp";
@@ -52,20 +43,13 @@ public partial class LocalizationService
         vi["Storage_Practice_Finish"] = "Hoàn tất";
         vi["Storage_Practice_ResultTitle"] = "Kết quả Luyện tập Kho lưu trữ";
         vi["Storage_Practice_ResultSummary"] = "Bạn đã trả lời đúng {0}/{1} câu ({2}%). Trạng thái các mục đã được tự động cập nhật!";
-        vi["Storage_Test_Title"] = "Kiểm tra Đánh giá Kho lưu trữ";
-        vi["Storage_Test_Subtitle"] = "Tạo bài thi ưu tiên các mục yếu trong kho lưu trữ";
-        vi["Storage_Test_Start"] = "Bắt đầu làm bài";
-        vi["Storage_Dialog_AddTitle"] = "Đưa vào Kho lưu trữ";
         vi["Storage_Dialog_AddNotePlaceholder"] = "Ghi chú lý do hoặc mẹo nhớ (tùy chọn)...";
         vi["Storage_Dialog_EditNoteTitle"] = "Ghi chú Kho lưu trữ";
         vi["Storage_Dialog_ConfirmRemoveTitle"] = "Xác nhận bỏ khỏi Kho";
         vi["Storage_Dialog_ConfirmRemoveMessage"] = "Bạn có chắc chắn muốn bỏ mục này khỏi Kho lưu trữ? (Dữ liệu từ vựng/ngữ pháp gốc vẫn được giữ nguyên)";
         vi["Storage_ConfirmBulkDeleteTitle"] = "Xác nhận xóa khỏi Kho";
         vi["Storage_ConfirmBulkDeleteMsg"] = "Bạn có chắc chắn muốn xóa {0} mục đã chọn khỏi Kho lưu trữ? (Dữ liệu từ vựng và ngữ pháp gốc không bị xóa)";
-        vi["Storage_BulkDeleteProgress"] = "Đang xóa {0}/{1} mục khỏi Kho lưu trữ...";
         vi["Storage_BulkDeleteSuccessMsg"] = "Đã xóa thành công {0} mục khỏi Kho lưu trữ";
-        vi["Storage_DeleteCancelledTitle"] = "Đã hủy thao tác";
-        vi["Storage_DeleteCancelledMsg"] = "Thao tác xóa nhiều khỏi Kho lưu trữ đã được dừng";
         vi["Storage_Toast_Added"] = "Đã đưa vào Kho lưu trữ thành công";
         vi["Storage_Toast_Removed"] = "Đã xóa khỏi Kho lưu trữ";
         vi["Storage_Toast_Mastered"] = "Đã đánh dấu nắm vững! Tần suất ôn tập sẽ giảm xuống.";
@@ -88,7 +72,6 @@ public partial class LocalizationService
         vi["Storage_Toast_BulkAddedVocab"] = "Đã thêm thành công {0} từ vựng vào Kho lưu trữ";
         vi["Storage_Toast_BulkAddedGrammar"] = "Đã thêm thành công {0} cấu trúc ngữ pháp vào Kho lưu trữ";
         vi["Storage_Toast_AlreadyInStorage"] = "Các mục đã chọn đều đã có trong Kho lưu trữ";
-        vi["Storage_Toast_NoItemSelected"] = "Vui lòng chọn ít nhất một mục để thêm";
         vi["Storage_Toast_OperationInProgress"] = "Hệ thống đang xử lý dữ liệu, vui lòng đợi trong giây lát...";
         vi["Storage_Dialog_AllItemsAlreadyAdded"] = "Tất cả các mục phù hợp đã có trong Kho lưu trữ.";
         vi["Storage_Dialog_NoItemsAvailable"] = "Không còn mục nào để thêm vào Kho lưu trữ.";
@@ -118,9 +101,6 @@ public partial class LocalizationService
         // ==========================================
         en["Storage_Title"] = "Learning Storage";
         en["Storage_Subtitle"] = "Manage and reinforce vocabulary & grammar rules that you haven't mastered yet";
-        en["Storage_StatTotal"] = "Total Items";
-        en["Storage_StatVocab"] = "Vocabulary";
-        en["Storage_StatGrammar"] = "Grammar";
         en["Storage_StatWeak"] = "Needs Focus";
         en["Storage_StatLearning"] = "In Progress";
         en["Storage_StatMastered"] = "Mastered";
@@ -130,8 +110,6 @@ public partial class LocalizationService
         en["Storage_IntervalLabel"] = "Interval:";
         en["Storage_MistakesLabel"] = "Mistakes:";
         en["Storage_CorrectLabel"] = "• Correct:";
-        en["Storage_TabVocabulary"] = "Vocabulary ({0})";
-        en["Storage_TabGrammar"] = "Grammar ({0})";
         en["Storage_FilterAll"] = "All";
         en["Storage_FilterWeak"] = "Needs Focus";
         en["Storage_FilterLearning"] = "In Progress";
@@ -145,10 +123,6 @@ public partial class LocalizationService
         en["Storage_BtnRemove"] = "Remove";
         en["Storage_BtnMarkMastered"] = "Mark Mastered";
         en["Storage_BtnEditNote"] = "Edit Note";
-        en["Storage_Status_New"] = "New";
-        en["Storage_Status_Learning"] = "Learning";
-        en["Storage_Status_Weak"] = "Weak / Needs Focus";
-        en["Storage_Status_Mastered"] = "Mastered";
         en["Storage_Reason_Manual"] = "Manual";
         en["Storage_Reason_MultipleErrors"] = "Repeated Mistakes";
         en["Storage_Reason_LowRetention"] = "Low Retention";
@@ -161,20 +135,13 @@ public partial class LocalizationService
         en["Storage_Practice_Finish"] = "Finish";
         en["Storage_Practice_ResultTitle"] = "Storage Practice Results";
         en["Storage_Practice_ResultSummary"] = "You answered {0}/{1} correctly ({2}%). Storage item statuses have been updated!";
-        en["Storage_Test_Title"] = "Storage Evaluation Test";
-        en["Storage_Test_Subtitle"] = "Generate a test prioritizing weak items in storage";
-        en["Storage_Test_Start"] = "Start Test";
-        en["Storage_Dialog_AddTitle"] = "Add to Learning Storage";
         en["Storage_Dialog_AddNotePlaceholder"] = "Note reasons or memory tips (optional)...";
         en["Storage_Dialog_EditNoteTitle"] = "Storage Note";
         en["Storage_Dialog_ConfirmRemoveTitle"] = "Confirm Removal";
         en["Storage_Dialog_ConfirmRemoveMessage"] = "Are you sure you want to remove this item from Learning Storage? (Original vocabulary/grammar remains intact)";
         en["Storage_ConfirmBulkDeleteTitle"] = "Confirm Removal from Storage";
         en["Storage_ConfirmBulkDeleteMsg"] = "Are you sure you want to remove {0} selected items from Learning Storage? (Original vocabulary and grammar will remain intact)";
-        en["Storage_BulkDeleteProgress"] = "Removing {0}/{1} items from Learning Storage...";
         en["Storage_BulkDeleteSuccessMsg"] = "Successfully removed {0} items from Learning Storage";
-        en["Storage_DeleteCancelledTitle"] = "Operation Cancelled";
-        en["Storage_DeleteCancelledMsg"] = "Bulk removal from Learning Storage was cancelled";
         en["Storage_Toast_Added"] = "Successfully added to Learning Storage";
         en["Storage_Toast_Removed"] = "Removed from Learning Storage";
         en["Storage_Toast_Mastered"] = "Marked as Mastered! Review frequency decreased.";
@@ -197,7 +164,6 @@ public partial class LocalizationService
         en["Storage_Toast_BulkAddedVocab"] = "Successfully added {0} vocabulary items to Learning Storage";
         en["Storage_Toast_BulkAddedGrammar"] = "Successfully added {0} grammar rules to Learning Storage";
         en["Storage_Toast_AlreadyInStorage"] = "All selected items are already in Learning Storage";
-        en["Storage_Toast_NoItemSelected"] = "Please select at least one item to add";
         en["Storage_Toast_OperationInProgress"] = "System is processing data, please wait a moment...";
         en["Storage_Dialog_AllItemsAlreadyAdded"] = "All matching items are already in Learning Storage.";
         en["Storage_Dialog_NoItemsAvailable"] = "No more items available to add to Learning Storage.";

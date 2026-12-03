@@ -148,50 +148,59 @@ public sealed partial class KnowledgeGraphDialog : ContentDialog, INotifyPropert
 
     private async void GraphSearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
     {
-        if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput && !string.IsNullOrWhiteSpace(sender.Text))
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
         {
-            var matches = await _graphService.SearchGraphNodesAsync(sender.Text.Trim());
-            sender.ItemsSource = matches;
-        }
-        else if (string.IsNullOrWhiteSpace(sender.Text))
-        {
-            sender.ItemsSource = null;
-        }
+            if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput && !string.IsNullOrWhiteSpace(sender.Text))
+            {
+                var matches = await _graphService.SearchGraphNodesAsync(sender.Text.Trim());
+                sender.ItemsSource = matches;
+            }
+            else if (string.IsNullOrWhiteSpace(sender.Text))
+            {
+                sender.ItemsSource = null;
+            }
+        }, nameof(GraphSearchBox_TextChanged));
     }
 
     private async void GraphSearchBox_SuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
     {
-        if (args.SelectedItem is WordDto chosenWord)
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
         {
-            sender.Text = chosenWord.Term;
-            await LoadGraphForWordAsync(chosenWord.Id);
-        }
-        else if (args.SelectedItem is GraphNodeDto chosenNode)
-        {
-            sender.Text = chosenNode.Term;
-            await LoadGraphForWordAsync(chosenNode.Id);
-        }
+            if (args.SelectedItem is WordDto chosenWord)
+            {
+                sender.Text = chosenWord.Term;
+                await LoadGraphForWordAsync(chosenWord.Id);
+            }
+            else if (args.SelectedItem is GraphNodeDto chosenNode)
+            {
+                sender.Text = chosenNode.Term;
+                await LoadGraphForWordAsync(chosenNode.Id);
+            }
+        }, nameof(GraphSearchBox_SuggestionChosen));
     }
 
     private async void GraphSearchBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
     {
-        if (args.ChosenSuggestion is WordDto chosenWord)
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
         {
-            await LoadGraphForWordAsync(chosenWord.Id);
-        }
-        else if (args.ChosenSuggestion is GraphNodeDto chosenNode)
-        {
-            await LoadGraphForWordAsync(chosenNode.Id);
-        }
-        else if (!string.IsNullOrWhiteSpace(args.QueryText))
-        {
-            var matches = await _graphService.SearchGraphNodesAsync(args.QueryText.Trim());
-            var first = matches.FirstOrDefault();
-            if (first != null)
+            if (args.ChosenSuggestion is WordDto chosenWord)
             {
-                await LoadGraphForWordAsync(first.Id);
+                await LoadGraphForWordAsync(chosenWord.Id);
             }
-        }
+            else if (args.ChosenSuggestion is GraphNodeDto chosenNode)
+            {
+                await LoadGraphForWordAsync(chosenNode.Id);
+            }
+            else if (!string.IsNullOrWhiteSpace(args.QueryText))
+            {
+                var matches = await _graphService.SearchGraphNodesAsync(args.QueryText.Trim());
+                var first = matches.FirstOrDefault();
+                if (first != null)
+                {
+                    await LoadGraphForWordAsync(first.Id);
+                }
+            }
+        }, nameof(GraphSearchBox_QuerySubmitted));
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

@@ -9,9 +9,7 @@ public partial class LocalizationService
         // ==========================================
         vi["Phrases_HeaderTitle"] = "Cụm từ Giao tiếp & Phản xạ Hội thoại";
         vi["Phrases_HeaderSubtitle"] = "Luyện mẫu câu thực tế TOEIC, IELTS, VSTEP theo sắc thái, biến thể và ghi nhớ ngắt quãng SM-2";
-        vi["Phrases_StatTotal"] = "Tổng số:";
         vi["Phrases_StatFavorites"] = "Yêu thích:";
-        vi["Phrases_StatDue"] = "Đến hạn ôn:";
         vi["Phrases_FilterAll"] = "Tất cả";
         vi["Phrases_FilterFavorites"] = "Yêu thích";
         vi["Phrases_FilterDue"] = "Đến hạn ôn";
@@ -35,7 +33,6 @@ public partial class LocalizationService
         vi["Phrases_RegisterCasual"] = "Thân mật (Casual)";
         vi["Phrases_RegisterIdiomatic"] = "Thành ngữ (Idiomatic)";
         vi["Phrases_ExamAll"] = "Mọi kỳ thi";
-        vi["Phrases_DueFilter"] = "Đến hạn";
         vi["Phrases_ResetFilters"] = "Đặt lại";
         vi["Phrases_StopAudio"] = "Dừng đọc";
         vi["Phrases_EmptyTitle"] = "Chưa tìm thấy mẫu câu phù hợp";
@@ -58,7 +55,6 @@ public partial class LocalizationService
         vi["Phrases_CommonMistakesLabel"] = "Lỗi thường gặp của người Việt";
         vi["Phrases_RoleplayTitle"] = "Chế độ Phản xạ Hội thoại & Shadowing";
         vi["Phrases_ExitRoleplay"] = "Thoát luyện tập";
-        vi["Phrases_RoleplayProgressBar"] = "Tiến độ luyện phản xạ";
         vi["Phrases_RoleplayPromptHeader"] = "Lắng nghe câu nói mở đầu (Speaker A)";
         vi["Phrases_RoleplayYourTurn"] = "Lượt phản hồi của bạn (Nhẩm nói hoặc gõ thử câu trả lời B)";
         vi["Phrases_RoleplayYourTurnPlaceholder"] = "Ví dụ: Gõ nhanh câu phản hồi bằng tiếng Anh trước khi xem đáp án mẫu...";
@@ -125,9 +121,7 @@ public partial class LocalizationService
         // ==========================================
         en["Phrases_HeaderTitle"] = "Conversation Phrases & Dialogue Fluency";
         en["Phrases_HeaderSubtitle"] = "Master practical TOEIC, IELTS & VSTEP dialogues with tone registers, variations, and SM-2 spaced recall";
-        en["Phrases_StatTotal"] = "Total:";
         en["Phrases_StatFavorites"] = "Favorites:";
-        en["Phrases_StatDue"] = "Due:";
         en["Phrases_FilterAll"] = "All";
         en["Phrases_FilterFavorites"] = "Favorites";
         en["Phrases_FilterDue"] = "Due for Review";
@@ -151,7 +145,6 @@ public partial class LocalizationService
         en["Phrases_RegisterCasual"] = "Casual";
         en["Phrases_RegisterIdiomatic"] = "Idiomatic";
         en["Phrases_ExamAll"] = "All Exams";
-        en["Phrases_DueFilter"] = "Due Only";
         en["Phrases_ResetFilters"] = "Reset";
         en["Phrases_StopAudio"] = "Stop";
         en["Phrases_EmptyTitle"] = "No matching conversation phrases";
@@ -174,7 +167,6 @@ public partial class LocalizationService
         en["Phrases_CommonMistakesLabel"] = "Common Mistakes (Vietnamese Learners)";
         en["Phrases_RoleplayTitle"] = "Interactive Roleplay & Shadowing Mode";
         en["Phrases_ExitRoleplay"] = "Exit Practice";
-        en["Phrases_RoleplayProgressBar"] = "Roleplay Progress";
         en["Phrases_RoleplayPromptHeader"] = "Listen to the Prompt (Speaker A)";
         en["Phrases_RoleplayYourTurn"] = "Your Response Turn (Speak aloud or draft Speaker B reply)";
         en["Phrases_RoleplayYourTurnPlaceholder"] = "Optional: type your spoken response draft before revealing the model answer...";

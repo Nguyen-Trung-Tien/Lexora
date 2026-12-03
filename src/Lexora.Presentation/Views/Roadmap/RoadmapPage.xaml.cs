@@ -56,7 +56,7 @@ public sealed partial class RoadmapPage : Page, ILocalizableView, IThemeAwareVie
                         StatusInfoBar.IsOpen = !string.IsNullOrWhiteSpace(msg);
                         StatusInfoBar.Severity = (!string.IsNullOrWhiteSpace(msg) &&
                             (msg.Contains("error", StringComparison.OrdinalIgnoreCase)
-                             || msg.Contains("lá»—i", StringComparison.OrdinalIgnoreCase)
+                             || msg.Contains("lỗi", StringComparison.OrdinalIgnoreCase)
                              || msg.Contains("fail", StringComparison.OrdinalIgnoreCase)
                              || msg.Contains("exception", StringComparison.OrdinalIgnoreCase)))
                             ? InfoBarSeverity.Error
@@ -621,7 +621,9 @@ public sealed partial class RoadmapPage : Page, ILocalizableView, IThemeAwareVie
 
     private async void OpenCreateRoadmapDialog_Click(object sender, RoutedEventArgs e)
     {
-        var targetCombo = new ComboBox
+        try
+        {
+            var targetCombo = new ComboBox
         {
             ItemsSource = ViewModel.ExamTargets,
             SelectedItem = ViewModel.SelectedExamTarget,
@@ -874,6 +876,12 @@ public sealed partial class RoadmapPage : Page, ILocalizableView, IThemeAwareVie
                 Bindings.Update();
                 UpdateTabButtonsState();
             });
+        }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex)
+        {
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => Task.FromException(ex), nameof(OpenCreateRoadmapDialog_Click));
         }
     }
 }

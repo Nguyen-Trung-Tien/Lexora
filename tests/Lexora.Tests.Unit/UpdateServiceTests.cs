@@ -120,7 +120,7 @@ public class UpdateServiceTests
             NewVersion: "v1.2.0",
             ReleaseTitle: "Test",
             ReleaseNotes: "Notes",
-            DownloadUrl: "https://example.com/Lexora-Setup-v1.2.0.exe",
+            DownloadUrl: "https://github.com/Nguyen-Trung-Tien/Lexora/releases/download/v1.2.0/Lexora-Setup-v1.2.0.exe",
             FileSizeBytes: contentBytes.Length,
             Sha256Checksum: validHashHex,
             PublishedAt: DateTimeOffset.UtcNow);
@@ -170,7 +170,7 @@ public class UpdateServiceTests
             NewVersion: "v1.2.0",
             ReleaseTitle: "Tampered Test",
             ReleaseNotes: "Notes",
-            DownloadUrl: "https://example.com/Lexora-Setup-v1.2.0.exe",
+            DownloadUrl: "https://github.com/Nguyen-Trung-Tien/Lexora/releases/download/v1.2.0/Lexora-Setup-v1.2.0.exe",
             FileSizeBytes: contentBytes.Length,
             Sha256Checksum: wrongHashHex,
             PublishedAt: DateTimeOffset.UtcNow);
@@ -346,5 +346,48 @@ public class UpdateServiceTests
     {
         var prefs = new UserPreferences();
         prefs.AutoCheckUpdates.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("https://example.com/Lexora-Setup.exe")]
+    [InlineData("http://github.com/Nguyen-Trung-Tien/Lexora/releases/download/v1.8.0/Lexora-Setup.exe")]
+    public async Task DownloadUpdateAsync_UntrustedOrInsecureUrl_ThrowsSecurityException(string badUrl)
+    {
+        var service = new UpdateService(
+            new Mock<IDatabaseBackupService>().Object,
+            new Mock<ILogger<UpdateService>>().Object);
+
+        var updateInfo = new UpdateInfo(
+            CurrentVersion: "1.0.0",
+            NewVersion: "v1.8.0",
+            ReleaseTitle: "Test",
+            ReleaseNotes: "Notes",
+            DownloadUrl: badUrl,
+            FileSizeBytes: 1024,
+            Sha256Checksum: "abc",
+            PublishedAt: DateTimeOffset.UtcNow);
+
+        Func<Task> act = async () => await service.DownloadUpdateAsync(updateInfo);
+
+        await act.Should().ThrowAsync<System.Security.SecurityException>();
+    }
+
+    [Fact]
+    public async Task LaunchInstallerAndExitAsync_OutsideUpdatesDirOrNonExe_ThrowsSecurityException()
+    {
+        var service = new UpdateService(
+            new Mock<IDatabaseBackupService>().Object,
+            new Mock<ILogger<UpdateService>>().Object);
+
+        // 1. Path outside %TEMP%\Lexora\updates
+        var outsidePath = Path.Combine(Path.GetTempPath(), "evil.exe");
+        Func<Task> actOutside = async () => await service.LaunchInstallerAndExitAsync(outsidePath);
+        await actOutside.Should().ThrowAsync<System.Security.SecurityException>();
+
+        // 2. Non-.exe file inside %TEMP%\Lexora\updates
+        var updatesDir = Path.Combine(Path.GetTempPath(), "Lexora", "updates");
+        var nonExePath = Path.Combine(updatesDir, "payload.bat");
+        Func<Task> actNonExe = async () => await service.LaunchInstallerAndExitAsync(nonExePath);
+        await actNonExe.Should().ThrowAsync<System.Security.SecurityException>();
     }
 }

@@ -19,21 +19,11 @@ public partial class LocalizationService
         vi["Settings_Theme_DarkDesc"] = "Dịu mắt, tối ưu tập trung khi học ban đêm";
         vi["Settings_Language"] = "Ngôn ngữ ứng dụng";
         vi["Settings_LanguageSubtitle"] = "Lựa chọn ngôn ngữ giao diện hiển thị cho toàn bộ ứng dụng Lexora.";
-        vi["Settings_Audio"] = "Giọng đọc & Phát âm";
-        vi["Settings_AudioSubtitle"] = "Cấu hình âm thanh phát âm từ vựng chuẩn Windows Media TTS.";
-        vi["Settings_Accent"] = "Chất giọng mặc định";
         vi["Settings_Speed"] = "Tốc độ đọc";
-        vi["Settings_Data"] = "Dữ liệu & Sao lưu";
-        vi["Settings_DataSubtitle"] = "Quản lý cơ sở dữ liệu SQLite, tạo bản sao lưu an toàn hoặc khôi phục dữ liệu.";
-        vi["Settings_BackupNow"] = "Sao lưu CSDL ngay";
-        vi["Settings_RestoreBackup"] = "Khôi phục từ bản sao lưu...";
-        vi["Settings_Shortcuts"] = "Bảng phím tắt nhanh";
         // Settings - Study Experience & Notifications
         vi["Settings_StudyExperience"] = "Trải nghiệm học tập & Thông báo";
         vi["Settings_StudyExperienceSubtitle"] = "Tùy biến hành vi học tập, tự động phát âm thanh và nhắc nhở ôn tập hàng ngày.";
         vi["Settings_AutoPlayAudio"] = "Tự động phát âm thanh từ vựng";
-        vi["Settings_AutoPlayAudio_On"] = "Tự động phát âm khi lật mở thẻ flashcard (theo giọng ưu tiên)";
-        vi["Settings_AutoPlayAudio_Off"] = "Tắt";
         vi["Settings_PronunciationPreference"] = "Giọng phát âm mặc định";
         vi["Settings_PronunciationSubtitle"] = "Chọn giọng đọc UK (Anh - Anh) hoặc US (Anh - Mỹ) ưu tiên khi học, ôn tập và làm bài kiểm tra.";
         vi["Settings_Accent_UK"] = "Tiếng Anh - Anh (UK)";
@@ -45,8 +35,6 @@ public partial class LocalizationService
         vi["Settings_TestVoice_UK"] = "Nghe thử UK";
         vi["Settings_TestVoice_US"] = "Nghe thử US";
         vi["Settings_DueReminder"] = "Thông báo từ vựng đến hạn ôn";
-        vi["Settings_DueReminder_On"] = "Hiển thị thanh nhắc nhở khi có từ vựng đến hạn ôn tập";
-        vi["Settings_DueReminder_Off"] = "Tắt";
         vi["Settings_SpeechRate"] = "Tốc độ phát âm (TTS)";
         vi["Settings_SpeechRateSubtitle"] = "Điều chỉnh tốc độ giọng đọc audio để luyện nghe và phát âm.";
         vi["Settings_Speed_Slow"] = "0.75x (Chậm)";
@@ -54,8 +42,6 @@ public partial class LocalizationService
         vi["Settings_Speed_Fast"] = "1.25x (Nhanh)";
         vi["Settings_Speed_VeryFast"] = "1.5x (Rất nhanh)";
         vi["Settings_TypingPractice"] = "Chế độ gõ từ (Active Recall Drill)";
-        vi["Settings_TypingPractice_On"] = "Bật (Yêu cầu gõ chính xác từ vựng để rèn trí nhớ chủ động)";
-        vi["Settings_TypingPractice_Off"] = "Tắt (Lật thẻ ôn tập tiêu chuẩn)";
         vi["Settings_Toggle_On"] = "Bật";
         vi["Settings_Toggle_Off"] = "Tắt";
         // Settings - Database & Backup Management
@@ -70,11 +56,6 @@ public partial class LocalizationService
         vi["Settings_CreateBackupBtn"] = "Tạo bản sao lưu (.db)";
         vi["Settings_RestoreBackupBtn"] = "Khôi phục từ bản sao lưu (.db)...";
         // Settings - Voice & Pronunciation Test
-        vi["Settings_TtsTitle"] = "Thử nghiệm Giọng đọc & Phát âm (TTS)";
-        vi["Settings_TtsSubtitle"] = "Kiểm tra giọng đọc tiếng Anh Text-to-Speech. Lexora ưu tiên phát âm thanh người thật bản xứ và tự động chuyển sang Windows TTS khi cần.";
-        vi["Settings_TtsPlaceholder"] = "Nhập từ hoặc câu mẫu để nghe thử...";
-        vi["Settings_TestUkVoice"] = "Nghe giọng UK (Anh)";
-        vi["Settings_TestUsVoice"] = "Nghe giọng US (Mỹ)";
         // Settings - Keyboard Shortcuts
         vi["Settings_ShortcutsTitle"] = "Bảng Tra cứu Phím tắt Nhanh";
         vi["Settings_ShortcutsSubtitle"] = "Thao tác nhanh và học tập hiệu quả mà không cần chạm chuột.";
@@ -94,7 +75,6 @@ public partial class LocalizationService
         vi["Settings_UpdateTitle"] = "Cập nhật Phần mềm";
         vi["Settings_UpdateSubtitle"] = "Kiểm tra phiên bản mới, xem danh sách tính năng và cập nhật tự động an toàn.";
         vi["Settings_CurrentVersion"] = "Phiên bản hiện tại:";
-        vi["Settings_LatestVersion"] = "Bản phát hành mới nhất:";
         vi["Settings_CheckForUpdates"] = "Kiểm tra cập nhật";
         vi["Settings_CheckingForUpdates"] = "Đang kiểm tra...";
         vi["Settings_UpdateUpToDate"] = "Bạn đang sử dụng phiên bản mới nhất.";
@@ -105,9 +85,7 @@ public partial class LocalizationService
         vi["Settings_UpdateDownloaded"] = "Đã tải xong bản cập nhật. Sẵn sàng cài đặt.";
         vi["Settings_UpdateFailed"] = "Không thể kiểm tra hoặc tải bản cập nhật.";
         vi["Settings_ReleaseNotes"] = "Ghi chú phát hành:";
-        vi["Settings_ToggleReleaseNotes"] = "Xem ghi chú phiên bản";
         vi["Settings_CurrentVersionDetails"] = "Tính năng mới nổi bật trong phiên bản v{0}:";
-        vi["Settings_HideReleaseNotes"] = "Thu gọn ghi chú";
         vi["Settings_ExpandFullNotes"] = "Xem toàn bộ nội dung";
         vi["Settings_CollapseNotes"] = "Thu gọn";
         vi["Settings_ViewUpdateDetails"] = "Xem chi tiết (Popup)";
@@ -130,14 +108,10 @@ public partial class LocalizationService
         vi["Settings_DlgRestorePathTitle"] = "Nhập Đường Dẫn Tệp Sao Lưu";
         vi["Settings_DlgRestorePathSelect"] = "Chọn tệp";
         vi["Settings_DlgRestoreConfirmTitle"] = "Xác Nhận Khôi Phục Cơ Sở Dữ Liệu";
-        vi["Settings_DlgRestoreConfirmMsg"] = "Bạn có chắc chắn muốn khôi phục cơ sở dữ liệu từ:\n{0}\n\nCẢNH BÁO: Toàn bộ dữ liệu hiện tại trên máy sẽ bị thay thế bằng bản sao lưu này!";
         vi["Settings_DlgRestoreConfirmBtn"] = "Khôi phục ngay";
-        vi["Settings_DlgRestoreSuccessTitle"] = "Khôi Phục Thành Công";
         vi["Settings_DlgRestoreSuccessMsg"] = "Cơ sở dữ liệu đã được khôi phục thành công. Dữ liệu mới đã được làm mới tức thì trên toàn ứng dụng.";
         vi["Settings_DlgRestorePreviewInfo"] = "Thông tin chi tiết bản sao lưu:";
-        vi["Settings_DlgRestoreFileInfo"] = "Tệp: {0} ({1})";
         vi["Settings_DlgRestoreStatsFormat"] = "Nội dung: {0} từ vựng • {1} cấu trúc ngữ pháp • {2} nhật ký ôn tập";
-        vi["Settings_DlgRestoreCompareTitle"] = "So sánh dữ liệu:";
         vi["Settings_DlgRestoreCurrentStats"] = "Hiện tại: {0} từ vựng, {1} ngữ pháp";
         vi["Settings_DlgRestoreBackupStats"] = "Bản sao lưu: {0} từ vựng, {1} ngữ pháp";
         vi["Settings_DlgRestoreWarningNote"] = "Lưu ý: Ứng dụng sẽ tự động tạo bản sao an toàn trước khi ghi đè để có thể hoàn tác nếu xảy ra sự cố.";
@@ -209,21 +183,11 @@ public partial class LocalizationService
         en["Settings_Theme_DarkDesc"] = "Gentle on the eyes, night-study optimized";
         en["Settings_Language"] = "App Language";
         en["Settings_LanguageSubtitle"] = "Select the interface display language for Lexora application.";
-        en["Settings_Audio"] = "Audio & Speech";
-        en["Settings_AudioSubtitle"] = "Configure pronunciation voice output using Windows Media TTS.";
-        en["Settings_Accent"] = "Default Voice Accent";
         en["Settings_Speed"] = "Speech Speed";
-        en["Settings_Data"] = "Data & Backup";
-        en["Settings_DataSubtitle"] = "Manage SQLite database, create secure backups or restore existing data.";
-        en["Settings_BackupNow"] = "Backup Database Now";
-        en["Settings_RestoreBackup"] = "Restore Backup...";
-        en["Settings_Shortcuts"] = "Keyboard Shortcuts Guide";
         // Settings - Study Experience & Notifications
         en["Settings_StudyExperience"] = "Study Experience & Notifications";
         en["Settings_StudyExperienceSubtitle"] = "Customize study behavior, audio automation, and daily practice reminders.";
         en["Settings_AutoPlayAudio"] = "Auto-play Audio Pronunciation";
-        en["Settings_AutoPlayAudio_On"] = "Automatically play pronunciation when revealing flashcards (using preferred accent)";
-        en["Settings_AutoPlayAudio_Off"] = "Disabled";
         en["Settings_PronunciationPreference"] = "Default Pronunciation Accent";
         en["Settings_PronunciationSubtitle"] = "Choose British English (UK) or American English (US) as your preferred accent across study and test sessions.";
         en["Settings_Accent_UK"] = "British English (UK)";
@@ -235,8 +199,6 @@ public partial class LocalizationService
         en["Settings_TestVoice_UK"] = "Test UK";
         en["Settings_TestVoice_US"] = "Test US";
         en["Settings_DueReminder"] = "Due Review Reminders";
-        en["Settings_DueReminder_On"] = "Show notification banner when words are due for review";
-        en["Settings_DueReminder_Off"] = "Disabled";
         en["Settings_SpeechRate"] = "Pronunciation Speech Rate";
         en["Settings_SpeechRateSubtitle"] = "Adjust audio playback speed for learning pronunciation.";
         en["Settings_Speed_Slow"] = "0.75x (Slow)";
@@ -244,8 +206,6 @@ public partial class LocalizationService
         en["Settings_Speed_Fast"] = "1.25x (Fast)";
         en["Settings_Speed_VeryFast"] = "1.5x (Very Fast)";
         en["Settings_TypingPractice"] = "Typing Practice (Active Recall Drill)";
-        en["Settings_TypingPractice_On"] = "On (Type word to drill active spelling recall)";
-        en["Settings_TypingPractice_Off"] = "Off (Standard card flip)";
         en["Settings_Toggle_On"] = "On";
         en["Settings_Toggle_Off"] = "Off";
         // Settings - Database & Backup Management
@@ -260,11 +220,6 @@ public partial class LocalizationService
         en["Settings_CreateBackupBtn"] = "Create Backup (.db)";
         en["Settings_RestoreBackupBtn"] = "Restore from Backup (.db)...";
         // Settings - Voice & Pronunciation Test
-        en["Settings_TtsTitle"] = "Voice & Pronunciation (TTS)";
-        en["Settings_TtsSubtitle"] = "Test English Text-to-Speech audio output. Lexora caches native human pronunciations and falls back to Windows Speech Synthesis.";
-        en["Settings_TtsPlaceholder"] = "Enter sample word or phrase...";
-        en["Settings_TestUkVoice"] = "Test UK Voice";
-        en["Settings_TestUsVoice"] = "Test US Voice";
         // Settings - Keyboard Shortcuts
         en["Settings_ShortcutsTitle"] = "Keyboard Shortcuts Reference Guide";
         en["Settings_ShortcutsSubtitle"] = "Navigate and study rapidly without reaching for the mouse.";
@@ -284,7 +239,6 @@ public partial class LocalizationService
         en["Settings_UpdateTitle"] = "Software Updates";
         en["Settings_UpdateSubtitle"] = "Check for new releases, view changelog notes, and apply seamless updates.";
         en["Settings_CurrentVersion"] = "Current Version:";
-        en["Settings_LatestVersion"] = "Latest Release:";
         en["Settings_CheckForUpdates"] = "Check for Updates";
         en["Settings_CheckingForUpdates"] = "Checking for updates...";
         en["Settings_UpdateUpToDate"] = "You are running the latest version.";
@@ -295,9 +249,7 @@ public partial class LocalizationService
         en["Settings_UpdateDownloaded"] = "Update downloaded successfully. Ready to install.";
         en["Settings_UpdateFailed"] = "Failed to check or download update.";
         en["Settings_ReleaseNotes"] = "Release Notes:";
-        en["Settings_ToggleReleaseNotes"] = "View Release Notes";
         en["Settings_CurrentVersionDetails"] = "What's new in version v{0}:";
-        en["Settings_HideReleaseNotes"] = "Hide Release Notes";
         en["Settings_ExpandFullNotes"] = "View Full Notes";
         en["Settings_CollapseNotes"] = "Show Less";
         en["Settings_ViewUpdateDetails"] = "View Details (Popup)";
@@ -320,14 +272,10 @@ public partial class LocalizationService
         en["Settings_DlgRestorePathTitle"] = "Specify Backup File Path";
         en["Settings_DlgRestorePathSelect"] = "Select";
         en["Settings_DlgRestoreConfirmTitle"] = "Restore Database Confirmation";
-        en["Settings_DlgRestoreConfirmMsg"] = "Are you sure you want to restore database from:\n{0}\n\nWARNING: All current local data will be replaced by the backup copy!";
         en["Settings_DlgRestoreConfirmBtn"] = "Restore Now";
-        en["Settings_DlgRestoreSuccessTitle"] = "Restore Completed";
         en["Settings_DlgRestoreSuccessMsg"] = "Database has been restored successfully. Fresh data has been immediately reloaded across the application.";
         en["Settings_DlgRestorePreviewInfo"] = "Backup File Inspection Details:";
-        en["Settings_DlgRestoreFileInfo"] = "File: {0} ({1})";
         en["Settings_DlgRestoreStatsFormat"] = "Content: {0} words • {1} grammar rules • {2} study logs";
-        en["Settings_DlgRestoreCompareTitle"] = "Data Comparison:";
         en["Settings_DlgRestoreCurrentStats"] = "Current: {0} words, {1} grammar rules";
         en["Settings_DlgRestoreBackupStats"] = "Backup: {0} words, {1} grammar rules";
         en["Settings_DlgRestoreWarningNote"] = "Note: A safety snapshot is automatically created before overwriting to ensure complete rollback if anything goes wrong.";

@@ -63,11 +63,3 @@ public record AccentComparisonItemDto(
     string DefinitionVi,
     string KeyDifferenceNote
 );
-
-public record ListeningLabSummaryDto(
-    int TotalChallengesCompleted,
-    int CorrectChallenges,
-    double AccuracyPercent,
-    int TotalMinimalPairsCompleted,
-    int CorrectMinimalPairs
-);

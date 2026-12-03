@@ -303,7 +303,7 @@ public sealed partial class PhrasesPage : Page, ILocalizableView, IThemeAwareVie
     {
         if (ViewModel.SelectedPhrase is not null)
         {
-            await ViewModel.PlayFullConversationCommand.ExecuteAsync(ViewModel.SelectedPhrase);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.PlayFullConversationCommand.ExecuteAsync(ViewModel.SelectedPhrase), nameof(OnDetailPlayFullConversationClick));
         }
     }
 
@@ -311,7 +311,7 @@ public sealed partial class PhrasesPage : Page, ILocalizableView, IThemeAwareVie
     {
         if (ViewModel.SelectedPhrase is not null)
         {
-            await ViewModel.ToggleFavoriteAsync(ViewModel.SelectedPhrase);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.ToggleFavoriteAsync(ViewModel.SelectedPhrase), nameof(OnDetailToggleFavoriteClick));
         }
     }
 
@@ -324,7 +324,7 @@ public sealed partial class PhrasesPage : Page, ILocalizableView, IThemeAwareVie
     {
         if ((sender as FrameworkElement)?.DataContext is ConversationPhraseDto dto)
         {
-            await ViewModel.PlayPromptAudioCommand.ExecuteAsync(dto);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.PlayPromptAudioCommand.ExecuteAsync(dto), nameof(OnCardPlayPromptClick));
         }
     }
 
@@ -332,7 +332,7 @@ public sealed partial class PhrasesPage : Page, ILocalizableView, IThemeAwareVie
     {
         if ((sender as FrameworkElement)?.DataContext is ConversationPhraseDto dto)
         {
-            await ViewModel.ToggleFavoriteCommand.ExecuteAsync(dto);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.ToggleFavoriteCommand.ExecuteAsync(dto), nameof(OnCardToggleFavoriteClick));
         }
     }
 
@@ -340,7 +340,7 @@ public sealed partial class PhrasesPage : Page, ILocalizableView, IThemeAwareVie
     {
         if (ViewModel.SelectedPhrase is not null)
         {
-            await ViewModel.PlayPromptAudioCommand.ExecuteAsync(ViewModel.SelectedPhrase);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.PlayPromptAudioCommand.ExecuteAsync(ViewModel.SelectedPhrase), nameof(OnDetailPlayPromptClick));
         }
     }
 
@@ -348,7 +348,7 @@ public sealed partial class PhrasesPage : Page, ILocalizableView, IThemeAwareVie
     {
         if (ViewModel.SelectedPhrase is not null)
         {
-            await ViewModel.PlayResponseAudioCommand.ExecuteAsync(ViewModel.SelectedPhrase);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.PlayResponseAudioCommand.ExecuteAsync(ViewModel.SelectedPhrase), nameof(OnDetailPlayResponseClick));
         }
     }
 

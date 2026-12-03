@@ -55,20 +55,6 @@ public record SmartReviewPresetDisplayItem(
     string BadgeText
 );
 
-public record SmartReviewSessionSummaryDto(
-    Guid SessionId,
-    SmartReviewPresetMode Mode,
-    int TotalCards,
-    int CorrectCards,
-    int IncorrectCards,
-    double AccuracyPercentage,
-    int AverageResponseTimeMs,
-    int WordsPromotedToMastered,
-    int WordsRecovered,
-    IReadOnlyList<WordDto> LapsedWords,
-    DateTime CompletedAt
-);
-
 public record ReviewAnalyticsSummaryDto(
     double TrueRetentionPercent,
     double TargetRetentionPercent,

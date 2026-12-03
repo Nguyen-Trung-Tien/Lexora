@@ -459,7 +459,7 @@ public sealed partial class ReviewPage : Page, ILocalizableView, IThemeAwareView
 
     private async void TypingModeToggle_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.ToggleTypingPracticeAsync();
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.ToggleTypingPracticeAsync(), nameof(TypingModeToggle_Click));
     }
 
     private async void SpeedItem_Click(object sender, RoutedEventArgs e)
@@ -467,7 +467,7 @@ public sealed partial class ReviewPage : Page, ILocalizableView, IThemeAwareView
         if (sender is FrameworkElement fe && fe.Tag is string tagStr &&
             double.TryParse(tagStr, System.Globalization.CultureInfo.InvariantCulture, out double rate))
         {
-            await ViewModel.SetSpeechRateAsync(rate);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.SetSpeechRateAsync(rate), nameof(SpeedItem_Click));
         }
     }
 
@@ -489,19 +489,19 @@ public sealed partial class ReviewPage : Page, ILocalizableView, IThemeAwareView
     private async void ModeDueButton_Click(object sender, RoutedEventArgs e)
     {
         UpdateModeButtonStyles(ReviewSessionMode.TodayDue);
-        await ViewModel.StartReviewAsync(ReviewSessionMode.TodayDue);
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.StartReviewAsync(ReviewSessionMode.TodayDue), nameof(ModeDueButton_Click));
     }
 
     private async void ModeNewButton_Click(object sender, RoutedEventArgs e)
     {
         UpdateModeButtonStyles(ReviewSessionMode.LearnNew);
-        await ViewModel.StartReviewAsync(ReviewSessionMode.LearnNew);
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.StartReviewAsync(ReviewSessionMode.LearnNew), nameof(ModeNewButton_Click));
     }
 
     private async void ModeDifficultButton_Click(object sender, RoutedEventArgs e)
     {
         UpdateModeButtonStyles(ReviewSessionMode.Difficult);
-        await ViewModel.StartReviewAsync(ReviewSessionMode.Difficult);
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.StartReviewAsync(ReviewSessionMode.Difficult), nameof(ModeDifficultButton_Click));
     }
 
     private async void SmartPresetListView_ItemClick(object sender, ItemClickEventArgs e)
@@ -515,7 +515,7 @@ public sealed partial class ReviewPage : Page, ILocalizableView, IThemeAwareView
             ModeDifficultButton.Style = defaultStyle;
             if (ReviewUnitCombo != null) ReviewUnitCombo.SelectedItem = null;
 
-            await ViewModel.StartSmartReviewPresetAsync(item.Mode);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.StartSmartReviewPresetAsync(item.Mode), nameof(SmartPresetListView_ItemClick));
         }
     }
 
@@ -525,10 +525,10 @@ public sealed partial class ReviewPage : Page, ILocalizableView, IThemeAwareView
         {
             UpdateModeButtonStyles(ReviewSessionMode.ByTopic);
             var topicTitle = string.Format(Loc.GetString("Review_Session_ByTopicFormat"), selectedTopic.Name);
-            await ViewModel.StartReviewWithFilterAsync(
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.StartReviewWithFilterAsync(
                 ReviewSessionMode.ByTopic,
                 topicId: selectedTopic.Id,
-                customTitle: topicTitle);
+                customTitle: topicTitle), nameof(ReviewUnitCombo_SelectionChanged));
         }
     }
 
@@ -661,46 +661,49 @@ public sealed partial class ReviewPage : Page, ILocalizableView, IThemeAwareView
 
     private async void ShowAnswerButton_Click(object sender, RoutedEventArgs e)
     {
-        await AnimateCardFlipAsync();
-        if (_preferencesService.GetPreferences().AutoPlayAudio)
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
         {
-            _ = ViewModel.PlayPreferredAudioAsync();
-        }
+            await AnimateCardFlipAsync();
+            if (_preferencesService.GetPreferences().AutoPlayAudio)
+            {
+                _ = ViewModel.PlayPreferredAudioAsync();
+            }
+        }, nameof(ShowAnswerButton_Click));
     }
 
     private async void AgainButton_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.RateCardAsync(ReviewRating.Again);
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.RateCardAsync(ReviewRating.Again), nameof(AgainButton_Click));
     }
 
     private async void HardButton_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.RateCardAsync(ReviewRating.Hard);
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.RateCardAsync(ReviewRating.Hard), nameof(HardButton_Click));
     }
 
     private async void GoodButton_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.RateCardAsync(ReviewRating.Good);
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.RateCardAsync(ReviewRating.Good), nameof(GoodButton_Click));
     }
 
     private async void EasyButton_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.RateCardAsync(ReviewRating.Easy);
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.RateCardAsync(ReviewRating.Easy), nameof(EasyButton_Click));
     }
 
     private async void PlayUkAudio_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.PlayUkAudioAsync();
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.PlayUkAudioAsync(), nameof(PlayUkAudio_Click));
     }
 
     private async void PlayUsAudio_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.PlayUsAudioAsync();
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.PlayUsAudioAsync(), nameof(PlayUsAudio_Click));
     }
 
     private async void RestartReviewButton_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.StartReviewAsync(ViewModel.CurrentMode);
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.StartReviewAsync(ViewModel.CurrentMode), nameof(RestartReviewButton_Click));
     }
 
     private void ReturnToRoadmapButton_Click(object sender, RoutedEventArgs e)

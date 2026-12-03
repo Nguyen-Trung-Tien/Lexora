@@ -17,6 +17,10 @@ public sealed partial class GrammarPage : Page, ILocalizableView, IThemeAwareVie
     public GrammarViewModel ViewModel { get; }
     public Lexora.Presentation.Services.ILocalizationService Loc { get; }
     private readonly IToastNotificationService? _toastService;
+    private readonly Action _noPracticeHandler;
+    private readonly EventHandler<object> _debounceTickHandler;
+    private readonly SizeChangedEventHandler _sizeChangedHandler;
+    private readonly Windows.Foundation.TypedEventHandler<FrameworkElement, object> _themeChangedHandler;
 
     public GrammarPage()
     {
@@ -25,41 +29,50 @@ public sealed partial class GrammarPage : Page, ILocalizableView, IThemeAwareVie
         Loc = App.Current.Services.GetRequiredService<Lexora.Presentation.Services.ILocalizationService>();
         _toastService = App.Current.Services.GetService<IToastNotificationService>();
 
+        _noPracticeHandler = () => _toastService?.ShowWarning(Loc.GetString("Grammar_Practice_NoQuestions"));
+        _sizeChangedHandler = (s, e) => UpdateResponsiveLayout(e.NewSize.Width);
+        _themeChangedHandler = (s, e) => OnThemeChanged();
+
         InitializeComponent();
 
-        ViewModel.NoPracticeQuestionsAvailable += () =>
+        _searchDebounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+        _debounceTickHandler = async (s, e) =>
         {
-            _toastService?.ShowWarning(Loc.GetString("Grammar_Practice_NoQuestions"));
+            _searchDebounceTimer.Stop();
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.LoadRulesAsync(), nameof(GrammarPage));
+        };
+
+        AttachPageHandlers();
+
+        Loaded += (s, e) =>
+        {
+            AttachPageHandlers();
+            RegisterShortcuts();
+            UpdateResponsiveLayout(ActualWidth);
         };
 
         Unloaded += (s, e) =>
         {
-            _searchDebounceTimer?.Stop();
+            _searchDebounceTimer.Stop();
+            ViewModel.NoPracticeQuestionsAvailable -= _noPracticeHandler;
+            _searchDebounceTimer.Tick -= _debounceTickHandler;
+            SizeChanged -= _sizeChangedHandler;
+            ActualThemeChanged -= _themeChangedHandler;
             var sm = App.Current.Services.GetService<IShortcutManager>();
             sm?.UnregisterPageShortcuts(typeof(GrammarPage));
         };
+    }
 
-        _searchDebounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
-        _searchDebounceTimer.Tick += async (s, e) =>
-        {
-            _searchDebounceTimer.Stop();
-            try
-            {
-                await ViewModel.LoadRulesAsync();
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[GrammarPage] Debounce load error: {ex.Message}");
-            }
-        };
-
-        Loaded += (s, e) =>
-        {
-            RegisterShortcuts();
-            UpdateResponsiveLayout(ActualWidth);
-        };
-        SizeChanged += (s, e) => UpdateResponsiveLayout(e.NewSize.Width);
-        ActualThemeChanged += (s, e) => OnThemeChanged();
+    private void AttachPageHandlers()
+    {
+        ViewModel.NoPracticeQuestionsAvailable -= _noPracticeHandler;
+        ViewModel.NoPracticeQuestionsAvailable += _noPracticeHandler;
+        _searchDebounceTimer.Tick -= _debounceTickHandler;
+        _searchDebounceTimer.Tick += _debounceTickHandler;
+        SizeChanged -= _sizeChangedHandler;
+        SizeChanged += _sizeChangedHandler;
+        ActualThemeChanged -= _themeChangedHandler;
+        ActualThemeChanged += _themeChangedHandler;
     }
 
     private void UpdateResponsiveLayout(double width)
@@ -262,66 +275,69 @@ public sealed partial class GrammarPage : Page, ILocalizableView, IThemeAwareVie
     {
         if (ViewModel.SelectedRuleIds.Count == 0) return;
 
-        var activeTheme = (this.XamlRoot?.Content as FrameworkElement)?.ActualTheme == ElementTheme.Dark ? ElementTheme.Dark : ElementTheme.Light;
-        var count = ViewModel.SelectedRuleIds.Count;
-        var confirmDialog = new ContentDialog
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
         {
-            Title = Loc.GetString("Grammar_ConfirmBulkDeleteTitle"),
-            Content = string.Format(Loc.GetString("Grammar_ConfirmBulkDeleteMsg"), count),
-            PrimaryButtonText = Loc.GetString("Action_Delete"),
-            CloseButtonText = Loc.GetString("Action_Cancel"),
-            DefaultButton = ContentDialogButton.Close,
-            XamlRoot = XamlRoot,
-            RequestedTheme = activeTheme
-        };
-
-        var result = await confirmDialog.ShowAsyncSafe();
-        if (result == ContentDialogResult.Primary)
-        {
-            await DispatcherQueue.EnsureOnUIThreadAsync();
-
-            // 1. Snapshot the IDs to delete BEFORE resetting selection mode or modifying UI!
-            var idsToDelete = ViewModel.SelectedRuleIds.ToList();
-            if (idsToDelete.Count == 0) return;
-
-            // 2. Disable buttons and exit selection mode cleanly on UI thread
-            BtnDeleteSelectedRules.IsEnabled = false;
-            BtnSelectMode.IsEnabled = false;
-
-            // Turn off IsSelectionMode first so RulesListView_SelectionChanged will not clear SelectedRuleIds or fire side effects
-            ViewModel.IsSelectionMode = false;
-            try
+            var activeTheme = (this.XamlRoot?.Content as FrameworkElement)?.ActualTheme == ElementTheme.Dark ? ElementTheme.Dark : ElementTheme.Light;
+            var count = ViewModel.SelectedRuleIds.Count;
+            var confirmDialog = new ContentDialog
             {
-                RulesListView.SelectionMode = ListViewSelectionMode.Single;
-                RulesListView.SelectedItems.Clear();
-            }
-            catch { }
+                Title = Loc.GetString("Grammar_ConfirmBulkDeleteTitle"),
+                Content = string.Format(Loc.GetString("Grammar_ConfirmBulkDeleteMsg"), count),
+                PrimaryButtonText = Loc.GetString("Action_Delete"),
+                CloseButtonText = Loc.GetString("Action_Cancel"),
+                DefaultButton = ContentDialogButton.Close,
+                XamlRoot = XamlRoot,
+                RequestedTheme = activeTheme
+            };
 
-            int deletedCount = 0;
-            Exception? deleteError = null;
-            try
+            var result = await confirmDialog.ShowAsyncSafe();
+            if (result == ContentDialogResult.Primary)
             {
-                deletedCount = await ViewModel.DeleteSelectedRulesAsync(idsToDelete);
-            }
-            catch (Exception ex)
-            {
-                deleteError = ex;
-            }
+                await DispatcherQueue.EnsureOnUIThreadAsync();
 
-            // 3. Re-enable selection button & refresh UI on UI thread
-            await DispatcherQueue.EnsureOnUIThreadAsync();
-            BtnSelectMode.IsEnabled = true;
-            UpdateSelectionModeUI();
+                // 1. Snapshot the IDs to delete BEFORE resetting selection mode or modifying UI!
+                var idsToDelete = ViewModel.SelectedRuleIds.ToList();
+                if (idsToDelete.Count == 0) return;
 
-            if (deleteError != null)
-            {
-                ShowNotification(InfoBarSeverity.Error, Loc.GetString("Action_Delete"), deleteError.Message);
+                // 2. Disable buttons and exit selection mode cleanly on UI thread
+                BtnDeleteSelectedRules.IsEnabled = false;
+                BtnSelectMode.IsEnabled = false;
+
+                // Turn off IsSelectionMode first so RulesListView_SelectionChanged will not clear SelectedRuleIds or fire side effects
+                ViewModel.IsSelectionMode = false;
+                try
+                {
+                    RulesListView.SelectionMode = ListViewSelectionMode.Single;
+                    RulesListView.SelectedItems.Clear();
+                }
+                catch { }
+
+                int deletedCount = 0;
+                Exception? deleteError = null;
+                try
+                {
+                    deletedCount = await ViewModel.DeleteSelectedRulesAsync(idsToDelete);
+                }
+                catch (Exception ex)
+                {
+                    deleteError = ex;
+                }
+
+                // 3. Re-enable selection button & refresh UI on UI thread
+                await DispatcherQueue.EnsureOnUIThreadAsync();
+                BtnSelectMode.IsEnabled = true;
+                UpdateSelectionModeUI();
+
+                if (deleteError != null)
+                {
+                    ShowNotification(InfoBarSeverity.Error, Loc.GetString("Action_Delete"), deleteError.Message);
+                }
+                else
+                {
+                    ShowNotification(InfoBarSeverity.Success, Loc.GetString("Action_Delete"), string.Format(Loc.GetString("Grammar_BulkDeleteSuccess"), deletedCount));
+                }
             }
-            else
-            {
-                ShowNotification(InfoBarSeverity.Success, Loc.GetString("Action_Delete"), string.Format(Loc.GetString("Grammar_BulkDeleteSuccess"), deletedCount));
-            }
-        }
+        }, nameof(DeleteSelectedRules_Click));
     }
 
     private async void AddRuleButton_Click(object sender, RoutedEventArgs e)
@@ -458,7 +474,7 @@ public sealed partial class GrammarPage : Page, ILocalizableView, IThemeAwareVie
 
     private async void PracticeButton_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.StartPracticeAsync();
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.StartPracticeAsync(), nameof(PracticeButton_Click));
     }
 
     private void PracticeOption_Click(object sender, RoutedEventArgs e)

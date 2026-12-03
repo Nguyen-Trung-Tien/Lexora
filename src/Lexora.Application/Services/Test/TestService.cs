@@ -700,7 +700,10 @@ public class TestService : ITestService
                 }
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[TestService] RestoreActiveTestSession failed: {ex.Message}");
+        }
 
         return Task.FromResult<TestSessionDto?>(null);
     }
@@ -725,11 +728,14 @@ public class TestService : ITestService
         try
         {
             var dir = GetSessionsDirectory();
-            var path = Path.Combine(dir, $"{sessionId}.json");
+            var path = SafePathHelper.ValidatePathWithinDirectory(Path.Combine(dir, $"{sessionId}.json"), dir);
             var json = System.Text.Json.JsonSerializer.Serialize(entry);
             File.WriteAllText(path, json);
         }
-        catch { }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[TestService] SaveSessionToDisk failed: {ex.Message}");
+        }
     }
 
     private static ActiveSessionEntry? LoadSessionFromDisk(Guid sessionId)
@@ -737,14 +743,17 @@ public class TestService : ITestService
         try
         {
             var dir = GetSessionsDirectory();
-            var path = Path.Combine(dir, $"{sessionId}.json");
+            var path = SafePathHelper.ValidatePathWithinDirectory(Path.Combine(dir, $"{sessionId}.json"), dir);
             if (File.Exists(path))
             {
                 var json = File.ReadAllText(path);
                 return System.Text.Json.JsonSerializer.Deserialize<ActiveSessionEntry>(json);
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[TestService] LoadSessionFromDisk failed: {ex.Message}");
+        }
         return null;
     }
 
@@ -753,12 +762,15 @@ public class TestService : ITestService
         try
         {
             var dir = GetSessionsDirectory();
-            var path = Path.Combine(dir, $"{sessionId}.json");
+            var path = SafePathHelper.ValidatePathWithinDirectory(Path.Combine(dir, $"{sessionId}.json"), dir);
             if (File.Exists(path))
             {
                 File.Delete(path);
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[TestService] DeleteSessionFromDisk failed: {ex.Message}");
+        }
     }
 }

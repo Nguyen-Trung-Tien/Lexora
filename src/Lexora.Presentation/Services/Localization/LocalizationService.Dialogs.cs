@@ -17,10 +17,6 @@ public partial class LocalizationService
         vi["WordEditor_ErrMeaningRequired"] = "Vui lòng nhập ít nhất một định nghĩa tiếng Việt cho từ.";
         vi["WordEditor_HeaderTerm"] = "Thuật ngữ (Từ vựng) *";
         vi["WordEditor_PlaceholderTerm"] = "Nhập từ hoặc cụm từ tiếng Anh...";
-        vi["WordEditor_HeaderPos"] = "Từ loại chính";
-        vi["WordEditor_HeaderMultiPos"] = "Phân loại từ loại";
-        vi["WordEditor_MultiPosHint"] = "Chọn từ loại chính và các góc từ liên quan:";
-        vi["WordEditor_PrimaryPosLabel"] = "Từ loại chính:";
         vi["WordEditor_PosNoun"] = "Danh từ";
         vi["WordEditor_PosVerb"] = "Động từ";
         vi["WordEditor_PosAdj"] = "Tính từ";
@@ -38,7 +34,6 @@ public partial class LocalizationService
         vi["WordEditor_SectionPosAndMeanings"] = "Từ loại & Tầng nghĩa";
         vi["WordEditor_SectionPosAndMeaningsDesc"] = "Một từ có thể thuộc nhiều từ loại (Noun, Verb...). Mỗi từ loại chứa các định nghĩa và ví dụ tương ứng.";
         vi["WordEditor_BtnAddPos"] = "Thêm từ loại";
-        vi["WordEditor_AddPosFlyoutTitle"] = "Chọn từ loại cần thêm:";
         vi["WordEditor_PrimaryPosBadge"] = "★ Từ loại chính";
         vi["WordEditor_SetAsPrimary"] = "Đặt làm chính";
         vi["WordEditor_TooltipSetAsPrimary"] = "Đặt từ loại này làm từ loại chính của từ vựng";
@@ -47,7 +42,6 @@ public partial class LocalizationService
         vi["WordEditor_BtnAddMeaningForPos"] = "Thêm tầng nghĩa cho {0}";
         vi["WordEditor_ErrDuplicatePos"] = "Từ loại này đã tồn tại trong danh sách.";
         vi["WordEditor_ErrPosNeedsMeaning"] = "Từ loại '{0}' cần có ít nhất một định nghĩa tiếng Việt.";
-        vi["WordEditor_Saving"] = "Đang lưu từ vựng...";
         vi["WordEditor_HeaderLevel"] = "Trình độ CEFR";
         vi["WordEditor_HeaderPhoneticUk"] = "Phiên âm UK";
         vi["WordEditor_PlaceholderPhoneticUk"] = "/.../ (UK)";
@@ -55,11 +49,7 @@ public partial class LocalizationService
         vi["WordEditor_PlaceholderPhoneticUs"] = "/.../ (US)";
         vi["WordEditor_HeaderNotes"] = "Ghi chú thêm";
         vi["WordEditor_PlaceholderNotes"] = "Từ đồng nghĩa, trái nghĩa, lưu ý phát âm...";
-        vi["WordEditor_SectionMeanings"] = "Tầng nghĩa & Định nghĩa";
-        vi["WordEditor_SectionMeaningsDesc"] = "Mỗi từ vựng có thể có một hoặc nhiều tầng nghĩa và ngữ cảnh sử dụng.";
-        vi["WordEditor_BtnAddMeaning"] = "Thêm tầng nghĩa";
         vi["WordEditor_MeaningBadge"] = "Tầng nghĩa #{0}";
-        vi["WordEditor_HeaderMeaningPos"] = "Từ loại tầng nghĩa";
         vi["WordEditor_HeaderDefinitionVi"] = "Định nghĩa Tiếng Việt *";
         vi["WordEditor_PlaceholderDefinitionVi"] = "Định nghĩa tiếng Việt rõ ràng, súc tích...";
         vi["WordEditor_HeaderDefinitionEn"] = "Định nghĩa Tiếng Anh";
@@ -127,7 +117,6 @@ public partial class LocalizationService
         vi["ExceptionDialog_OpenLogs"] = "Mở thư mục Log";
         vi["ExceptionDialog_Close"] = "Đóng";
         vi["Toast_CopyError"] = "Sao chép";
-        vi["Toast_ViewDetails"] = "Chi tiết";
 
         // ==========================================
         // Dialogs — en-US (English)
@@ -142,10 +131,6 @@ public partial class LocalizationService
         en["WordEditor_ErrMeaningRequired"] = "Please enter at least one Vietnamese definition.";
         en["WordEditor_HeaderTerm"] = "Term (Word / Phrase) *";
         en["WordEditor_PlaceholderTerm"] = "Enter English word or phrase...";
-        en["WordEditor_HeaderPos"] = "Primary Part of Speech";
-        en["WordEditor_HeaderMultiPos"] = "Parts of Speech Classification";
-        en["WordEditor_MultiPosHint"] = "Select primary part of speech and related tags:";
-        en["WordEditor_PrimaryPosLabel"] = "Primary POS:";
         en["WordEditor_PosNoun"] = "Noun";
         en["WordEditor_PosVerb"] = "Verb";
         en["WordEditor_PosAdj"] = "Adjective";
@@ -163,7 +148,6 @@ public partial class LocalizationService
         en["WordEditor_SectionPosAndMeanings"] = "Parts of Speech & Meanings";
         en["WordEditor_SectionPosAndMeaningsDesc"] = "A word can belong to multiple parts of speech (Noun, Verb...). Each part of speech contains its definitions and examples.";
         en["WordEditor_BtnAddPos"] = "Add Part of Speech";
-        en["WordEditor_AddPosFlyoutTitle"] = "Select part of speech to add:";
         en["WordEditor_PrimaryPosBadge"] = "★ Primary POS";
         en["WordEditor_SetAsPrimary"] = "Set as Primary";
         en["WordEditor_TooltipSetAsPrimary"] = "Set this as the primary part of speech";
@@ -172,7 +156,6 @@ public partial class LocalizationService
         en["WordEditor_BtnAddMeaningForPos"] = "Add meaning for {0}";
         en["WordEditor_ErrDuplicatePos"] = "This part of speech already exists in the list.";
         en["WordEditor_ErrPosNeedsMeaning"] = "Part of speech '{0}' must have at least one Vietnamese definition.";
-        en["WordEditor_Saving"] = "Saving vocabulary...";
         en["WordEditor_HeaderLevel"] = "CEFR Level";
         en["WordEditor_HeaderPhoneticUk"] = "UK Phonetic";
         en["WordEditor_PlaceholderPhoneticUk"] = "/.../ (UK)";
@@ -180,11 +163,7 @@ public partial class LocalizationService
         en["WordEditor_PlaceholderPhoneticUs"] = "/.../ (US)";
         en["WordEditor_HeaderNotes"] = "Additional Notes";
         en["WordEditor_PlaceholderNotes"] = "Synonyms, antonyms, usage notes...";
-        en["WordEditor_SectionMeanings"] = "Meanings & Definitions";
-        en["WordEditor_SectionMeaningsDesc"] = "A word can have one or more meanings and contextual nuances.";
-        en["WordEditor_BtnAddMeaning"] = "Add Meaning";
         en["WordEditor_MeaningBadge"] = "Meaning #{0}";
-        en["WordEditor_HeaderMeaningPos"] = "Meaning Part of Speech";
         en["WordEditor_HeaderDefinitionVi"] = "Vietnamese Definition *";
         en["WordEditor_PlaceholderDefinitionVi"] = "Clear, concise Vietnamese definition...";
         en["WordEditor_HeaderDefinitionEn"] = "English Definition";
@@ -252,6 +231,5 @@ public partial class LocalizationService
         en["ExceptionDialog_OpenLogs"] = "Open Log Folder";
         en["ExceptionDialog_Close"] = "Close";
         en["Toast_CopyError"] = "Copy";
-        en["Toast_ViewDetails"] = "Details";
     }
 }

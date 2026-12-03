@@ -16,7 +16,6 @@ public partial class LocalizationService
         vi["Action_Cancel"] = "Hủy";
         vi["Action_Close"] = "Đóng";
         vi["Action_Reset"] = "Đặt lại";
-        vi["Action_Search"] = "Tìm kiếm";
         vi["Action_Filter"] = "Bộ lọc";
         vi["Action_Copy"] = "Sao chép";
         vi["Action_Copied"] = "Đã sao chép!";
@@ -51,11 +50,8 @@ public partial class LocalizationService
         vi["Exam_Target_Ielts"] = "Mục tiêu band 6.5 - 8.0+";
         vi["Exam_Target_General"] = "Làm chủ tiếng Anh hàng ngày";
         vi["Action_NotRemembered"] = "Chưa nhớ (Again)";
-        vi["Action_Hard"] = "Khó nhớ (Hard)";
         vi["Action_Remembered"] = "Đã nhớ (Good)";
-        vi["Action_Easy"] = "Rất dễ (Easy)";
         // Statuses
-        vi["Status_Review"] = "Cần ôn tập";
         // Calendar Days
         vi["Day_Today"] = "Hôm nay";
         vi["Day_Tomorrow"] = "Ngày mai";
@@ -105,7 +101,6 @@ public partial class LocalizationService
         vi["Progress_BackupTitle"] = "Đang tạo bản sao lưu cơ sở dữ liệu";
         vi["Progress_RestoreTitle"] = "Đang khôi phục dữ liệu";
         vi["Progress_GeneratingTestTitle"] = "Đang khởi tạo bài kiểm tra";
-        vi["Progress_ProcessingCount"] = "Đang xử lý: {0} / {1}";
         vi["Progress_CompletedTitle"] = "Hoàn tất thành công!";
         vi["Progress_DefaultPreparing"] = "Đang chuẩn bị dữ liệu...";
         vi["Progress_CompletedSummary"] = "Toàn bộ dữ liệu đã được xử lý an toàn.";
@@ -115,23 +110,13 @@ public partial class LocalizationService
         vi["Common_Warning"] = "Cảnh báo";
         vi["Common_Error"] = "Lỗi";
         vi["Common_Success"] = "Thành công";
-        vi["Progress_ItemsCountFormat"] = "{0} / {1} mục";
         vi["Progress_SummaryFormat"] = "Đã nhập: {0} • Bỏ qua: {1} • Lỗi: {2}";
         vi["Progress_ReadingFile"] = "Đang đọc và phân tích tệp tin...";
-        vi["Progress_ValidatingWords"] = "Đang kiểm tra và nhập từ vựng...";
-        vi["Progress_SavingToDb"] = "Đang ghi vào cơ sở dữ liệu...";
         vi["Progress_PreparingExport"] = "Đang trích xuất dữ liệu từ vựng...";
-        vi["Progress_Serializing"] = "Đang định dạng tệp tin...";
         vi["Progress_BackupFlushing"] = "Đang dọn dẹp bộ nhớ đệm WAL...";
         vi["Progress_BackupCopying"] = "Đang tạo bản sao lưu an toàn...";
         vi["Progress_BackupVerifying"] = "Đang kiểm tra tính toàn vẹn cơ sở dữ liệu...";
         vi["Progress_RestoreVerifying"] = "Đang xác thực cấu trúc tệp sao lưu...";
-        vi["Progress_RestoreSnapshot"] = "Đang tạo bản snapshot dự phòng an toàn...";
-        vi["Progress_RestoreApplying"] = "Đang khôi phục cơ sở dữ liệu...";
-        vi["Progress_RestorePages"] = "Đang khôi phục các trang dữ liệu...";
-        vi["Progress_RestoreChecking"] = "Đang kiểm tra toàn vẹn sau khi khôi phục...";
-        vi["Progress_GeneratingQuestions"] = "Đang tổng hợp các dạng câu hỏi...";
-        vi["Progress_ShufflingOptions"] = "Đang tạo phương án lựa chọn và đảo ngẫu nhiên...";
         vi["Progress_LoadingData"] = "Đang tải dữ liệu...";
         vi["Progress_PleaseWait"] = "Vui lòng đợi trong giây lát...";
         vi["Action_Add"] = "Thêm mới";
@@ -158,7 +143,6 @@ public partial class LocalizationService
         en["Action_Cancel"] = "Cancel";
         en["Action_Close"] = "Close";
         en["Action_Reset"] = "Reset";
-        en["Action_Search"] = "Search";
         en["Action_Filter"] = "Filters";
         en["Action_Copy"] = "Copy";
         en["Action_Copied"] = "Copied!";
@@ -193,11 +177,8 @@ public partial class LocalizationService
         en["Exam_Target_Ielts"] = "Target band 6.5 - 8.0+";
         en["Exam_Target_General"] = "Daily English Mastery";
         en["Action_NotRemembered"] = "Again";
-        en["Action_Hard"] = "Hard";
         en["Action_Remembered"] = "Good";
-        en["Action_Easy"] = "Easy";
         // Statuses
-        en["Status_Review"] = "Review Due";
         // Calendar Days
         en["Day_Today"] = "Today";
         en["Day_Tomorrow"] = "Tomorrow";
@@ -247,7 +228,6 @@ public partial class LocalizationService
         en["Progress_BackupTitle"] = "Creating Database Backup";
         en["Progress_RestoreTitle"] = "Restoring Database";
         en["Progress_GeneratingTestTitle"] = "Generating Practice Test";
-        en["Progress_ProcessingCount"] = "Processing: {0} / {1}";
         en["Progress_CompletedTitle"] = "Completed Successfully!";
         en["Progress_DefaultPreparing"] = "Preparing data...";
         en["Progress_CompletedSummary"] = "All data processed securely.";
@@ -257,23 +237,13 @@ public partial class LocalizationService
         en["Common_Warning"] = "Warning";
         en["Common_Error"] = "Error";
         en["Common_Success"] = "Success";
-        en["Progress_ItemsCountFormat"] = "{0} / {1} items";
         en["Progress_SummaryFormat"] = "Imported: {0} • Skipped: {1} • Errors: {2}";
         en["Progress_ReadingFile"] = "Reading and parsing file...";
-        en["Progress_ValidatingWords"] = "Validating and importing terms...";
-        en["Progress_SavingToDb"] = "Writing to database...";
         en["Progress_PreparingExport"] = "Extracting vocabulary records...";
-        en["Progress_Serializing"] = "Formatting export payload...";
         en["Progress_BackupFlushing"] = "Flushing database memory pools...";
         en["Progress_BackupCopying"] = "Creating secure database snapshot...";
         en["Progress_BackupVerifying"] = "Verifying database integrity...";
         en["Progress_RestoreVerifying"] = "Verifying backup header integrity...";
-        en["Progress_RestoreSnapshot"] = "Creating pre-restore safety snapshot...";
-        en["Progress_RestoreApplying"] = "Restoring database state...";
-        en["Progress_RestorePages"] = "Restoring database pages...";
-        en["Progress_RestoreChecking"] = "Verifying restored database integrity...";
-        en["Progress_GeneratingQuestions"] = "Compiling test question types...";
-        en["Progress_ShufflingOptions"] = "Generating and shuffling answer options...";
         en["Progress_LoadingData"] = "Loading data...";
         en["Progress_PleaseWait"] = "Please wait a moment...";
         en["Action_Add"] = "Add New";

@@ -487,7 +487,10 @@ public class DatabaseBackupService : IDatabaseBackupService
                 flushCmd.CommandText = "PRAGMA wal_checkpoint(TRUNCATE);";
                 await flushCmd.ExecuteNonQueryAsync(cancellationToken);
             }
-            catch { /* non-critical best effort */ }
+            catch (Exception ex)
+            {
+                _logger.LogDebug(ex, "Non-critical pre-restore WAL checkpoint notice: {Message}", ex.Message);
+            }
 
             Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
 
@@ -510,8 +513,9 @@ public class DatabaseBackupService : IDatabaseBackupService
                 {
                     File.Copy(currentWal, rollbackWalSnapshot, true);
                 }
-                catch
+                catch (Exception ex)
                 {
+                    _logger.LogDebug(ex, "Could not copy WAL pre-restore snapshot: {Message}", ex.Message);
                     rollbackWalSnapshot = null;
                 }
             }

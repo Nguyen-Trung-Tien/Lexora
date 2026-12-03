@@ -683,27 +683,30 @@ public sealed partial class KnowledgeGraphPage : Page, ILocalizableView, IThemeA
         if (args.SelectedItem is WordDto word)
         {
             sender.Text = word.Term;
-            await ViewModel.LoadGraphAsync(word.Id);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.LoadGraphAsync(word.Id), nameof(HeaderSearchBox_SuggestionChosen));
         }
     }
 
     private async void HeaderSearchBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
     {
-        if (args.ChosenSuggestion is WordDto word)
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
         {
-            await ViewModel.LoadGraphAsync(word.Id);
-        }
-        else if (!string.IsNullOrWhiteSpace(args.QueryText))
-        {
-            await ViewModel.LoadGraphForTermAsync(args.QueryText);
-        }
+            if (args.ChosenSuggestion is WordDto word)
+            {
+                await ViewModel.LoadGraphAsync(word.Id);
+            }
+            else if (!string.IsNullOrWhiteSpace(args.QueryText))
+            {
+                await ViewModel.LoadGraphForTermAsync(args.QueryText);
+            }
+        }, nameof(HeaderSearchBox_QuerySubmitted));
     }
 
     private async void CatalogSearchTextBox_KeyDown(object sender, KeyRoutedEventArgs e)
     {
         if (e.Key == Windows.System.VirtualKey.Enter)
         {
-            await ViewModel.PerformSearchAsync(CatalogSearchTextBox.Text);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.PerformSearchAsync(CatalogSearchTextBox.Text), nameof(CatalogSearchTextBox_KeyDown));
         }
     }
 
@@ -725,7 +728,7 @@ public sealed partial class KnowledgeGraphPage : Page, ILocalizableView, IThemeA
             _ => null
         };
 
-        await ViewModel.FilterByLevelAsync(level);
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.FilterByLevelAsync(level), nameof(LevelFilter_Click));
     }
 
     private void ResetLevelFilterButtons()
@@ -747,8 +750,11 @@ public sealed partial class KnowledgeGraphPage : Page, ILocalizableView, IThemeA
         ResetFilterTabButtons();
         btn.Style = (Style)App.Current.Resources["AccentButtonStyle"];
 
-        await ViewModel.FilterByCategoryAsync(tag);
-        RenderGraphCanvas();
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
+        {
+            await ViewModel.FilterByCategoryAsync(tag);
+            RenderGraphCanvas();
+        }, nameof(FilterTab_Click));
     }
 
     private void ResetFilterTabButtons()
@@ -767,7 +773,7 @@ public sealed partial class KnowledgeGraphPage : Page, ILocalizableView, IThemeA
         if (sender is ListView listView &&
             listView.SelectedItem is Lexora.Application.DTOs.KnowledgeGraphConceptSummaryDto concept)
         {
-            await ViewModel.LoadGraphAsync(concept.Id);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.LoadGraphAsync(concept.Id), nameof(ConceptsListView_SelectionChanged));
         }
     }
 
@@ -775,7 +781,7 @@ public sealed partial class KnowledgeGraphPage : Page, ILocalizableView, IThemeA
     {
         if (sender is Button btn && btn.Tag is Guid wordId)
         {
-            await ViewModel.LoadGraphAsync(wordId);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.LoadGraphAsync(wordId), nameof(ConceptItem_Click));
         }
     }
 
@@ -784,23 +790,23 @@ public sealed partial class KnowledgeGraphPage : Page, ILocalizableView, IThemeA
         if (sender is Button btn && btn.Tag is Guid wordId)
         {
             BtnRecommendations.Flyout?.Hide();
-            await ViewModel.LoadGraphAsync(wordId);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.LoadGraphAsync(wordId), nameof(RecommendItem_Click));
         }
     }
 
     private async void PrevPage_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.PreviousPageAsync();
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.PreviousPageAsync(), nameof(PrevPage_Click));
     }
 
     private async void NextPage_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.NextPageAsync();
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.NextPageAsync(), nameof(NextPage_Click));
     }
 
     private async void BtnHistoryBack_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.NavigateBackAsync();
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.NavigateBackAsync(), nameof(BtnHistoryBack_Click));
     }
 
     private void BtnViewMode_Click(object sender, RoutedEventArgs e)
@@ -815,17 +821,17 @@ public sealed partial class KnowledgeGraphPage : Page, ILocalizableView, IThemeA
 
     private async void PlayAudioUs_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.PlayCenterPronunciationAsync("us");
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.PlayCenterPronunciationAsync("us"), nameof(PlayAudioUs_Click));
     }
 
     private async void PlayAudioUk_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.PlayCenterPronunciationAsync("uk");
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.PlayCenterPronunciationAsync("uk"), nameof(PlayAudioUk_Click));
     }
 
     private async void PlaySelectedAudio_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.PlaySelectedPronunciationAsync("us");
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.PlaySelectedPronunciationAsync("us"), nameof(PlaySelectedAudio_Click));
     }
 
     private async void PlayNodeItemAudio_Click(object sender, RoutedEventArgs e)
@@ -834,11 +840,11 @@ public sealed partial class KnowledgeGraphPage : Page, ILocalizableView, IThemeA
         {
             if (btn.Tag is string term)
             {
-                await ViewModel.PlayTermPronunciationAsync(term, "us");
+                await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.PlayTermPronunciationAsync(term, "us"), nameof(PlayNodeItemAudio_Click));
             }
             else if (btn.Tag is GraphNodeDto node)
             {
-                await ViewModel.PlayTermPronunciationAsync(node.Term, "us");
+                await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.PlayTermPronunciationAsync(node.Term, "us"), nameof(PlayNodeItemAudio_Click));
             }
         }
     }
@@ -863,11 +869,11 @@ public sealed partial class KnowledgeGraphPage : Page, ILocalizableView, IThemeA
             if (btn.Tag is Guid targetId)
             {
                 var term = ViewModel.ActiveGraph?.ConnectedNodes?.FirstOrDefault(n => n.Id == targetId)?.Term;
-                await ViewModel.PivotToNodeInternalAsync(targetId, term);
+                await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.PivotToNodeInternalAsync(targetId, term), nameof(PivotToNode_Click));
             }
             else if (btn.Tag is GraphNodeDto node)
             {
-                await ViewModel.PivotToNodeInternalAsync(node.Id, node.Term);
+                await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.PivotToNodeInternalAsync(node.Id, node.Term), nameof(PivotToNode_Click));
             }
         }
     }
@@ -876,7 +882,7 @@ public sealed partial class KnowledgeGraphPage : Page, ILocalizableView, IThemeA
     {
         if (ViewModel.SelectedNode != null)
         {
-            await ViewModel.PivotToNodeInternalAsync(ViewModel.SelectedNode.Id, ViewModel.SelectedNode.Term);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.PivotToNodeInternalAsync(ViewModel.SelectedNode.Id, ViewModel.SelectedNode.Term), nameof(PivotSelectedNode_Click));
         }
     }
 

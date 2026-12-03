@@ -14,6 +14,8 @@ public sealed partial class DashboardPage : Page, ILocalizableView, IThemeAwareV
     public ILocalizationService Loc { get; }
     private readonly ISoundFeedbackService _soundFeedback;
     private readonly INavigationService _navigationService;
+    private readonly SizeChangedEventHandler _sizeChangedHandler;
+    private readonly Windows.Foundation.TypedEventHandler<FrameworkElement, object> _themeChangedHandler;
 
     public DashboardPage()
     {
@@ -23,11 +25,30 @@ public sealed partial class DashboardPage : Page, ILocalizableView, IThemeAwareV
         _soundFeedback = App.Current.Services.GetRequiredService<ISoundFeedbackService>();
         _navigationService = App.Current.Services.GetRequiredService<INavigationService>();
 
+        _sizeChangedHandler = (s, e) => UpdateResponsiveLayout(e.NewSize.Width);
+        _themeChangedHandler = (s, e) => OnThemeChanged();
+
         InitializeComponent();
 
-        Loaded += (s, e) => UpdateResponsiveLayout(ActualWidth);
-        SizeChanged += (s, e) => UpdateResponsiveLayout(e.NewSize.Width);
-        ActualThemeChanged += (s, e) => OnThemeChanged();
+        Loaded += (s, e) =>
+        {
+            AttachPageHandlers();
+            UpdateResponsiveLayout(ActualWidth);
+        };
+        Unloaded += (s, e) =>
+        {
+            SizeChanged -= _sizeChangedHandler;
+            ActualThemeChanged -= _themeChangedHandler;
+        };
+        AttachPageHandlers();
+    }
+
+    private void AttachPageHandlers()
+    {
+        SizeChanged -= _sizeChangedHandler;
+        SizeChanged += _sizeChangedHandler;
+        ActualThemeChanged -= _themeChangedHandler;
+        ActualThemeChanged += _themeChangedHandler;
     }
 
     private void UpdateResponsiveLayout(double width)

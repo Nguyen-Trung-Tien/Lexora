@@ -266,20 +266,29 @@ public sealed partial class MemoryTipsPage : Page, ILocalizableView, IThemeAware
 
     private async void PillFilterAll_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.FilterAllAsync();
-        UpdateFilterPillStyles();
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
+        {
+            await ViewModel.FilterAllAsync();
+            UpdateFilterPillStyles();
+        }, nameof(PillFilterAll_Click));
     }
 
     private async void PillFilterPinned_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.FilterPinnedAsync();
-        UpdateFilterPillStyles();
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
+        {
+            await ViewModel.FilterPinnedAsync();
+            UpdateFilterPillStyles();
+        }, nameof(PillFilterPinned_Click));
     }
 
     private async void PillFilterTraps_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.FilterTrapsAsync();
-        UpdateFilterPillStyles();
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
+        {
+            await ViewModel.FilterTrapsAsync();
+            UpdateFilterPillStyles();
+        }, nameof(PillFilterTraps_Click));
     }
 
     private InfoBarSeverity GetInfoBarSeverity(bool isError) =>
@@ -329,7 +338,7 @@ public sealed partial class MemoryTipsPage : Page, ILocalizableView, IThemeAware
     {
         if (ViewModel.SelectedTip != null)
         {
-            await ViewModel.TogglePinAsync(ViewModel.SelectedTip);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.TogglePinAsync(ViewModel.SelectedTip), nameof(OnDetailPinClick));
         }
     }
 
@@ -337,7 +346,7 @@ public sealed partial class MemoryTipsPage : Page, ILocalizableView, IThemeAware
     {
         if (ViewModel.SelectedTip != null)
         {
-            await OpenEditorDialogAsync(ViewModel.SelectedTip);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => OpenEditorDialogAsync(ViewModel.SelectedTip), nameof(OnDetailEditClick));
         }
     }
 
@@ -345,7 +354,7 @@ public sealed partial class MemoryTipsPage : Page, ILocalizableView, IThemeAware
     {
         if (ViewModel.SelectedTip != null)
         {
-            await ConfirmAndDeleteTipAsync(ViewModel.SelectedTip);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ConfirmAndDeleteTipAsync(ViewModel.SelectedTip), nameof(OnDetailDeleteClick));
         }
     }
 
@@ -399,7 +408,7 @@ public sealed partial class MemoryTipsPage : Page, ILocalizableView, IThemeAware
     {
         if (sender is FrameworkElement { Tag: MemoryTipDto tip })
         {
-            await ViewModel.TogglePinAsync(tip);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.TogglePinAsync(tip), nameof(OnItemPinClick));
         }
     }
 
@@ -407,7 +416,7 @@ public sealed partial class MemoryTipsPage : Page, ILocalizableView, IThemeAware
     {
         if (sender is FrameworkElement { Tag: MemoryTipDto tip })
         {
-            await ConfirmAndDeleteTipAsync(tip);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ConfirmAndDeleteTipAsync(tip), nameof(OnItemDeleteClick));
         }
     }
 
@@ -431,72 +440,78 @@ public sealed partial class MemoryTipsPage : Page, ILocalizableView, IThemeAware
 
     private async void BtnRefresh_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.RefreshAsync();
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.RefreshAsync(), nameof(BtnRefresh_Click));
     }
 
     private async void PageSizeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (sender is ComboBox cb && cb.SelectedItem is ComboBoxItem item && int.TryParse(item.Content?.ToString(), out var size))
         {
-            await ViewModel.ChangePageSizeAsync(size);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.ChangePageSizeAsync(size), nameof(PageSizeComboBox_SelectionChanged));
         }
     }
 
     private async void BtnSmartImport_Click(object sender, RoutedEventArgs e)
     {
-        var pasteBox = new TextBox
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
         {
-            AcceptsReturn = true,
-            TextWrapping = TextWrapping.Wrap,
-            Height = 200,
-            PlaceholderText = Loc.GetString("SmartImport_PastePlaceholder")
-        };
-
-        var browseBtn = new Button { Content = Loc.GetString("SmartImport_BrowseFile") };
-        browseBtn.Click += async (_, _) =>
-        {
-            var picker = new Windows.Storage.Pickers.FileOpenPicker();
-            picker.FileTypeFilter.Add(".json");
-            picker.FileTypeFilter.Add(".csv");
-            picker.FileTypeFilter.Add(".txt");
-            picker.FileTypeFilter.Add(".tsv");
-            if (App.Current.MainWindow is not null)
+            var pasteBox = new TextBox
             {
-                var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(App.Current.MainWindow);
-                WinRT.Interop.InitializeWithWindow.Initialize(picker, hwnd);
+                AcceptsReturn = true,
+                TextWrapping = TextWrapping.Wrap,
+                Height = 200,
+                PlaceholderText = Loc.GetString("SmartImport_PastePlaceholder")
+            };
+
+            var browseBtn = new Button { Content = Loc.GetString("SmartImport_BrowseFile") };
+            browseBtn.Click += async (_, _) =>
+            {
+                await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
+                {
+                    var picker = new Windows.Storage.Pickers.FileOpenPicker();
+                    picker.FileTypeFilter.Add(".json");
+                    picker.FileTypeFilter.Add(".csv");
+                    picker.FileTypeFilter.Add(".txt");
+                    picker.FileTypeFilter.Add(".tsv");
+                    if (App.Current.MainWindow is not null)
+                    {
+                        var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(App.Current.MainWindow);
+                        WinRT.Interop.InitializeWithWindow.Initialize(picker, hwnd);
+                    }
+                    var file = await picker.PickSingleFileAsync();
+                    if (file is null) return;
+                    var props = await file.GetBasicPropertiesAsync();
+                    if (props.Size > 20 * 1024 * 1024) return;
+                    pasteBox.Text = await Windows.Storage.FileIO.ReadTextAsync(file);
+                }, nameof(BtnSmartImport_Click));
+            };
+
+            var sampleBtn = new Button { Content = Loc.GetString("SmartImport_ViewSample") };
+            sampleBtn.Click += (_, _) => pasteBox.Text = ViewModel.GetSampleImportTemplate();
+
+            var toolbar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+            toolbar.Children.Add(browseBtn);
+            toolbar.Children.Add(sampleBtn);
+
+            var panel = new StackPanel { Spacing = 10, MinWidth = 460 };
+            panel.Children.Add(toolbar);
+            panel.Children.Add(pasteBox);
+
+            var dialog = new ContentDialog
+            {
+                Title = Loc.GetString("MemoryTips_SmartImport"),
+                Content = panel,
+                PrimaryButtonText = Loc.GetString("Action_Import"),
+                CloseButtonText = Loc.GetString("Action_Cancel"),
+                DefaultButton = ContentDialogButton.Primary
+            };
+
+            var result = await dialog.ShowAsyncSafe(this.XamlRoot);
+            if (result == ContentDialogResult.Primary && !string.IsNullOrWhiteSpace(pasteBox.Text))
+            {
+                await ViewModel.ImportTipsSmartAsync(pasteBox.Text);
             }
-            var file = await picker.PickSingleFileAsync();
-            if (file is null) return;
-            var props = await file.GetBasicPropertiesAsync();
-            if (props.Size > 20 * 1024 * 1024) return;
-            pasteBox.Text = await Windows.Storage.FileIO.ReadTextAsync(file);
-        };
-
-        var sampleBtn = new Button { Content = Loc.GetString("SmartImport_ViewSample") };
-        sampleBtn.Click += (_, _) => pasteBox.Text = ViewModel.GetSampleImportTemplate();
-
-        var toolbar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        toolbar.Children.Add(browseBtn);
-        toolbar.Children.Add(sampleBtn);
-
-        var panel = new StackPanel { Spacing = 10, MinWidth = 460 };
-        panel.Children.Add(toolbar);
-        panel.Children.Add(pasteBox);
-
-        var dialog = new ContentDialog
-        {
-            Title = Loc.GetString("MemoryTips_SmartImport"),
-            Content = panel,
-            PrimaryButtonText = Loc.GetString("Action_Import"),
-            CloseButtonText = Loc.GetString("Action_Cancel"),
-            DefaultButton = ContentDialogButton.Primary
-        };
-
-        var result = await dialog.ShowAsyncSafe(this.XamlRoot);
-        if (result == ContentDialogResult.Primary && !string.IsNullOrWhiteSpace(pasteBox.Text))
-        {
-            await ViewModel.ImportTipsSmartAsync(pasteBox.Text);
-        }
+        }, nameof(BtnSmartImport_Click));
     }
 
     private void OpenHelp_Click(object sender, RoutedEventArgs e)

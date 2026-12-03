@@ -701,15 +701,18 @@ public sealed partial class HomophonesPage : Page, ILocalizableView, IThemeAware
 
     private async void BtnRefresh_Click(object sender, RoutedEventArgs e)
     {
-        await ViewModel.LoadGroupsAsync();
-        UpdateDetailView();
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
+        {
+            await ViewModel.LoadGroupsAsync();
+            UpdateDetailView();
+        }, nameof(BtnRefresh_Click));
     }
 
     private async void BtnListenWord1_Click(object sender, RoutedEventArgs e)
     {
         if (BtnListenWord1.Tag is string term)
         {
-            await ViewModel.PlayAudioAsync(term);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.PlayAudioAsync(term), nameof(BtnListenWord1_Click));
         }
     }
 
@@ -717,7 +720,7 @@ public sealed partial class HomophonesPage : Page, ILocalizableView, IThemeAware
     {
         if (BtnListenWord2.Tag is string term)
         {
-            await ViewModel.PlayAudioAsync(term);
+            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.PlayAudioAsync(term), nameof(BtnListenWord2_Click));
         }
     }
 
