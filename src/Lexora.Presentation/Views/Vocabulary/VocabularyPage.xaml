@@ -526,10 +526,12 @@
                                      HorizontalAlignment="Stretch" Canvas.ZIndex="5"
                                      Foreground="{ThemeResource AccentFillColorDefaultBrush}" />
 
-                        <!-- ProgressRing Loading State -->
-                        <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
-                                      Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-                                      Width="36" Height="36" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        <!-- Shimmer Skeleton Loading State -->
+                        <common:ShimmerSkeletonControl
+                            RowCount="5"
+                            CardHeight="62"
+                            Margin="8"
+                            Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
                         <!-- Empty State -->
                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" Margin="24"

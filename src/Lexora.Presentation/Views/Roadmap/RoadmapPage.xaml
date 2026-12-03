@@ -9,6 +9,7 @@
     xmlns:common="using:Lexora.Presentation.Views.Common"
     xmlns:dto="using:Lexora.Application.DTOs"
     xmlns:enums="using:Lexora.Domain.Enums"
+    xmlns:helpers="using:Lexora.Presentation.Helpers"
     xmlns:services="using:Lexora.Presentation.Services"
     Background="Transparent"
     Loaded="Page_Loaded"
@@ -129,7 +130,8 @@
             <StackPanel
                 Padding="24"
                 HorizontalAlignment="Stretch"
-                Spacing="24">
+                Spacing="24"
+                helpers:AnimationHelper.EnableEntranceAnimation="True">
 
                 <!-- 1. Header & Pathway Controls -->
                 <InfoBar x:Name="StatusInfoBar"
@@ -488,23 +490,10 @@
                 </Grid>
 
                 <!-- 5. Loading State Indicator (When Loading without cached active roadmap) -->
-                <Border
-                    Padding="48"
-                    HorizontalAlignment="Stretch"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1"
-                    CornerRadius="{ThemeResource OverlayCornerRadius}"
-                    Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <StackPanel HorizontalAlignment="Center" Spacing="16">
-                        <ProgressRing IsActive="True" Width="48" Height="48" />
-                        <TextBlock
-                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                            Style="{ThemeResource BodyTextBlockStyle}"
-                            Text="{x:Bind Loc.GetString('Progress_LoadingData')}"
-                            HorizontalAlignment="Center" />
-                    </StackPanel>
-                </Border>
+                <common:ShimmerSkeletonControl
+                    RowCount="3"
+                    CardHeight="76"
+                    Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
                 <!-- 6. Empty State with Presets (When no roadmap created yet and not loading) -->
                 <Border

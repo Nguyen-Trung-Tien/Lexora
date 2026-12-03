@@ -34,6 +34,7 @@ public sealed partial class DashboardPage : Page, ILocalizableView, IThemeAwareV
         {
             AttachPageHandlers();
             UpdateResponsiveLayout(ActualWidth);
+            Helpers.AnimationHelper.PlayStaggeredEntrance(MetricsGrid, 35, 10f, 220);
         };
         Unloaded += (s, e) =>
         {

@@ -21,12 +21,14 @@
             </TransitionCollection>
         </Grid.ChildrenTransitions>
         
-        <!-- Loading Ring Overlay -->
-        <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
-                      Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-                      Width="40" Height="40"
-                      HorizontalAlignment="Center" VerticalAlignment="Center"
-                      Grid.RowSpan="2" Canvas.ZIndex="10" />
+        <!-- Shimmer Skeleton Loading State -->
+        <common:ShimmerSkeletonControl
+            Grid.Row="1"
+            RowCount="4"
+            CardHeight="64"
+            Margin="0,12,0,0"
+            Canvas.ZIndex="10"
+            Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
         <!-- ======================================================== -->
         <!-- UNIFIED PAGE HEADER + SINGLE SEARCH & FILTER BAR         -->

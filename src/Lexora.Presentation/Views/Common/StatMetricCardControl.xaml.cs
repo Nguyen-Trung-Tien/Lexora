@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Lexora.Presentation.Helpers;
 using Lexora.Presentation.Services;
 using Microsoft.UI.Xaml;
@@ -6,8 +7,9 @@ using Microsoft.UI.Xaml.Input;
 
 namespace Lexora.Presentation.Views.Common;
 
-public sealed partial class StatMetricCardControl : UserControl
+public sealed partial class StatMetricCardControl : UserControl, INotifyPropertyChanged
 {
+    public event PropertyChangedEventHandler? PropertyChanged;
     public static readonly DependencyProperty IconGlyphProperty =
         DependencyProperty.Register(nameof(IconGlyph), typeof(string), typeof(StatMetricCardControl), new PropertyMetadata("\uE9D2"));
 
@@ -89,6 +91,7 @@ public sealed partial class StatMetricCardControl : UserControl
     {
         if (d is StatMetricCardControl card)
         {
+            card.PropertyChanged?.Invoke(card, new PropertyChangedEventArgs(string.Empty));
             card.Bindings.Update();
         }
     }

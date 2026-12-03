@@ -18,12 +18,14 @@
     mc:Ignorable="d">
 
     <Grid>
-        <!-- Loading overlay -->
-        <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
-                      Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-                      Width="44" Height="44"
-                      HorizontalAlignment="Center" VerticalAlignment="Center"
-                      Canvas.ZIndex="20" />
+        <!-- Shimmer Skeleton Loading Overlay -->
+        <common:ShimmerSkeletonControl
+            RowCount="5"
+            CardHeight="66"
+            Margin="24,140,24,24"
+            VerticalAlignment="Top"
+            Canvas.ZIndex="20"
+            Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
         <!-- Main Content Area (Grid with * row for proper ListView virtualization) -->
         <Grid Padding="24" RowSpacing="16" RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">

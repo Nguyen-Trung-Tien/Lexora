@@ -8,11 +8,13 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:common="using:Lexora.Presentation.Views.Common"
     xmlns:dtos="using:Lexora.Application.DTOs.MemoryTips"
+    xmlns:helpers="using:Lexora.Presentation.Helpers"
     xmlns:services="using:Lexora.Presentation.Services"
     Background="Transparent"
     mc:Ignorable="d">
 
-    <Grid RowDefinitions="Auto,Auto,*" Padding="24" RowSpacing="16">
+    <Grid RowDefinitions="Auto,Auto,*" Padding="24" RowSpacing="16"
+          helpers:AnimationHelper.EnableEntranceAnimation="True">
         <ProgressBar Grid.Row="0"
                      IsIndeterminate="True"
                      VerticalAlignment="Bottom"

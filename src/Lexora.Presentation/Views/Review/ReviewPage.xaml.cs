@@ -68,6 +68,13 @@ public sealed partial class ReviewPage : Page, ILocalizableView, IThemeAwareView
             return;
         }
 
+        if (!Helpers.AnimationHelper.IsAnimationsEnabled)
+        {
+            SessionCelebrationScaleTransform.ScaleX = 1.0;
+            SessionCelebrationScaleTransform.ScaleY = 1.0;
+            return;
+        }
+
         SessionCelebrationScaleTransform.ScaleX = 0.65;
         SessionCelebrationScaleTransform.ScaleY = 0.65;
 
@@ -551,7 +558,7 @@ public sealed partial class ReviewPage : Page, ILocalizableView, IThemeAwareView
 
     private async Task AnimateCardFlipAsync()
     {
-        if (FlashcardProjection == null || _isFlipping)
+        if (FlashcardProjection == null || _isFlipping || !Helpers.AnimationHelper.IsAnimationsEnabled)
         {
             ViewModel.RevealAnswer();
             return;

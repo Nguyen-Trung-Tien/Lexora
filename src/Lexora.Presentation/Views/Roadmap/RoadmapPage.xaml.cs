@@ -355,23 +355,10 @@ public sealed partial class RoadmapPage : Page, ILocalizableView, IThemeAwareVie
     {
         if (sender is Button btn && btn.Tag is RoadmapNodeDto node)
         {
-            try
-            {
-                var animService = Microsoft.UI.Xaml.Media.Animation.ConnectedAnimationService.GetForCurrentView();
-                animService.PrepareToAnimate("nodeTransition", btn);
-                ViewModel.SelectNode(node);
-                Bindings.Update();
-                var anim = animService.GetAnimation("nodeTransition");
-                if (anim != null && InspectorTitle != null)
-                {
-                    anim.TryStart(InspectorTitle);
-                }
-            }
-            catch
-            {
-                ViewModel.SelectNode(node);
-                Bindings.Update();
-            }
+            Helpers.AnimationHelper.PrepareConnectedAnimation("nodeTransition", btn);
+            ViewModel.SelectNode(node);
+            Bindings.Update();
+            Helpers.AnimationHelper.TryStartConnectedAnimation("nodeTransition", InspectorTitle);
 
             RenderMilestoneTrack();
         }
