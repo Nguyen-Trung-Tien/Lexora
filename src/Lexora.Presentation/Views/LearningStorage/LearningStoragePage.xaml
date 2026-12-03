@@ -320,27 +320,13 @@
                 </Border>
 
                 <!-- 4. Empty State -->
-                <Border Grid.Row="4" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1"
-                        CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="48,40"
-                        VerticalAlignment="Center"
-                        Visibility="{x:Bind ViewModel.IsEmptyState, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <StackPanel Spacing="14" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Border Width="64" Height="64" CornerRadius="32"
-                                Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                                HorizontalAlignment="Center">
-                            <FontIcon Glyph="&#xE81C;" FontSize="28"
-                                      Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <TextBlock Text="{x:Bind Loc.GetString('Storage_Empty_Title')}"
-                                   FontSize="18" FontWeight="SemiBold"
-                                   Foreground="{ThemeResource TextFillColorPrimaryBrush}"
-                                   HorizontalAlignment="Center" />
-                        <TextBlock Text="{x:Bind Loc.GetString('Storage_Empty_Subtitle')}"
-                                   FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                   MaxWidth="520" TextWrapping="Wrap" TextAlignment="Center"
-                                   HorizontalAlignment="Center" />
+                <common:EmptyStateControl
+                    Grid.Row="4"
+                    IconGlyph="&#xE81C;"
+                    Title="{x:Bind Loc.GetString('Storage_Empty_Title')}"
+                    Subtitle="{x:Bind Loc.GetString('Storage_Empty_Subtitle')}"
+                    Visibility="{x:Bind ViewModel.IsEmptyState, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <common:EmptyStateControl.ActionContent>
                         <Button Style="{ThemeResource AccentButtonStyle}"
                                 HorizontalAlignment="Center" CornerRadius="{ThemeResource ControlCornerRadius}" Padding="16,8"
                                 Click="OpenAddDialog_Click">
@@ -349,8 +335,8 @@
                                 <TextBlock Text="{x:Bind Loc.GetString('Storage_BtnAddToStorage')}" FontWeight="Bold" />
                             </StackPanel>
                         </Button>
-                    </StackPanel>
-                </Border>
+                    </common:EmptyStateControl.ActionContent>
+                </common:EmptyStateControl>
 
                 <!-- 5. Virtualized Storage Items List -->
                 <ListView Grid.Row="4" x:Name="StorageListView"
@@ -497,30 +483,15 @@
                 </ListView>
 
                 <!-- 6. Pagination Bar -->
-                <Grid Grid.Row="5" ColumnDefinitions="*,Auto,*"
-                      Visibility="{x:Bind ViewModel.IsEmptyState, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}">
-                    <Button HorizontalAlignment="Left" CornerRadius="{ThemeResource ControlCornerRadius}" Padding="14,6"
-                            IsEnabled="{x:Bind ViewModel.HasPreviousPage, Mode=OneWay}"
-                            Click="PrevPage_Click">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <FontIcon Glyph="&#xE76B;" FontSize="11" />
-                            <TextBlock Text="{x:Bind Loc.GetString('Vocab_PrevPage')}" FontWeight="SemiBold" />
-                        </StackPanel>
-                    </Button>
-
-                    <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.PageDisplayInfo, Mode=OneWay}"
-                               FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                               VerticalAlignment="Center" />
-
-                    <Button Grid.Column="2" HorizontalAlignment="Right" CornerRadius="{ThemeResource ControlCornerRadius}" Padding="14,6"
-                            IsEnabled="{x:Bind ViewModel.HasNextPage, Mode=OneWay}"
-                            Click="NextPage_Click">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <TextBlock Text="{x:Bind Loc.GetString('Vocab_NextPage')}" FontWeight="SemiBold" />
-                            <FontIcon Glyph="&#xE76C;" FontSize="11" />
-                        </StackPanel>
-                    </Button>
-                </Grid>
+                <common:PaginationBarControl
+                    Grid.Row="5"
+                    CurrentPage="{x:Bind ViewModel.CurrentPage, Mode=OneWay}"
+                    TotalPages="{x:Bind ViewModel.TotalPages, Mode=OneWay}"
+                    TotalItems="{x:Bind ViewModel.TotalCount, Mode=OneWay}"
+                    ShowFirstLastButtons="False"
+                    PreviousRequested="PaginationBar_PreviousRequested"
+                    NextRequested="PaginationBar_NextRequested"
+                    Visibility="{x:Bind ViewModel.IsEmptyState, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
 
         </Grid>
 

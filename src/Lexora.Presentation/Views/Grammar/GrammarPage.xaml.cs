@@ -18,7 +18,6 @@ public sealed partial class GrammarPage : Page, ILocalizableView, IThemeAwareVie
     public Lexora.Presentation.Services.ILocalizationService Loc { get; }
     private readonly IToastNotificationService? _toastService;
     private readonly Action _noPracticeHandler;
-    private readonly EventHandler<object> _debounceTickHandler;
     private readonly SizeChangedEventHandler _sizeChangedHandler;
     private readonly Windows.Foundation.TypedEventHandler<FrameworkElement, object> _themeChangedHandler;
 
@@ -35,13 +34,6 @@ public sealed partial class GrammarPage : Page, ILocalizableView, IThemeAwareVie
 
         InitializeComponent();
 
-        _searchDebounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
-        _debounceTickHandler = async (s, e) =>
-        {
-            _searchDebounceTimer.Stop();
-            await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.LoadRulesAsync(), nameof(GrammarPage));
-        };
-
         AttachPageHandlers();
 
         Loaded += (s, e) =>
@@ -53,9 +45,7 @@ public sealed partial class GrammarPage : Page, ILocalizableView, IThemeAwareVie
 
         Unloaded += (s, e) =>
         {
-            _searchDebounceTimer.Stop();
             ViewModel.NoPracticeQuestionsAvailable -= _noPracticeHandler;
-            _searchDebounceTimer.Tick -= _debounceTickHandler;
             SizeChanged -= _sizeChangedHandler;
             ActualThemeChanged -= _themeChangedHandler;
             var sm = App.Current.Services.GetService<IShortcutManager>();
@@ -67,8 +57,6 @@ public sealed partial class GrammarPage : Page, ILocalizableView, IThemeAwareVie
     {
         ViewModel.NoPracticeQuestionsAvailable -= _noPracticeHandler;
         ViewModel.NoPracticeQuestionsAvailable += _noPracticeHandler;
-        _searchDebounceTimer.Tick -= _debounceTickHandler;
-        _searchDebounceTimer.Tick += _debounceTickHandler;
         SizeChanged -= _sizeChangedHandler;
         SizeChanged += _sizeChangedHandler;
         ActualThemeChanged -= _themeChangedHandler;
@@ -129,8 +117,6 @@ public sealed partial class GrammarPage : Page, ILocalizableView, IThemeAwareVie
         }
     }
 
-    private readonly DispatcherTimer _searchDebounceTimer;
-
     protected override async void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
@@ -142,7 +128,7 @@ public sealed partial class GrammarPage : Page, ILocalizableView, IThemeAwareVie
             if (e.Parameter is string query && !string.IsNullOrWhiteSpace(query))
             {
                 ViewModel.SearchQuery = query;
-                GrammarSearchBox.Text = query;
+                GrammarSearchBox.SearchText = query;
                 await ViewModel.InitializeAsync();
             }
             else if (ViewModel.Rules.Count == 0)
@@ -156,10 +142,14 @@ public sealed partial class GrammarPage : Page, ILocalizableView, IThemeAwareVie
         }
     }
 
-    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    private async void GrammarSearchBox_SearchQueryChanged(object? sender, string query)
     {
-        _searchDebounceTimer.Stop();
-        _searchDebounceTimer.Start();
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.LoadRulesAsync(), nameof(GrammarSearchBox_SearchQueryChanged));
+    }
+
+    private async void GrammarSearchBox_SearchSubmitted(object? sender, string query)
+    {
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.LoadRulesAsync(), nameof(GrammarSearchBox_SearchSubmitted));
     }
 
     private async void FilterChanged(object sender, SelectionChangedEventArgs e)
@@ -178,7 +168,7 @@ public sealed partial class GrammarPage : Page, ILocalizableView, IThemeAwareVie
     {
         try
         {
-            GrammarSearchBox.Text = string.Empty;
+            GrammarSearchBox.SearchText = string.Empty;
             if (CefrFilterCombo != null) CefrFilterCombo.SelectedItem = null;
             if (ExamFilterCombo != null) ExamFilterCombo.SelectedItem = null;
             if (TopicFilterCombo != null) TopicFilterCombo.SelectedItem = null;

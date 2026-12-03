@@ -34,6 +34,10 @@ public sealed partial class PaginationBarControl : UserControl, INotifyPropertyC
     public static readonly DependencyProperty LastCommandProperty =
         DependencyProperty.Register(nameof(LastCommand), typeof(ICommand), typeof(PaginationBarControl), new PropertyMetadata(null));
 
+    public static readonly DependencyProperty ShowFirstLastButtonsProperty =
+        DependencyProperty.Register(nameof(ShowFirstLastButtons), typeof(bool), typeof(PaginationBarControl),
+            new PropertyMetadata(true, OnPagingPropertyChanged));
+
     public int CurrentPage
     {
         get => (int)GetValue(CurrentPageProperty);
@@ -75,6 +79,14 @@ public sealed partial class PaginationBarControl : UserControl, INotifyPropertyC
         get => (ICommand?)GetValue(LastCommandProperty);
         set => SetValue(LastCommandProperty, value);
     }
+
+    public bool ShowFirstLastButtons
+    {
+        get => (bool)GetValue(ShowFirstLastButtonsProperty);
+        set => SetValue(ShowFirstLastButtonsProperty, value);
+    }
+
+    public Visibility FirstLastVisibility => ShowFirstLastButtons ? Visibility.Visible : Visibility.Collapsed;
 
     public event EventHandler? FirstRequested;
     public event EventHandler? PreviousRequested;
@@ -122,7 +134,12 @@ public sealed partial class PaginationBarControl : UserControl, INotifyPropertyC
 
         Loaded += (_, _) =>
         {
-            if (_loc != null) _loc.LanguageChanged += OnLanguageChanged;
+            if (_loc != null)
+            {
+                _loc.LanguageChanged -= OnLanguageChanged;
+                _loc.LanguageChanged += OnLanguageChanged;
+            }
+            NotifyAllPropertiesChanged();
         };
         Unloaded += (_, _) =>
         {

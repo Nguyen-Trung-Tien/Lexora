@@ -159,8 +159,8 @@ public sealed partial class MemoryTipsPage : Page, ILocalizableView, IThemeAware
 
     private void ApplyLocalization()
     {
-        PageTitleText.Text = Loc.GetString("MemoryTips_Title");
-        PageSubtitleText.Text = Loc.GetString("MemoryTips_Subtitle");
+        MemoryTipsHeader.Title = Loc.GetString("MemoryTips_Title");
+        MemoryTipsHeader.Subtitle = Loc.GetString("MemoryTips_Subtitle");
 
         TextViewSplit.Text = Loc.GetString("MemoryTips_ViewSplit");
         TextViewGrid.Text = Loc.GetString("MemoryTips_ViewGrid");

@@ -280,16 +280,12 @@
                     </Border>
 
                     <!-- Empty State -->
-                    <StackPanel x:Name="EmptyListPanel"
-                                Grid.Row="2"
-                                VerticalAlignment="Center"
-                                HorizontalAlignment="Center"
-                                Spacing="10"
-                                Visibility="Collapsed"
-                                Padding="24">
-                        <FontIcon Glyph="&#xE774;" FontSize="32" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Center" />
-                        <TextBlock Text="{x:Bind Loc.GetString('Homophones_EmptyList')}" FontWeight="SemiBold" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" />
-                    </StackPanel>
+                    <common:EmptyStateControl x:Name="EmptyListPanel"
+                                              Grid.Row="2"
+                                              Margin="12"
+                                              IconGlyph="&#xE774;"
+                                              Title="{x:Bind Loc.GetString('Homophones_EmptyList')}"
+                                              Visibility="Collapsed" />
                 </Grid>
             </Border>
 

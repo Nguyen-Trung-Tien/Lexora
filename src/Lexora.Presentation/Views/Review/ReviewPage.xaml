@@ -6,6 +6,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:dto="using:Lexora.Application.DTOs"
+    xmlns:common="using:Lexora.Presentation.Views.Common"
     xmlns:services="using:Lexora.Presentation.Services"
     xmlns:helpers="using:Lexora.Presentation.Helpers"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -235,22 +236,19 @@
             <Grid Grid.Row="2">
 
                 <!-- Empty Due Queue State -->
-                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="32" MinHeight="380"
-                        Visibility="{x:Bind ViewModel.IsEmptyQueue, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <StackPanel Spacing="16" HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Border Width="64" Height="64" CornerRadius="{ThemeResource OverlayCornerRadius}" Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}" Padding="8" HorizontalAlignment="Center">
-                            <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE930;" FontSize="32" Foreground="{ThemeResource SystemFillColorSuccessBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <TextBlock Text="{x:Bind Loc.GetString('Review_AllCaughtUp')}" Style="{ThemeResource TitleTextBlockStyle}" FontWeight="Bold" HorizontalAlignment="Center" />
-                        <TextBlock Text="{x:Bind Loc.GetString('Review_AllCaughtUpDesc')}"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" TextAlignment="Center" MaxWidth="460" />
-                        <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center" Margin="0,8,0,0">
-                            <Button Content="{x:Bind Loc.GetString('Review_LearnNew')}" Style="{ThemeResource AccentButtonStyle}" Padding="20,8" CornerRadius="{ThemeResource ControlCornerRadius}" Click="ModeNewButton_Click" />
-                        </StackPanel>
-                    </StackPanel>
-                </Border>
+                <common:EmptyStateControl
+                    IconGlyph="&#xE930;"
+                    Title="{x:Bind Loc.GetString('Review_AllCaughtUp')}"
+                    Subtitle="{x:Bind Loc.GetString('Review_AllCaughtUpDesc')}"
+                    Visibility="{x:Bind ViewModel.IsEmptyQueue, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <common:EmptyStateControl.ActionContent>
+                        <Button Content="{x:Bind Loc.GetString('Review_LearnNew')}"
+                                Style="{ThemeResource AccentButtonStyle}"
+                                Padding="20,8"
+                                CornerRadius="{ThemeResource ControlCornerRadius}"
+                                Click="ModeNewButton_Click" />
+                    </common:EmptyStateControl.ActionContent>
+                </common:EmptyStateControl>
 
                 <!-- ACTIVE FLASHCARD WORKSPACE (Responsive 2-Column or Centered) -->
                 <Grid x:Name="FlashcardWorkspaceGrid"
@@ -285,16 +283,12 @@
                                 </Grid>
 
                                 <!-- Re-queued in Session Badge -->
-                                <Border Background="{ThemeResource SystemFillColorCautionBackgroundBrush}"
-                                        BorderBrush="{ThemeResource SystemFillColorCautionBrush}" BorderThickness="1"
-                                        CornerRadius="{StaticResource RadiusPill}" Padding="10,3" HorizontalAlignment="Center"
-                                        Visibility="{x:Bind ViewModel.IsCurrentCardRequeued, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <FontIcon Glyph="&#xE72C;" FontSize="11" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
-                                        <TextBlock Text="{x:Bind Loc.GetString('Review_RequeuedInSession')}" FontSize="11" FontWeight="SemiBold"
-                                                   Foreground="{ThemeResource SystemFillColorCautionBrush}" />
-                                    </StackPanel>
-                                </Border>
+                                <common:SemanticBadgeControl
+                                    HorizontalAlignment="Center"
+                                    IconGlyph="&#xE72C;"
+                                    Tone="Caution"
+                                    Text="{x:Bind Loc.GetString('Review_RequeuedInSession')}"
+                                    Visibility="{x:Bind ViewModel.IsCurrentCardRequeued, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
                                 <!-- Leech Rescue Banner -->
                                 <InfoBar Severity="Warning" IsClosable="False"

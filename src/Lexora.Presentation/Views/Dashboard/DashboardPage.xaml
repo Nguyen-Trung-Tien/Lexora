@@ -153,87 +153,57 @@
             <!-- 1. KPI METRICS ROW (4-column wide / 2x2 compact) -->
             <Grid x:Name="MetricsGrid" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="16">
                     <!-- Total Vocabulary -->
-                    <Border x:Name="CardTotalWords" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                            BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="16"
-                            Tapped="TotalWordsCard_Tapped"
-                            ToolTipService.ToolTip="{x:Bind Loc.GetString('Dashboard_TooltipTotalWords')}">
-                        <StackPanel Spacing="10">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <Border Width="36" Height="36" CornerRadius="18" Background="{ThemeResource SubtleFillColorSecondaryBrush}" HorizontalAlignment="Left">
-                                    <FontIcon Glyph="&#xE82D;" FontSize="18" Foreground="{ThemeResource AccentFillColorDefaultBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                </Border>
-                                <Border Grid.Column="1" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="4" Padding="6,2">
-                                    <TextBlock Text="{x:Bind Loc.GetString('Dashboard_StatActive')}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontWeight="SemiBold" />
-                                </Border>
-                            </Grid>
-                            <TextBlock Text="{x:Bind ViewModel.TotalWords, Mode=OneWay}" Style="{ThemeResource TitleTextBlockStyle}" FontSize="30" FontWeight="Bold" />
-                            <TextBlock Text="{x:Bind Loc.GetString('Dashboard_TotalWords')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" />
-                        </StackPanel>
-                    </Border>
+                    <common:StatMetricCardControl
+                        x:Name="CardTotalWords"
+                        IconGlyph="&#xE82D;"
+                        SemanticTone="Accent"
+                        Label="{x:Bind Loc.GetString('Dashboard_TotalWords')}"
+                        BadgeText="{x:Bind Loc.GetString('Dashboard_StatActive')}"
+                        Value="{x:Bind ViewModel.TotalWords, Mode=OneWay}"
+                        IsInteractive="True"
+                        Tapped="TotalWordsCard_Tapped"
+                        ToolTipService.ToolTip="{x:Bind Loc.GetString('Dashboard_TooltipTotalWords')}" />
 
                     <!-- Due Today -->
-                    <Border x:Name="CardDueToday" Grid.Column="1" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                            BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="16"
-                            Tapped="DueTodayCard_Tapped"
-                            ToolTipService.ToolTip="{x:Bind Loc.GetString('Dashboard_TooltipDueToday')}">
-                        <StackPanel Spacing="10">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <Border Width="36" Height="36" CornerRadius="18" Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}" HorizontalAlignment="Left">
-                                    <FontIcon Glyph="&#xE823;" FontSize="18" Foreground="{ThemeResource SystemFillColorCriticalBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                </Border>
-                                <Border Grid.Column="1" Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}" CornerRadius="4" Padding="6,2">
-                                    <TextBlock Text="{x:Bind Loc.GetString('Dashboard_StatUrgent')}" FontSize="11" Foreground="{ThemeResource SystemFillColorCriticalBrush}" FontWeight="SemiBold" />
-                                </Border>
-                            </Grid>
-                            <TextBlock Text="{x:Bind ViewModel.DueToday, Mode=OneWay}" Style="{ThemeResource TitleTextBlockStyle}" FontSize="30" FontWeight="Bold" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
-                            <TextBlock Text="{x:Bind Loc.GetString('Dashboard_DueToday')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" />
-                        </StackPanel>
-                    </Border>
+                    <common:StatMetricCardControl
+                        x:Name="CardDueToday"
+                        Grid.Column="1"
+                        IconGlyph="&#xE823;"
+                        SemanticTone="Critical"
+                        Label="{x:Bind Loc.GetString('Dashboard_DueToday')}"
+                        BadgeText="{x:Bind Loc.GetString('Dashboard_StatUrgent')}"
+                        Value="{x:Bind ViewModel.DueToday, Mode=OneWay}"
+                        IsInteractive="True"
+                        Tapped="DueTodayCard_Tapped"
+                        ToolTipService.ToolTip="{x:Bind Loc.GetString('Dashboard_TooltipDueToday')}" />
 
                     <!-- Mastered Words -->
-                    <Border x:Name="CardMastered" Grid.Row="1" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                            BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="16"
-                            Tapped="TotalWordsCard_Tapped"
-                            ToolTipService.ToolTip="{x:Bind Loc.GetString('Dashboard_TooltipMastered')}">
-                        <StackPanel Spacing="10">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <Border Width="36" Height="36" CornerRadius="18" Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}" HorizontalAlignment="Left">
-                                    <FontIcon Glyph="&#xE73E;" FontSize="18" Foreground="{ThemeResource SystemFillColorSuccessBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                </Border>
-                                <Border Grid.Column="1" Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}" CornerRadius="4" Padding="6,2">
-                                    <TextBlock Text="{x:Bind Loc.GetString('Dashboard_StatRetention')}" FontSize="11" Foreground="{ThemeResource SystemFillColorSuccessBrush}" FontWeight="SemiBold" />
-                                </Border>
-                            </Grid>
-                            <TextBlock Text="{x:Bind ViewModel.Mastered, Mode=OneWay}" Style="{ThemeResource TitleTextBlockStyle}" FontSize="30" FontWeight="Bold" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
-                            <TextBlock Text="{x:Bind Loc.GetString('Dashboard_Mastered')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" />
-                        </StackPanel>
-                    </Border>
+                    <common:StatMetricCardControl
+                        x:Name="CardMastered"
+                        Grid.Row="1"
+                        IconGlyph="&#xE73E;"
+                        SemanticTone="Success"
+                        Label="{x:Bind Loc.GetString('Dashboard_Mastered')}"
+                        BadgeText="{x:Bind Loc.GetString('Dashboard_StatRetention')}"
+                        Value="{x:Bind ViewModel.Mastered, Mode=OneWay}"
+                        IsInteractive="True"
+                        Tapped="TotalWordsCard_Tapped"
+                        ToolTipService.ToolTip="{x:Bind Loc.GetString('Dashboard_TooltipMastered')}" />
 
                     <!-- Day Streak -->
-                    <Border x:Name="CardStreak" Grid.Row="1" Grid.Column="1" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                            BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="16"
-                            Tapped="StreakCard_Tapped"
-                            ToolTipService.ToolTip="{x:Bind Loc.GetString('Dashboard_TooltipStreak')}">
-                        <StackPanel Spacing="10">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <Border Width="36" Height="36" CornerRadius="18" Background="{ThemeResource SystemFillColorCautionBackgroundBrush}" HorizontalAlignment="Left">
-                                    <FontIcon Glyph="&#xEC08;" FontSize="18" Foreground="{ThemeResource SystemFillColorCautionBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                </Border>
-                                <Border Grid.Column="1" Background="{ThemeResource SystemFillColorCautionBackgroundBrush}" CornerRadius="4" Padding="6,2">
-                                    <TextBlock Text="{x:Bind Loc.GetString('Dashboard_StatHabit')}" FontSize="11" Foreground="{ThemeResource SystemFillColorCautionBrush}" FontWeight="SemiBold" />
-                                </Border>
-                            </Grid>
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <TextBlock Text="{x:Bind ViewModel.StreakDays, Mode=OneWay}" Style="{ThemeResource TitleTextBlockStyle}" FontSize="30" FontWeight="Bold" />
-                                <TextBlock Text="{x:Bind Loc.GetString('Dashboard_StatDays')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Bottom" Margin="0,0,0,5" FontWeight="SemiBold" />
-                            </StackPanel>
-                            <TextBlock Text="{x:Bind Loc.GetString('Dashboard_Streak')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" />
-                        </StackPanel>
-                    </Border>
+                    <common:StatMetricCardControl
+                        x:Name="CardStreak"
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        IconGlyph="&#xEC08;"
+                        SemanticTone="Caution"
+                        Label="{x:Bind Loc.GetString('Dashboard_Streak')}"
+                        BadgeText="{x:Bind Loc.GetString('Dashboard_StatHabit')}"
+                        Value="{x:Bind ViewModel.StreakDays, Mode=OneWay}"
+                        Subtitle="{x:Bind Loc.GetString('Dashboard_StatDays')}"
+                        IsInteractive="True"
+                        Tapped="StreakCard_Tapped"
+                        ToolTipService.ToolTip="{x:Bind Loc.GetString('Dashboard_TooltipStreak')}" />
             </Grid>
 
             <!-- 1.5 Active Roadmap Pathway Widget (Full-width so 2-column grid below always stays height-balanced) -->

@@ -6,13 +6,21 @@ namespace Lexora.Presentation.Views.Common;
 public sealed partial class PageHeaderControl : UserControl
 {
     public static readonly DependencyProperty IconGlyphProperty =
-        DependencyProperty.Register(nameof(IconGlyph), typeof(string), typeof(PageHeaderControl), new PropertyMetadata(string.Empty));
+        DependencyProperty.Register(nameof(IconGlyph), typeof(string), typeof(PageHeaderControl), new PropertyMetadata(string.Empty, OnVisualPropertyChanged));
 
     public static readonly DependencyProperty TitleProperty =
-        DependencyProperty.Register(nameof(Title), typeof(string), typeof(PageHeaderControl), new PropertyMetadata(string.Empty));
+        DependencyProperty.Register(nameof(Title), typeof(string), typeof(PageHeaderControl), new PropertyMetadata(string.Empty, OnVisualPropertyChanged));
 
     public static readonly DependencyProperty SubtitleProperty =
-        DependencyProperty.Register(nameof(Subtitle), typeof(string), typeof(PageHeaderControl), new PropertyMetadata(string.Empty));
+        DependencyProperty.Register(nameof(Subtitle), typeof(string), typeof(PageHeaderControl), new PropertyMetadata(string.Empty, OnVisualPropertyChanged));
+
+    private static void OnVisualPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is PageHeaderControl control)
+        {
+            control.Bindings.Update();
+        }
+    }
 
     public static readonly DependencyProperty ActionsContentProperty =
         DependencyProperty.Register(nameof(ActionsContent), typeof(object), typeof(PageHeaderControl), new PropertyMetadata(null));

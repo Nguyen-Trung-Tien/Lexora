@@ -6,6 +6,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:common="using:Lexora.Presentation.Views.Common"
     xmlns:dto="using:Lexora.Application.DTOs"
     xmlns:enums="using:Lexora.Domain.Enums"
     xmlns:services="using:Lexora.Presentation.Services"
@@ -137,49 +138,10 @@
                          Severity="Informational"
                          Closed="StatusInfoBar_Closed"
                          Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}" />
-                <Grid x:Name="PageHeaderGrid" HorizontalAlignment="Stretch">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
-                    <Grid x:Name="HeaderTitleArea" VerticalAlignment="Center">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Border Width="42" Height="42" CornerRadius="{ThemeResource OverlayCornerRadius}"
-                                Margin="0,0,14,0"
-                                Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="1">
-                            <FontIcon Glyph="&#xE81C;" FontSize="20"
-                                      Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                            <TextBlock
-                                Style="{ThemeResource TitleTextBlockStyle}"
-                                Text="{x:Bind Loc.GetString('Roadmap_Title')}" />
-                            <TextBlock
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Style="{ThemeResource BodyTextBlockStyle}"
-                                Text="{x:Bind Loc.GetString('Roadmap_Subtitle')}"
-                                TextWrapping="Wrap" />
-                        </StackPanel>
-                    </Grid>
-
-                    <ScrollViewer
-                        x:Name="HeaderActionsScroller"
-                        Grid.Column="1"
-                        HorizontalScrollBarVisibility="Auto"
-                        VerticalScrollBarVisibility="Disabled"
-                        HorizontalScrollMode="Enabled"
-                        VerticalScrollMode="Disabled">
+                <common:PageHeaderControl IconGlyph="&#xE81C;"
+                                          Title="{x:Bind Loc.GetString('Roadmap_Title')}"
+                                          Subtitle="{x:Bind Loc.GetString('Roadmap_Subtitle')}">
+                    <common:PageHeaderControl.ActionsContent>
                         <StackPanel
                             x:Name="HeaderActionsPanel"
                             Orientation="Horizontal"
@@ -218,8 +180,8 @@
                                 </DropDownButton.Flyout>
                             </DropDownButton>
                         </StackPanel>
-                    </ScrollViewer>
-                </Grid>
+                    </common:PageHeaderControl.ActionsContent>
+                </common:PageHeaderControl>
 
                 <!-- 2. Active Roadmap Overview Metric Cards -->
                 <Grid

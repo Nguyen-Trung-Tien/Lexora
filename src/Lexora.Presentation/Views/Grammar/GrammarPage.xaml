@@ -119,19 +119,16 @@
                 </common:PageHeaderControl.ActionsContent>
             </common:PageHeaderControl>
 
-            <!-- Unified Search + Filter Bar (Single clean row) -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="10,6">
-                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10" VerticalAlignment="Center">
-                    <TextBox x:Name="GrammarSearchBox"
-                             PlaceholderText="{x:Bind Loc.GetString('Grammar_SearchPlaceholder')}"
-                             Text="{x:Bind ViewModel.SearchQuery, Mode=TwoWay}"
-                             TextChanged="SearchBox_TextChanged"
-                             CornerRadius="{ThemeResource ControlCornerRadius}"
-                             VerticalAlignment="Center" />
-
-                    <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Auto"
+            <!-- Unified Search + Filter Bar (Shared SearchFilterToolbarControl) -->
+            <common:SearchFilterToolbarControl
+                x:Name="GrammarSearchBox"
+                Grid.Row="1"
+                PlaceholderText="{x:Bind Loc.GetString('Grammar_SearchPlaceholder')}"
+                SearchText="{x:Bind ViewModel.SearchQuery, Mode=TwoWay}"
+                SearchQueryChanged="GrammarSearchBox_SearchQueryChanged"
+                SearchSubmitted="GrammarSearchBox_SearchSubmitted">
+                <common:SearchFilterToolbarControl.FilterContent>
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto"
                                   VerticalScrollBarVisibility="Disabled"
                                   HorizontalScrollMode="Enabled"
                                   VerticalScrollMode="Disabled">
@@ -190,9 +187,10 @@
                             </Button>
                         </StackPanel>
                     </ScrollViewer>
+                </common:SearchFilterToolbarControl.FilterContent>
 
-                    <!-- Right Info / Rule Count Badge -->
-                    <Border Grid.Column="2" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Padding="10,4" VerticalAlignment="Center">
+                <common:SearchFilterToolbarControl.TrailingActionsContent>
+                    <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6" Padding="10,4" VerticalAlignment="Center">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <FontIcon Glyph="&#xE8D2;" FontSize="11" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center" />
                             <TextBlock Text="{x:Bind ViewModel.TotalRuleCount, Mode=OneWay}"
@@ -203,8 +201,8 @@
                                        FontWeight="SemiBold" FontSize="11" VerticalAlignment="Center" />
                         </StackPanel>
                     </Border>
-                </Grid>
-            </Border>
+                </common:SearchFilterToolbarControl.TrailingActionsContent>
+            </common:SearchFilterToolbarControl>
 
         <!-- Smart Typo Suggestion Banner -->
         <Border Visibility="{x:Bind ViewModel.HasTypoSuggestion, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
@@ -450,15 +448,11 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <Grid>
                         <!-- Detail Empty State -->
-                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="14" Padding="40"
-                                    Visibility="{x:Bind ViewModel.SelectedRule, Mode=OneWay, Converter={StaticResource InverseNullToVisibilityConverter}}">
-                            <Border Width="64" Height="64" CornerRadius="18" Background="{ThemeResource SubtleFillColorSecondaryBrush}" Padding="8" HorizontalAlignment="Center">
-                                <FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE8D2;" FontSize="32" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                            <TextBlock Text="{x:Bind Loc.GetString('Grammar_SelectPromptTitle')}" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="Bold" HorizontalAlignment="Center" />
-                            <TextBlock Text="{x:Bind Loc.GetString('Grammar_SelectPromptSubtitle')}"
-                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextAlignment="Center" MaxWidth="380" TextWrapping="Wrap" />
-                        </StackPanel>
+                        <common:EmptyStateControl
+                            IconGlyph="&#xE8D2;"
+                            Title="{x:Bind Loc.GetString('Grammar_SelectPromptTitle')}"
+                            Subtitle="{x:Bind Loc.GetString('Grammar_SelectPromptSubtitle')}"
+                            Visibility="{x:Bind ViewModel.SelectedRule, Mode=OneWay, Converter={StaticResource InverseNullToVisibilityConverter}}" />
 
                         <StackPanel Spacing="18" Visibility="{x:Bind ViewModel.SelectedRule, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}">
                         

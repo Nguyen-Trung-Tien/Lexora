@@ -36,6 +36,7 @@
                 <Button x:Name="BtnFirst"
                         Click="BtnFirst_Click"
                         IsEnabled="{x:Bind CanGoPrevious, Mode=OneWay}"
+                        Visibility="{x:Bind FirstLastVisibility, Mode=OneWay}"
                         Style="{StaticResource LexoraCompactButtonStyle}"
                         Padding="8,5"
                         ToolTipService.ToolTip="{x:Bind FirstTooltip, Mode=OneWay}">
@@ -66,6 +67,7 @@
                 <Button x:Name="BtnLast"
                         Click="BtnLast_Click"
                         IsEnabled="{x:Bind CanGoNext, Mode=OneWay}"
+                        Visibility="{x:Bind FirstLastVisibility, Mode=OneWay}"
                         Style="{StaticResource LexoraCompactButtonStyle}"
                         Padding="8,5"
                         ToolTipService.ToolTip="{x:Bind LastTooltip, Mode=OneWay}">

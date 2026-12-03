@@ -333,14 +333,14 @@ public sealed partial class LearningStoragePage : Page, ILocalizableView, ITheme
         }
     }
 
-    private async void PrevPage_Click(object sender, RoutedEventArgs e)
+    private async void PaginationBar_PreviousRequested(object? sender, EventArgs e)
     {
-        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.PreviousPageAsync(), nameof(PrevPage_Click));
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.PreviousPageAsync(), nameof(PaginationBar_PreviousRequested));
     }
 
-    private async void NextPage_Click(object sender, RoutedEventArgs e)
+    private async void PaginationBar_NextRequested(object? sender, EventArgs e)
     {
-        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.NextPageAsync(), nameof(NextPage_Click));
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(() => ViewModel.NextPageAsync(), nameof(PaginationBar_NextRequested));
     }
 
     private async void CardAudioBtn_Click(object sender, RoutedEventArgs e)

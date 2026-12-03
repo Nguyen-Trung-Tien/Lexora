@@ -12,7 +12,15 @@ public sealed partial class EmptyStateControl : UserControl
         DependencyProperty.Register(nameof(Title), typeof(string), typeof(EmptyStateControl), new PropertyMetadata(string.Empty));
 
     public static readonly DependencyProperty SubtitleProperty =
-        DependencyProperty.Register(nameof(Subtitle), typeof(string), typeof(EmptyStateControl), new PropertyMetadata(string.Empty));
+        DependencyProperty.Register(nameof(Subtitle), typeof(string), typeof(EmptyStateControl), new PropertyMetadata(string.Empty, OnVisualPropertyChanged));
+
+    private static void OnVisualPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is EmptyStateControl control)
+        {
+            control.Bindings.Update();
+        }
+    }
 
     public static readonly DependencyProperty ActionContentProperty =
         DependencyProperty.Register(nameof(ActionContent), typeof(object), typeof(EmptyStateControl), new PropertyMetadata(null));

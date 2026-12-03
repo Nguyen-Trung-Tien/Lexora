@@ -160,39 +160,7 @@ public sealed partial class RoadmapPage : Page, ILocalizableView, IThemeAwareVie
     {
         if (width <= 0) return;
 
-        // 1. Header Responsive Layout
-        if (PageHeaderGrid != null && HeaderTitleArea != null && HeaderActionsScroller != null)
-        {
-            bool isHeaderCompact = width < 1240;
-            if (isHeaderCompact)
-            {
-                PageHeaderGrid.ColumnDefinitions[1].Width = new GridLength(0);
-                Grid.SetRow(HeaderTitleArea, 0);
-                Grid.SetColumn(HeaderTitleArea, 0);
-                Grid.SetColumnSpan(HeaderTitleArea, 2);
-
-                Grid.SetRow(HeaderActionsScroller, 1);
-                Grid.SetColumn(HeaderActionsScroller, 0);
-                Grid.SetColumnSpan(HeaderActionsScroller, 2);
-                HeaderActionsScroller.HorizontalAlignment = HorizontalAlignment.Left;
-                HeaderActionsScroller.Margin = new Thickness(0, 12, 0, 0);
-            }
-            else
-            {
-                PageHeaderGrid.ColumnDefinitions[1].Width = GridLength.Auto;
-                Grid.SetRow(HeaderTitleArea, 0);
-                Grid.SetColumn(HeaderTitleArea, 0);
-                Grid.SetColumnSpan(HeaderTitleArea, 1);
-
-                Grid.SetRow(HeaderActionsScroller, 0);
-                Grid.SetColumn(HeaderActionsScroller, 1);
-                Grid.SetColumnSpan(HeaderActionsScroller, 1);
-                HeaderActionsScroller.HorizontalAlignment = HorizontalAlignment.Right;
-                HeaderActionsScroller.Margin = new Thickness(0);
-            }
-        }
-
-        // 2. Manage Roadmaps Header Responsive Layout
+        // 1. Manage Roadmaps Header Responsive Layout
         if (ManageHeaderGrid != null && ManageTitleArea != null && ManageActionsScroller != null)
         {
             bool isManageCompact = width < 1240;
