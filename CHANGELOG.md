@@ -1,4 +1,4 @@
-# Ã°Å¸â€œâ€œ Changelog
+# 📓 Changelog
 All notable changes to the Lexora desktop application will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ---
 
 ## [Unreleased]
+
+## [1.9.0] - 2026-12-03
+
+### Added
+- **Reusable Fluent 2 UI Control Library**: Bổ sung bộ điều khiển dùng chung (`SearchFilterToolbarControl`, `StatMetricCardControl`, `SemanticBadgeControl`) cùng chuẩn hóa `PageHeaderControl`, `EmptyStateControl`, và `PaginationBarControl` trên toàn bộ các trang học tập cốt lõi.
+- **GPU Shimmer Skeleton Loading**: Bổ sung `ShimmerSkeletonControl` chạy bằng Windows Composition (tự tạm dừng khi ẩn/Unloaded và tuân thủ Reduced Motion) thay thế vòng xoay tải thô trên `DashboardPage`, `VocabularyPage`, `GrammarPage`, `LearningStoragePage`, và `RoadmapPage`.
+- **Composition 60fps Motion & Connected Transitions**: Nâng cấp `AnimationHelper` với spring press/hover, staggered entrance (`EnableEntranceAnimation`) trên thẻ học tập và connected transition cho `RoadmapPage`.
+
+### Changed
+- **God-File Partial Class Architecture**: Phân tách 11 tệp View và Service cỡ lớn (`VocabularyPage`, `LearningStoragePage`, `SmartImportDialog`, `SettingsPage`, `GrammarPage`, `KnowledgeGraphPage`, `RoadmapPage`, `ExportImportService.Commit`, `SqliteDatabaseInitializer`, `GrammarExportImportService`, `LearningStorageService`) thành các lớp `partial` theo từng miền nghiệp vụ.
+- **Query & Token Standardization**: Bổ sung `.AsSplitQuery()` cho các truy vấn nhiều collection của `LearningStorageRepository` và `ReviewRepository`; chuẩn hóa token bo góc và `LexoraToolbarCardStyle` trong `DesignSystem.xaml`; xóa 319 khóa i18n dư thừa và tài nguyên `.resw` không dùng; đồng bộ `CurrentAppVersion` đọc từ Assembly metadata.
+
+### Fixed
+- **Lifecycle, Threading & Pointer Stability**: Sửa giá trị trả về `TryEnqueue` trong `NavigationService`, khắc phục lỗi kẹt tỷ lệ thu phóng (`PointerCanceled`/`PointerCaptureLost`), bổ sung `SafeEventHelper` cho các `async void` event handler UI, và dọn dẹp đăng ký sự kiện trong `Unloaded`.
+- **Encoding & XAML Compiler Cleanliness**: Sửa lỗi hiển thị UTF-8 mojibake trên `ShellPage`, `RoadmapPage`, `CHANGELOG.md` và sửa cảnh báo `WMC1506` trong `StatMetricCardControl`.
+
+### Security
+- **Update Download & Import Hardening**: Xác thực tên miền GitHub tin cậy (`IsTrustedGitHubUrl`) cả trước và sau redirect khi tải bản cập nhật cùng `SafePathHelper` kiểm tra đuôi `.exe` trong `UpdateService`; giới hạn payload nhập liệu 20 MB trong `MemoryTipsViewModel` và chuẩn hóa phòng chống CSV formula injection qua `SafeCsvHelper`.
 
 ## [1.8.0] - 2026-11-19
 

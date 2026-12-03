@@ -44,7 +44,25 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CurrentVersionDetailsTitle))]
-    public partial string CurrentAppVersion { get; set; } = "1.8.0";
+    public partial string CurrentAppVersion { get; set; } = ResolveCurrentAppVersion();
+
+    private static string ResolveCurrentAppVersion()
+    {
+        try
+        {
+            var version = typeof(SettingsViewModel).Assembly.GetName().Version;
+            if (version != null && version.Major > 0)
+            {
+                return $"{version.Major}.{version.Minor}.{version.Build}";
+            }
+        }
+        catch
+        {
+            // Fallback to release constant when assembly metadata is unavailable
+        }
+
+        return "1.9.0";
+    }
 
     public string CurrentVersionDetailsTitle =>
         string.Format(_locService.GetString("Settings_CurrentVersionDetails"), CurrentAppVersion);

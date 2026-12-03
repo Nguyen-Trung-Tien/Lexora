@@ -1,6 +1,6 @@
 # 🏛️ AGENTS.md — Developer & AI Agent Guidelines for Lexora
 
-> **Lexora** is a high-performance, offline-first English learning and vocabulary management desktop application designed for TOEIC, IELTS, and VSTEP exam preparation. Built with **.NET 10**, **WinUI 3 / Windows App SDK (v1.6+)**, and **Entity Framework Core 10 (SQLite)** following strict **Clean Architecture** patterns. Current Version: **v1.8.0**.
+> **Lexora** is a high-performance, offline-first English learning and vocabulary management desktop application designed for TOEIC, IELTS, and VSTEP exam preparation. Built with **.NET 10**, **WinUI 3 / Windows App SDK (v1.6+)**, and **Entity Framework Core 10 (SQLite)** following strict **Clean Architecture** patterns. Current Version: **v1.9.0**.
 
 Any developer or AI agent contributing to this repository **MUST** strictly adhere to the architectural, design, code quality, and verification invariants outlined below.
 
@@ -260,16 +260,16 @@ Before completing any task, committing code, or declaring an issue resolved, dev
 # 1. Build the entire solution (Must finish with 0 warnings and 0 errors)
 dotnet build Lexora.slnx -v q /clp:ErrorsOnly
 
-# 2. Run all unit and integration test suites (All 617 tests MUST pass)
+# 2. Run all unit and integration test suites (All 647 tests MUST pass)
 dotnet test Lexora.slnx --no-build
 
 # 3. Packaging & Installer Verification (When modifying deployment scripts)
-powershell -ExecutionPolicy Bypass -File ./build-installer.ps1 -Version "1.8.0"
+powershell -ExecutionPolicy Bypass -File ./build-installer.ps1 -Version "1.9.0"
 ```
 
 ### Current Quality Gate Benchmark
 - **Build Status**: `0 Warning(s)`, `0 Error(s)`.
-- **Test Suite**: **617 / 617 Tests Passing** (540 Unit Tests + 77 Integration Tests, 0 Failed, 0 Skipped).
+- **Test Suite**: **647 / 647 Tests Passing** (570 Unit Tests + 77 Integration Tests, 0 Failed, 0 Skipped).
 - **Architecture Integrity**: Clean Architecture invariants strictly satisfied with 0 boundary violations.
 
 ### 8.1 Release Notes Log & User-Facing Documentation Protocol (`release-notes/`)
@@ -303,7 +303,7 @@ powershell -ExecutionPolicy Bypass -File ./build-installer.ps1 -Version "1.8.0"
 ```
 Lexora/
 ├── Lexora.slnx                               # Solution file (.NET 10 slnx format)
-├── Directory.Build.props                     # Global solution assembly versioning (v1.8.0)
+├── Directory.Build.props                     # Global solution assembly versioning (v1.9.0)
 ├── AGENTS.md                                 # Developer & AI Agent master guidelines
 ├── CHANGELOG.md                              # High-level version history (Semantic Versioning 2.0.0)
 ├── PROGRESS.md                               # Project progress tracking and milestones
@@ -344,7 +344,7 @@ Lexora/
 ├── release-notes/                            # User-facing Release Notes log (Markdown format per version)
 │   ├── README.md                             # Release notes guidelines & authoring rules
 │   ├── template.md                           # Standard release note markdown template
-│   └── v1.8.0.md                             # Current release notes log (v1.8.0, v1.7.0, v1.6.1, ...)
+│   └── v1.9.0.md                             # Current release notes log (v1.9.0, v1.8.0, v1.7.0, ...)
 ├── docs/                                     # Architecture, specs & documentation hub
 │   ├── adr/                                  # Architecture Decision Records (ADRs)
 │   ├── architecture.md                       # System architecture & Clean Architecture layout
@@ -507,7 +507,7 @@ Before marking any task as complete, verify:
 - [ ] **Anti-Hallucination & Type Reusability**: Existing types and services verified before declaring new contracts; Clean Architecture cascade strictly followed.
 - [ ] **Release Notes Log Created**: User-friendly, concise markdown release note created in `release-notes/vX.Y.Z.md` following `template.md` and verified in `ReleaseNotesLogDialog`.
 - [ ] **Clean Build**: `dotnet build Lexora.slnx -v q /clp:ErrorsOnly` completes with **0 warnings and 0 errors**.
-- [ ] **All Tests Green**: `dotnet test Lexora.slnx --no-build` runs and passes **all 617 tests** (540 Unit + 77 Integration).
+- [ ] **All Tests Green**: `dotnet test Lexora.slnx --no-build` runs and passes **all 647 tests** (570 Unit + 77 Integration).
 
 ---
 

@@ -161,7 +161,7 @@ public sealed class ReleaseNotesService : IReleaseNotesService
             // Fallback
         }
 
-        return "1.8.0";
+        return "1.9.0";
     }
 
     private static string ResolveReleaseNotesDirectory()
@@ -219,6 +219,14 @@ public sealed class ReleaseNotesService : IReleaseNotesService
     {
         return new List<ReleaseNoteItem>
         {
+            new(
+                Version: "1.9.0",
+                Title: "Lexora v1.9.0 — Fluent 2 UI Unification, 60fps Motion, Security Hardening & Clean Architecture",
+                ReleaseDate: "2026-12-03",
+                Summary: "Lexora v1.9.0 unifies the UI with reusable Fluent 2 components, introduces GPU-composited 60fps animations with Windows Reduced Motion support and shimmer loading skeletons, and hardens update security, lifecycle safety, and modular code cleanliness.",
+                MarkdownContent: "# Lexora v1.9.0 — Fluent 2 UI Unification, 60fps Motion, Security Hardening & Clean Architecture\n> Release Date: 2026-12-03 | Version: 1.9.0\n\n## 🌟 Highlights\nLexora v1.9.0 elevates everyday study comfort with unified Fluent 2 interfaces, silky-smooth 60fps animations that automatically respect Windows Reduced Motion, GPU shimmer loading skeletons, and stronger data & update protections.\n\n## 🚀 New Features\n- **Unified Fluent 2 Components**: Added reusable `SearchFilterToolbarControl`, `StatMetricCardControl`, and `SemanticBadgeControl` alongside standardized `PageHeaderControl`, `EmptyStateControl`, and `PaginationBarControl` across workspace pages.\n- **Shimmer Skeleton Loading**: Added `ShimmerSkeletonControl` across Dashboard, Vocabulary, Grammar, Learning Storage, and Roadmap for fluid loading states.\n- **60fps Composition Motion & Accessibility**: Upgraded press/hover spring physics, staggered card entrances, connected animations, and full `UISettings.AnimationsEnabled` Reduced Motion support.\n\n## ⚡ Improvements & UX\n- **Consistent Corner Radii & Contrast**: Standardized border radius tokens and eliminated remaining style mismatches across Light, Dark, and High-Contrast themes.\n- **Smoother Navigation & Queries**: Split oversized Views and Services into clean domain partial classes and added `.AsSplitQuery()` optimizations for faster database loads.\n\n## 🛠️ Bug Fixes & Stability\n- **Security & Lifecycle Hardening**: Added trusted GitHub release URL + post-redirect validation in auto-updates, 20 MB import payload limits, path traversal guards, safe `async void` handling, and deterministic `Unloaded` cleanup.\n- **Mojibake & Thread-Safety Fixes**: Resolved UTF-8 display glitches, `TryEnqueue` thread dispatching, and stuck hover-scale pointer cancellation edge cases.",
+                IsCurrent: NormalizeVersion("1.9.0") == NormalizeVersion(currentVersion)),
+
             new(
                 Version: "1.8.0",
                 Title: "Lexora v1.8.0 — Smart Search, Command Palette, Redesigned Settings & Theme Sync",

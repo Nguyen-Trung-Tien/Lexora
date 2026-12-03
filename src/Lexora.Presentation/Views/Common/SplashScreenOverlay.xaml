@@ -250,7 +250,7 @@
                                 <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
                                     <Ellipse Width="6" Height="6" Fill="{ThemeResource SystemFillColorSuccessBrush}" />
                                     <TextBlock x:Name="VersionBadgeTextBlock"
-                                               Text="v1.8.0"
+                                               Text="v1.9.0"
                                                FontSize="11"
                                                FontWeight="SemiBold"
                                                FontFamily="Consolas, Cascadia Code"
