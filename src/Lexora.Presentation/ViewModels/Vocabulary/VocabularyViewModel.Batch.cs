@@ -106,7 +106,7 @@ public partial class VocabularyViewModel
         var targetIds = ids?.Distinct().ToList() ?? SelectedWordIds.ToList();
         if (targetIds.Count == 0 || _isDeletingWords) return 0;
         _isDeletingWords = true;
-        await _dispatcherQueue.EnsureOnUIThreadAsync();
+        await EnsureOnUIThreadAsync();
         IsLoading = true;
         StatusMessage = _localizationService.GetString("Vocab_BulkDeleteProgress");
 
@@ -116,7 +116,7 @@ public partial class VocabularyViewModel
                 () => _vocabService.DeleteWordsAsync(targetIds, cancellationToken, progress),
                 cancellationToken);
 
-            await _dispatcherQueue.EnsureOnUIThreadAsync();
+            await EnsureOnUIThreadAsync();
 
             var deletedSet = new HashSet<Guid>(targetIds);
             for (int i = Words.Count - 1; i >= 0; i--)
@@ -150,7 +150,7 @@ public partial class VocabularyViewModel
         finally
         {
             _isDeletingWords = false;
-            await _dispatcherQueue.EnsureOnUIThreadAsync();
+            await EnsureOnUIThreadAsync();
             if (IsLoading)
             {
                 IsLoading = false;
@@ -169,7 +169,7 @@ public partial class VocabularyViewModel
         if (targetIds.Count == 0 || _isDeletingUnits) return 0;
 
         _isDeletingUnits = true;
-        await _dispatcherQueue.EnsureOnUIThreadAsync();
+        await EnsureOnUIThreadAsync();
         IsLoading = true;
         StatusMessage = _localizationService.GetString("Vocab_BulkDeleteTopicsProgress");
 
@@ -177,7 +177,7 @@ public partial class VocabularyViewModel
         {
             int count = await _vocabService.DeleteTopicsAsync(targetIds, cancellationToken);
 
-            await _dispatcherQueue.EnsureOnUIThreadAsync();
+            await EnsureOnUIThreadAsync();
 
             var deletedSet = new HashSet<Guid>(targetIds);
 
@@ -228,7 +228,7 @@ public partial class VocabularyViewModel
         finally
         {
             _isDeletingUnits = false;
-            await _dispatcherQueue.EnsureOnUIThreadAsync();
+            await EnsureOnUIThreadAsync();
             if (IsLoading)
             {
                 IsLoading = false;

@@ -21,5 +21,6 @@ public interface IStartupOrchestrator
     event EventHandler<double>? ProgressChanged;
 
     Task InitializeAppAsync(CancellationToken cancellationToken);
+    Task InitializeAppAsync(CancellationToken cancellationToken, IProgress<BootProgress>? progress);
     Task RetryAsync(CancellationToken cancellationToken);
 }

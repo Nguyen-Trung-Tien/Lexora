@@ -1,4 +1,5 @@
 using Lexora.Application.Interfaces;
+using Lexora.Application.SpacedRepetition;
 using Lexora.Infrastructure.Data;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -31,37 +32,42 @@ public class StartupOrchestrator : IStartupOrchestrator
         _serviceProvider = serviceProvider;
         _logger = logger;
         var loc = _serviceProvider.GetService<ILocalizationService>();
-        _statusMessage = loc?.GetString("Splash_StatusStarting") ?? "Initializing...";
+        _statusMessage = loc?.GetString("Splash_StepVersionCheck") ?? "Checking version...";
         _currentProgress = 0.12;
     }
 
-    public async Task InitializeAppAsync(CancellationToken cancellationToken)
+    public Task InitializeAppAsync(CancellationToken cancellationToken)
+        => InitializeAppAsync(cancellationToken, progress: null);
+
+    public async Task InitializeAppAsync(CancellationToken cancellationToken, IProgress<BootProgress>? progress)
     {
         var loc = _serviceProvider.GetService<ILocalizationService>();
         _lastError = null;
         SetState(StartupState.Starting);
-        SetProgress(0.12);
-        SetStatus(loc?.GetString("Splash_StatusBooting") ?? "Starting Lexora core systems...");
+        Report(progress, 0.15, loc?.GetString("Splash_StepVersionCheck") ?? "Checking version...", "Splash_StepVersionCheck");
 
         try
         {
-            // Step 1: Services setup & starting state
+            // Step 1: Validate preferences & version metadata
             cancellationToken.ThrowIfCancellationRequested();
             SetState(StartupState.Loading);
-            await Task.Delay(200, cancellationToken);
+            using (var prefScope = _serviceProvider.CreateScope())
+            {
+                var prefs = prefScope.ServiceProvider.GetService<IUserPreferencesService>();
+                prefs?.GetPreferences();
+            }
 
+            // Step 2: Initialize SQLite WAL & run non-destructive VersionedSqliteMigrator
             cancellationToken.ThrowIfCancellationRequested();
-            SetProgress(0.35);
-            SetStatus(loc?.GetString("Splash_StatusCheckingDb") ?? "Checking SQLite database & schema...");
+            Report(progress, 0.40, loc?.GetString("Splash_StepSqliteWal") ?? "Initializing SQLite WAL...", "Splash_StepSqliteWal");
 
-            // Step 2: Initialize SQLite Database & seed data
             using (var scope = _serviceProvider.CreateScope())
             {
                 var dbInitializer = scope.ServiceProvider.GetRequiredService<SqliteDatabaseInitializer>();
                 await dbInitializer.InitializeAsync(cancellationToken);
             }
 
-            // Step 2.1: Automated 24h Backup Rotation Check (Non-blocking background check)
+            // Background 24h Backup Rotation Check (non-blocking)
             _ = Task.Run(async () =>
             {
                 try
@@ -83,22 +89,23 @@ public class StartupOrchestrator : IStartupOrchestrator
                 }
             }, CancellationToken.None);
 
-            await Task.Delay(250, cancellationToken);
+            // Step 3: Warm FSRS Engine & Command Center summary
             cancellationToken.ThrowIfCancellationRequested();
-            SetProgress(0.70);
+            Report(progress, 0.72, loc?.GetString("Splash_StepFsrsEngine") ?? "Loading FSRS Engine...", "Splash_StepFsrsEngine");
 
-            // Step 3: Load Settings & Environment
-            SetStatus(loc?.GetString("Splash_StatusLoadingData") ?? "Loading study data & preferences...");
-            await Task.Delay(250, cancellationToken);
-
-            cancellationToken.ThrowIfCancellationRequested();
-            SetProgress(0.88);
-            await Task.Delay(180, cancellationToken);
+            using (var warmupScope = _serviceProvider.CreateScope())
+            {
+                _ = warmupScope.ServiceProvider.GetService<ISpacedRepetitionEngine>();
+                var statsService = warmupScope.ServiceProvider.GetService<IStatisticsService>();
+                if (statsService != null)
+                {
+                    await statsService.GetDashboardSummaryAsync(cancellationToken);
+                }
+            }
 
             // Step 4: Ready
             cancellationToken.ThrowIfCancellationRequested();
-            SetProgress(1.00);
-            SetStatus(loc?.GetString("Splash_StatusReady") ?? "Ready to launch!");
+            Report(progress, 1.00, loc?.GetString("Splash_StepReady") ?? "Ready", "Splash_StepReady");
             SetState(StartupState.Ready);
             _logger.LogInformation("Lexora application initialization completed successfully.");
         }
@@ -120,7 +127,14 @@ public class StartupOrchestrator : IStartupOrchestrator
     public async Task RetryAsync(CancellationToken cancellationToken)
     {
         _logger.LogInformation("Retrying Lexora application initialization...");
-        await InitializeAppAsync(cancellationToken);
+        await InitializeAppAsync(cancellationToken, progress: null);
+    }
+
+    private void Report(IProgress<BootProgress>? progress, double value, string message, string stepKey)
+    {
+        SetProgress(value);
+        SetStatus(message);
+        progress?.Report(new BootProgress(value, message, stepKey));
     }
 
     private void SetState(StartupState state)

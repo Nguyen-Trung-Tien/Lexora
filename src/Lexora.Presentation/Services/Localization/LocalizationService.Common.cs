@@ -71,22 +71,11 @@ public partial class LocalizationService
         vi["Action_Quiz"] = "Thi thử";
         vi["Action_More"] = "Thêm";
         // Newly Added Splash Screen
-        vi["Splash_Tagline"] = "HỌC TỪ VỰNG THÔNG MINH & LẶP LẠI NGẮT QUÃNG";
-        vi["Splash_Badge"] = "PHIÊN BẢN DESKTOP • NGOẠI TUYẾN";
-        vi["Splash_StepServices"] = "Hệ thống";
-        vi["Splash_StepDatabase"] = "Cơ sở dữ liệu";
-        vi["Splash_StepData"] = "Dữ liệu học";
         vi["Splash_StepReady"] = "Sẵn sàng";
-        vi["Splash_InitFailed"] = "Không thể khởi tạo Lexora";
-        vi["Splash_InitFailedDesc"] = "Đã có lỗi xảy ra khi tải cơ sở dữ liệu SQLite hoặc cấu hình ứng dụng.";
-        vi["Splash_Retry"] = "Thử lại";
-        vi["Splash_Exit"] = "Đóng ứng dụng";
-        vi["Splash_StatusStarting"] = "Đang khởi tạo...";
-        vi["Splash_StatusBooting"] = "Khởi động hệ thống Lexora...";
-        vi["Splash_StatusCheckingDb"] = "Đang kiểm tra cơ sở dữ liệu SQLite...";
-        vi["Splash_StatusLoadingData"] = "Đang tải dữ liệu từ vựng & cài đặt...";
-        vi["Splash_StatusReady"] = "Khởi động hoàn tất!";
         vi["Splash_StatusErrorFormat"] = "Lỗi khởi tạo: {0}";
+        vi["Splash_StepVersionCheck"] = "Kiểm tra phiên bản";
+        vi["Splash_StepSqliteWal"] = "Khởi chạy SQLite WAL";
+        vi["Splash_StepFsrsEngine"] = "Nạp FSRS Engine";
         // Newly Added Time & Relative Formatting
         vi["Time_JustNow"] = "Vừa xong";
         vi["Time_MinutesAgoFormat"] = "{0} phút trước";
@@ -117,7 +106,6 @@ public partial class LocalizationService
         vi["Progress_BackupCopying"] = "Đang tạo bản sao lưu an toàn...";
         vi["Progress_BackupVerifying"] = "Đang kiểm tra tính toàn vẹn cơ sở dữ liệu...";
         vi["Progress_RestoreVerifying"] = "Đang xác thực cấu trúc tệp sao lưu...";
-        vi["Progress_LoadingData"] = "Đang tải dữ liệu...";
         vi["Progress_PleaseWait"] = "Vui lòng đợi trong giây lát...";
         vi["Action_Add"] = "Thêm mới";
         vi["Common_OperationCancelled"] = "Thao tác đã bị hủy.";
@@ -236,22 +224,11 @@ public partial class LocalizationService
         en["Action_Quiz"] = "Quiz";
         en["Action_More"] = "More";
         // Newly Added Splash Screen
-        en["Splash_Tagline"] = "INTELLIGENT VOCABULARY & SPACED REPETITION";
-        en["Splash_Badge"] = "DESKTOP EDITION • OFFLINE FIRST";
-        en["Splash_StepServices"] = "Core";
-        en["Splash_StepDatabase"] = "Database";
-        en["Splash_StepData"] = "Study Data";
         en["Splash_StepReady"] = "Ready";
-        en["Splash_InitFailed"] = "Could not initialize Lexora";
-        en["Splash_InitFailedDesc"] = "An error occurred while loading the SQLite database or configuration.";
-        en["Splash_Retry"] = "Retry";
-        en["Splash_Exit"] = "Exit App";
-        en["Splash_StatusStarting"] = "Initializing...";
-        en["Splash_StatusBooting"] = "Starting Lexora core systems...";
-        en["Splash_StatusCheckingDb"] = "Checking SQLite database & schema...";
-        en["Splash_StatusLoadingData"] = "Loading vocabulary & preferences...";
-        en["Splash_StatusReady"] = "Ready to launch!";
         en["Splash_StatusErrorFormat"] = "Initialization error: {0}";
+        en["Splash_StepVersionCheck"] = "Checking version";
+        en["Splash_StepSqliteWal"] = "Initializing SQLite WAL";
+        en["Splash_StepFsrsEngine"] = "Loading FSRS Engine";
         // Newly Added Time & Relative Formatting
         en["Time_JustNow"] = "Just now";
         en["Time_MinutesAgoFormat"] = "{0} min ago";
@@ -282,7 +259,6 @@ public partial class LocalizationService
         en["Progress_BackupCopying"] = "Creating secure database snapshot...";
         en["Progress_BackupVerifying"] = "Verifying database integrity...";
         en["Progress_RestoreVerifying"] = "Verifying backup header integrity...";
-        en["Progress_LoadingData"] = "Loading data...";
         en["Progress_PleaseWait"] = "Please wait a moment...";
         en["Action_Add"] = "Add New";
         en["Common_OperationCancelled"] = "Operation was cancelled.";

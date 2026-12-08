@@ -552,6 +552,14 @@ public sealed partial class TestPage : Page, ILocalizableView, IThemeAwareView
         return isCorrect ? InfoBarSeverity.Success : InfoBarSeverity.Error;
     }
 
+    public InfoBarSeverity ToInfoBarSeverity(Lexora.Presentation.ViewModels.TestStatusSeverity severity) => severity switch
+    {
+        Lexora.Presentation.ViewModels.TestStatusSeverity.Success => InfoBarSeverity.Success,
+        Lexora.Presentation.ViewModels.TestStatusSeverity.Warning => InfoBarSeverity.Warning,
+        Lexora.Presentation.ViewModels.TestStatusSeverity.Error => InfoBarSeverity.Error,
+        _ => InfoBarSeverity.Informational
+    };
+
     public string GetFeedbackTitle(bool isCorrect)
     {
         return isCorrect ? Loc.GetString("Grammar_Correct") : Loc.GetString("Grammar_Incorrect");

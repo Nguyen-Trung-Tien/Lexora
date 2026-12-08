@@ -129,7 +129,7 @@
 
                 <!-- Status InfoBar -->
                 <InfoBar IsOpen="{x:Bind ViewModel.HasStatusMessage, Mode=OneWay}"
-                         Severity="{x:Bind ViewModel.StatusSeverity, Mode=OneWay}"
+                         Severity="{x:Bind ToInfoBarSeverity(ViewModel.StatusSeverity), Mode=OneWay}"
                          Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
                          IsClosable="True"
                          Closed="StatusInfoBar_Closed"

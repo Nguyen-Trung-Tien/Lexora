@@ -32,8 +32,6 @@ public partial class LocalizationService
         vi["Roadmap_UpNextTitle"] = "Bài học tiếp theo của bạn";
         vi["Roadmap_LinkedTopic"] = "Chủ đề liên kết";
         vi["Roadmap_ViewInVocab"] = "Xem trong từ điển";
-        vi["Roadmap_DashboardWidgetTitle"] = "Lộ trình học tập cá nhân";
-        vi["Roadmap_ContinueRoadmap"] = "Tiếp tục học";
         vi["Roadmap_ReturnToRoadmap"] = "Quay lại Lộ trình";
         vi["Roadmap_ViewTrack"] = "Lộ trình chặng";
         vi["Roadmap_ViewManage"] = "Quản lý mục tiêu";
@@ -67,7 +65,6 @@ public partial class LocalizationService
         vi["Roadmap_QuickStartVstepTitle"] = "VSTEP B2 Chuẩn bậc 4";
         vi["Roadmap_QuickStartVstepDesc"] = "10 tuần • B1 ➔ B2 • Kỹ năng giao tiếp và từ vựng học thuật";
         vi["Roadmap_Phase"] = "Giai đoạn";
-        vi["Roadmap_Help_Title"] = "Trợ giúp: Lộ trình học thích ứng";
         vi["Roadmap_NodeType_VocabularySet"] = "Bộ từ vựng";
         vi["Roadmap_NodeType_GrammarPoint"] = "Điểm ngữ pháp";
         vi["Roadmap_NodeType_MockTest"] = "Bài thi thử";
@@ -107,8 +104,6 @@ public partial class LocalizationService
         en["Roadmap_UpNextTitle"] = "Your Next Lesson";
         en["Roadmap_LinkedTopic"] = "Linked Topic";
         en["Roadmap_ViewInVocab"] = "View in Dictionary";
-        en["Roadmap_DashboardWidgetTitle"] = "Personalized Learning Roadmap";
-        en["Roadmap_ContinueRoadmap"] = "Continue";
         en["Roadmap_ReturnToRoadmap"] = "Return to Roadmap";
         en["Roadmap_ViewTrack"] = "Milestone Track";
         en["Roadmap_ViewManage"] = "Manage Goals";
@@ -142,7 +137,6 @@ public partial class LocalizationService
         en["Roadmap_QuickStartVstepTitle"] = "VSTEP B2 Standard Level 4";
         en["Roadmap_QuickStartVstepDesc"] = "10 weeks • B1 ➔ B2 • Communication & academic vocabulary";
         en["Roadmap_Phase"] = "Phase";
-        en["Roadmap_Help_Title"] = "Quick Help: Adaptive Roadmap";
         en["Roadmap_NodeType_VocabularySet"] = "Vocabulary Set";
         en["Roadmap_NodeType_GrammarPoint"] = "Grammar Rule";
         en["Roadmap_NodeType_MockTest"] = "Practice Test";

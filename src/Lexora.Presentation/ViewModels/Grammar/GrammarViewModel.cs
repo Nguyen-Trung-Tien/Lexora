@@ -5,7 +5,6 @@ using Lexora.Application.DTOs;
 using Lexora.Application.Interfaces;
 using Lexora.Domain.Enums;
 using Lexora.Presentation.Services;
-using Microsoft.UI.Dispatching;
 
 namespace Lexora.Presentation.ViewModels;
 
@@ -19,8 +18,7 @@ public partial class GrammarViewModel : ObservableObject, IDisposable
     private readonly IStudyPlannerService? _studyPlannerService;
     private readonly IRoadmapService? _roadmapService;
     private readonly List<GrammarQuizSubmissionDto> _practiceSubmissions = new();
-    // Captured on the UI thread so post-await mutations can be safely marshalled back.
-    private readonly DispatcherQueue? _dispatcherQueue;
+    private readonly IDispatcherService? _dispatcherService;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmptyState))]
@@ -183,7 +181,8 @@ public partial class GrammarViewModel : ObservableObject, IDisposable
         Services.ISoundFeedbackService? soundFeedback = null,
         ISmartSearchService? smartSearchService = null,
         IStudyPlannerService? studyPlannerService = null,
-        IRoadmapService? roadmapService = null)
+        IRoadmapService? roadmapService = null,
+        IDispatcherService? dispatcherService = null)
     {
         _grammarService = grammarService;
         _grammarExportImportService = grammarExportImportService;
@@ -192,11 +191,11 @@ public partial class GrammarViewModel : ObservableObject, IDisposable
         _smartSearchService = smartSearchService;
         _studyPlannerService = studyPlannerService;
         _roadmapService = roadmapService;
-        // Must be captured on the UI thread (constructor is always called from UI thread).
-        _dispatcherQueue = DispatcherQueue.GetForCurrentThread()
-            ?? App.Current?.UIDispatcherQueue
-            ?? App.Current?.MainWindow?.DispatcherQueue;
+        _dispatcherService = dispatcherService;
     }
+
+    private Task EnsureOnUIThreadAsync()
+        => _dispatcherService?.EnsureOnUIThreadAsync() ?? Task.CompletedTask;
 
     [RelayCommand]
     public async Task InitializeAsync()
@@ -277,7 +276,7 @@ public partial class GrammarViewModel : ObservableObject, IDisposable
             var rule = Rules.FirstOrDefault(r => r.Id == id);
             string title = rule?.Title ?? string.Empty;
 
-            await _dispatcherQueue.EnsureOnUIThreadAsync();
+            await EnsureOnUIThreadAsync();
             if (SelectedRule?.Id == id)
             {
                 SelectedRule = null;
@@ -347,7 +346,7 @@ public partial class GrammarViewModel : ObservableObject, IDisposable
         var targetIds = ids?.Distinct().ToList() ?? SelectedRuleIds.ToList();
         if (targetIds.Count == 0 || _isDeletingRules) return 0;
         _isDeletingRules = true;
-        await _dispatcherQueue.EnsureOnUIThreadAsync();
+        await EnsureOnUIThreadAsync();
         IsLoading = true;
 
         try
@@ -359,7 +358,7 @@ public partial class GrammarViewModel : ObservableObject, IDisposable
 
             int count = await Task.Run(() => _grammarService.DeleteRulesAsync(targetIds));
 
-            await _dispatcherQueue.EnsureOnUIThreadAsync();
+            await EnsureOnUIThreadAsync();
             SelectedRuleIds.Clear();
             IsSelectionMode = false;
             OnPropertyChanged(nameof(SelectedCount));
@@ -372,7 +371,7 @@ public partial class GrammarViewModel : ObservableObject, IDisposable
         finally
         {
             _isDeletingRules = false;
-            await _dispatcherQueue.EnsureOnUIThreadAsync();
+            await EnsureOnUIThreadAsync();
             if (IsLoading)
             {
                 IsLoading = false;
@@ -404,7 +403,7 @@ public partial class GrammarViewModel : ObservableObject, IDisposable
             var suggestions = await _grammarService.GetGrammarSuggestionsAsync(targetRule.Id, ct);
             if (ct.IsCancellationRequested) return;
 
-            await _dispatcherQueue.EnsureOnUIThreadAsync();
+            await EnsureOnUIThreadAsync();
             RelatedSuggestions = suggestions;
             HasRelatedSuggestions = suggestions != null && suggestions.TotalSuggestionsCount > 0;
         }
@@ -418,7 +417,7 @@ public partial class GrammarViewModel : ObservableObject, IDisposable
         }
         finally
         {
-            await _dispatcherQueue.EnsureOnUIThreadAsync();
+            await EnsureOnUIThreadAsync();
             IsLoadingSuggestions = false;
         }
     }
@@ -438,7 +437,7 @@ public partial class GrammarViewModel : ObservableObject, IDisposable
         var rule = await _grammarService.GetRuleByIdAsync(suggestion.Rule.Id);
         if (rule != null)
         {
-            await _dispatcherQueue.EnsureOnUIThreadAsync();
+            await EnsureOnUIThreadAsync();
             if (!Rules.Any(r => r.Id == rule.Id))
             {
                 Rules.Insert(0, rule);

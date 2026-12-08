@@ -4,7 +4,6 @@ using Lexora.Application.Interfaces.Search;
 using Lexora.Presentation.Services;
 using Lexora.Presentation.Views.Dashboard;
 using Lexora.Presentation.Views.Grammar;
-using Lexora.Presentation.Views.KnowledgeStudio;
 using Lexora.Presentation.Views.LearningStorage;
 using Lexora.Presentation.Views.Lexicon;
 using Lexora.Presentation.Views.PracticeArena;

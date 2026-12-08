@@ -1,6 +1,7 @@
 using System.IO;
 using Lexora.Application.DTOs;
 using Lexora.Application.Interfaces;
+using Lexora.Application.Services.Audio;
 using Lexora.Domain.Common;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -21,7 +22,7 @@ namespace Lexora.Presentation.Services;
 /// </summary>
 public class WindowsAudioPlayerService : IAudioPlaybackService, IDisposable
 {
-    private static readonly double[] DefaultSupportedRates = [0.75, 1.0, 1.25];
+    private readonly AudioPlaybackState _playbackState = new();
     private readonly IAudioStorageService _audioStorage;
     private readonly IUserPreferencesService _preferencesService;
     private readonly IPronunciationVoiceResolver _voiceResolver;
@@ -35,11 +36,15 @@ public class WindowsAudioPlayerService : IAudioPlaybackService, IDisposable
     private bool _disposed;
     private int _playRequestVersion;
 
-    public double PlaybackRate { get; set; } = 1.0;
-    public TimeSpan? LoopStart { get; private set; }
-    public TimeSpan? LoopEnd { get; private set; }
-    public bool IsLoopEnabled => LoopStart.HasValue && LoopEnd.HasValue && LoopEnd.Value > LoopStart.Value;
-    public IReadOnlyList<double> SupportedRates => DefaultSupportedRates;
+    public double PlaybackRate
+    {
+        get => _playbackState.PlaybackRate;
+        set => _playbackState.PlaybackRate = value;
+    }
+    public TimeSpan? LoopStart => _playbackState.LoopStart;
+    public TimeSpan? LoopEnd => _playbackState.LoopEnd;
+    public bool IsLoopEnabled => _playbackState.IsLoopEnabled;
+    public IReadOnlyList<double> SupportedRates => _playbackState.SupportedRates;
 
     public event EventHandler<VoiceResolutionResult>? FallbackVoiceUsed;
 
@@ -257,42 +262,28 @@ public class WindowsAudioPlayerService : IAudioPlaybackService, IDisposable
     }
 
     public Result<bool, AppError> SetLoopRange(TimeSpan start, TimeSpan end)
-    {
-        if (start < TimeSpan.Zero || end <= start)
-        {
-            return Result<bool, AppError>.Failure(AppError.Create(ErrorCodes.AudioInvalidLoopRange));
-        }
-
-        LoopStart = start;
-        LoopEnd = end;
-        return Result<bool, AppError>.Success(true);
-    }
+        => _playbackState.SetLoopRange(start, end);
 
     public void ClearLoop()
-    {
-        LoopStart = null;
-        LoopEnd = null;
-    }
+        => _playbackState.ClearLoop();
 
     public Result<double, AppError> SetPlaybackRatePreset(double rate)
     {
-        if (!DefaultSupportedRates.Any(r => Math.Abs(r - rate) < 0.001))
+        var result = _playbackState.SetPlaybackRatePreset(rate);
+        if (result.IsSuccess)
         {
-            return Result<double, AppError>.Failure(AppError.Create(ErrorCodes.ValidationInvalidFormat));
+            _mediaPlayer.PlaybackSession.PlaybackRate = rate;
         }
-
-        PlaybackRate = rate;
-        _mediaPlayer.PlaybackSession.PlaybackRate = rate;
-        return Result<double, AppError>.Success(rate);
+        return result;
     }
 
     private void OnPlaybackPositionChanged(MediaPlaybackSession sender, object args)
     {
-        if (!IsLoopEnabled || _disposed) return;
+        if (_disposed) return;
 
-        if (sender.Position >= LoopEnd!.Value)
+        if (_playbackState.TryGetLoopWrapTarget(sender.Position, out var loopStart))
         {
-            sender.Position = LoopStart!.Value;
+            sender.Position = loopStart;
         }
     }
 

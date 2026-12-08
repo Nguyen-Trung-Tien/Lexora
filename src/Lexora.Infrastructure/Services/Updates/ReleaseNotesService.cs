@@ -161,7 +161,7 @@ public sealed class ReleaseNotesService : IReleaseNotesService
             // Fallback
         }
 
-        return "1.9.0";
+        return "2.0.0";
     }
 
     private static string ResolveReleaseNotesDirectory()
@@ -219,6 +219,14 @@ public sealed class ReleaseNotesService : IReleaseNotesService
     {
         return new List<ReleaseNoteItem>
         {
+            new(
+                Version: "2.0.0",
+                Title: "Lexora v2.0.0 — 6-Hub Workspace, Closed-Loop Learning & Hardened Release",
+                ReleaseDate: "2026-12-08",
+                Summary: "Lexora v2.0.0 unifies the entire English learning workflow into a streamlined 6-Hub Fluent 2 workspace, introduces the Closed-Loop Learning Engine, and hardens offline reliability, security, and audio playback.",
+                MarkdownContent: "# Lexora v2.0.0 — 6-Hub Workspace, Closed-Loop Learning & Hardened Release\n> Release Date: 2026-12-08 | Version: 2.0.0\n\n## 🌟 Highlights\nLexora v2.0.0 unifies the entire English learning workflow into a streamlined **6-Hub Fluent 2 workspace**, introduces the **Closed-Loop Learning Engine**, and hardens offline reliability, security, and audio playback.",
+                IsCurrent: NormalizeVersion("2.0.0") == NormalizeVersion(currentVersion)),
+
             new(
                 Version: "1.9.0",
                 Title: "Lexora v1.9.0 — Fluent 2 UI Unification, 60fps Motion, Security Hardening & Clean Architecture",

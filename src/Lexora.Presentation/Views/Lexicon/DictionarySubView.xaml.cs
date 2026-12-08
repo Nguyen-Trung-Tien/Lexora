@@ -170,6 +170,11 @@ public sealed partial class DictionarySubView : UserControl
 
     private void WordsCollectionView_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        if (ViewModel.SelectedWord != null && DetailPane != null)
+        {
+            Motion.CompositionMotion.AnimatePageEntrance(DetailPane, offsetY: 8f, durationMs: Motion.MotionTokens.FastMs);
+        }
+
         if (ActualWidth > 0 && ActualWidth < 900 && ViewModel.SelectedWord != null)
         {
             _isCompactShowingDetail = true;

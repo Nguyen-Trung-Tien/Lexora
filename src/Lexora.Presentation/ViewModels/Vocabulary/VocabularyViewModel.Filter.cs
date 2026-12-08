@@ -17,7 +17,7 @@ public partial class VocabularyViewModel
         {
             var topics = await _vocabService.GetAllTopicsAsync();
             var tags = await _vocabService.GetAllExamTagsAsync();
-            await _dispatcherQueue.EnsureOnUIThreadAsync();
+            await EnsureOnUIThreadAsync();
             AvailableTopics.Clear();
             foreach (var t in topics)
             {
@@ -77,7 +77,7 @@ public partial class VocabularyViewModel
         _loadCts = new CancellationTokenSource();
         var ct = _loadCts.Token;
 
-        await _dispatcherQueue.EnsureOnUIThreadAsync();
+        await EnsureOnUIThreadAsync();
         IsLoading = true;
         LoadError = null;
         try
@@ -142,7 +142,7 @@ public partial class VocabularyViewModel
 
             resultList = filteredResults.ToList();
 
-            await _dispatcherQueue.EnsureOnUIThreadAsync();
+            await EnsureOnUIThreadAsync();
 
             Words.Clear();
             foreach (var w in resultList)
@@ -227,7 +227,7 @@ public partial class VocabularyViewModel
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[VocabularyViewModel] LoadWordsAsync error: {ex.Message}");
-            await _dispatcherQueue.EnsureOnUIThreadAsync();
+            await EnsureOnUIThreadAsync();
             LoadError = AppError.Create(
                 ErrorCodes.DbConnectionFailed,
                 Guid.NewGuid().ToString("N")[..8],
@@ -235,7 +235,7 @@ public partial class VocabularyViewModel
         }
         finally
         {
-            await _dispatcherQueue.EnsureOnUIThreadAsync();
+            await EnsureOnUIThreadAsync();
             IsLoading = false;
             OnPropertyChanged(nameof(CollectionState));
             OnPropertyChanged(nameof(HasActiveFilters));

@@ -42,7 +42,7 @@ jobs:
       - name: 🔨 Solution Build (Zero Warnings / Errors Gate)
         shell: pwsh
         run: |
-          $buildOutput = dotnet build Lexora.slnx -c Release -v q /clp:ErrorsOnly -p:TreatWarningsAsErrors=true
+          dotnet build Lexora.slnx -c Release --no-restore -v q /clp:ErrorsOnly -p:TreatWarningsAsErrors=true
           if ($LASTEXITCODE -ne 0) {
             Write-Error "Build failed with errors or warnings!"
             exit 1

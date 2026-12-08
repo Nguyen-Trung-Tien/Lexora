@@ -6,26 +6,23 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <Grid>
-        <Grid.Resources>
-            <Storyboard x:Name="ShimmerStoryboard" RepeatBehavior="Forever" AutoReverse="True">
-                <DoubleAnimation
-                    Storyboard.TargetName="ShimmerRect"
-                    Storyboard.TargetProperty="Opacity"
-                    From="0.45"
-                    To="1.0"
-                    Duration="0:0:0.9">
-                    <DoubleAnimation.EasingFunction>
-                        <SineEase EasingMode="EaseInOut" />
-                    </DoubleAnimation.EasingFunction>
-                </DoubleAnimation>
-            </Storyboard>
-        </Grid.Resources>
-
-        <Border x:Name="ShimmerRect"
-                Background="{ThemeResource LexoraSkeletonBaseBrush}"
-                CornerRadius="{x:Bind BlockCornerRadius, Mode=OneWay}"
-                HorizontalAlignment="Stretch"
-                VerticalAlignment="Stretch" />
+    <Grid x:Name="RootClipGrid"
+          CornerRadius="{x:Bind BlockCornerRadius, Mode=OneWay}"
+          Background="{ThemeResource LexoraSkeletonBaseBrush}"
+          HorizontalAlignment="Stretch"
+          VerticalAlignment="Stretch">
+        <Border x:Name="ShimmerSweepBar"
+                Width="160"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Stretch"
+                IsHitTestVisible="False">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                    <GradientStop Color="Transparent" Offset="0.0" />
+                    <GradientStop Color="{ThemeResource SystemChromeMediumColor}" Offset="0.5" />
+                    <GradientStop Color="Transparent" Offset="1.0" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
     </Grid>
 </UserControl>

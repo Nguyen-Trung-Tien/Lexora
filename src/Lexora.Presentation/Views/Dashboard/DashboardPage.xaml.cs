@@ -128,6 +128,8 @@ public sealed partial class DashboardPage : Page, ILocalizableView, IThemeAwareV
         else DispatcherQueue.TryEnqueue(UpdateThemeUI);
     }
 
+    private static bool _hasPlayedSessionBentoEntrance;
+
     protected override async void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
@@ -141,6 +143,7 @@ public sealed partial class DashboardPage : Page, ILocalizableView, IThemeAwareV
         try
         {
             await ViewModel.LoadDashboardAsync(_pageCts.Token);
+            PlaySessionBentoEntrance();
         }
         catch (OperationCanceledException)
         {
@@ -150,6 +153,26 @@ public sealed partial class DashboardPage : Page, ILocalizableView, IThemeAwareV
         {
             System.Diagnostics.Debug.WriteLine($"[DashboardPage] OnNavigatedTo error: {ex.Message}");
         }
+    }
+
+    private void PlaySessionBentoEntrance()
+    {
+        if (BentoMainGrid == null) return;
+        var cards = new List<FrameworkElement>();
+        foreach (var child in BentoMainGrid.Children)
+        {
+            if (child is Panel panel)
+            {
+                foreach (var inner in panel.Children)
+                {
+                    if (inner is FrameworkElement fe && fe.Visibility == Visibility.Visible)
+                    {
+                        cards.Add(fe);
+                    }
+                }
+            }
+        }
+        Motion.CompositionMotion.AnimateStaggeredEntrance(cards, ref _hasPlayedSessionBentoEntrance);
     }
 
     protected override void OnNavigatedFrom(NavigationEventArgs e)

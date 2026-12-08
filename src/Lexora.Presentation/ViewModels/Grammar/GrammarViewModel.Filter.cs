@@ -15,7 +15,7 @@ public partial class GrammarViewModel
         try
         {
             var topics = await _grammarService.GetAllTopicsAsync();
-            await _dispatcherQueue.EnsureOnUIThreadAsync();
+            await EnsureOnUIThreadAsync();
             Topics.Clear();
             foreach (var t in topics) Topics.Add(t);
         }
@@ -33,7 +33,7 @@ public partial class GrammarViewModel
         _loadCts = new CancellationTokenSource();
         var ct = _loadCts.Token;
 
-        await _dispatcherQueue.EnsureOnUIThreadAsync();
+        await EnsureOnUIThreadAsync();
         IsLoading = true;
         try
         {
@@ -49,7 +49,7 @@ public partial class GrammarViewModel
 
             if (ct.IsCancellationRequested) return;
 
-            await _dispatcherQueue.EnsureOnUIThreadAsync();
+            await EnsureOnUIThreadAsync();
 
             TotalRuleCount = pagedResult.TotalCount;
             TotalPages = Math.Max(1, (int)Math.Ceiling((double)TotalRuleCount / PageSize));
@@ -67,7 +67,7 @@ public partial class GrammarViewModel
                     cancellationToken: ct
                 );
                 if (ct.IsCancellationRequested) return;
-                await _dispatcherQueue.EnsureOnUIThreadAsync();
+                await EnsureOnUIThreadAsync();
                 TotalRuleCount = pagedResult.TotalCount;
                 TotalPages = Math.Max(1, (int)Math.Ceiling((double)TotalRuleCount / PageSize));
             }
@@ -150,7 +150,7 @@ public partial class GrammarViewModel
         {
             if (!ct.IsCancellationRequested)
             {
-                await _dispatcherQueue.EnsureOnUIThreadAsync();
+                await EnsureOnUIThreadAsync();
                 IsLoading = false;
             }
         }

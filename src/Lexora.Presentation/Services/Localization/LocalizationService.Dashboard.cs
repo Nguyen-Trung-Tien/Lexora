@@ -10,61 +10,23 @@ public partial class LocalizationService
         // Dashboard
         vi["Dashboard_StartReview"] = "Ôn tập ngay";
         vi["Dashboard_QuickPractice"] = "Kiểm tra nhanh";
-        vi["Dashboard_TotalWords"] = "Tổng số từ";
         vi["Dashboard_DueToday"] = "Cần ôn hôm nay";
-        vi["Dashboard_Mastered"] = "Đã thành thạo";
         vi["Dashboard_Streak"] = "Chuỗi ngày học";
-        vi["Dashboard_RetentionDistribution"] = "Phân bố ghi nhớ từ vựng (SM-2)";
-        vi["Dashboard_RetentionSubtitle"] = "Phân bố từ vựng theo các giai đoạn ghi nhớ lặp lại ngắt quãng";
-        vi["Dashboard_OverallAccuracy"] = "Tỷ lệ chính xác chung:";
-        vi["Dashboard_ExamTargetProgress"] = "Tiến độ mục tiêu kỳ thi";
-        vi["Dashboard_ExamTotal"] = "Tổng";
-        vi["Dashboard_ExamLearning"] = "Đang học";
-        vi["Dashboard_ExamMastered"] = "Đã thuộc";
-        vi["Dashboard_HeatmapTitle"] = "Bản đồ nhiệt học tập hàng ngày (30 ngày)";
         vi["Dashboard_HeatmapSubtitle"] = "Theo dõi tính kiên trì và thói quen ôn tập của bạn mỗi ngày";
         vi["Dashboard_HeatmapLess"] = "Ít";
         vi["Dashboard_HeatmapMore"] = "Nhiều";
         vi["Dashboard_ReviewedToday"] = "Đã ôn hôm nay:";
-        vi["Dashboard_CurrentStreak"] = "Chuỗi hiện tại:";
-        vi["Dashboard_BestStreak"] = "Kỷ lục chuỗi:";
         vi["Dashboard_DaysUnit"] = "ngày";
         vi["Dashboard_CefrBreakdown"] = "Phân bố theo cấp độ CEFR";
-        vi["Dashboard_PosBreakdown"] = "Phân bố theo từ loại";
-        vi["Dashboard_RecentSessions"] = "Lịch sử học tập & kiểm tra gần đây";
-        vi["Dashboard_NoRecentSessions"] = "Chưa có phiên học nào gần đây. Hãy bắt đầu ôn tập hoặc luyện tập ngay!";
-        vi["Dashboard_AdvisorTitle"] = "Cố Vấn Học Tập Thông Minh";
-        vi["Dashboard_AdvisorBadge"] = "Đề xuất thông minh";
-        vi["Dashboard_ForecastTitle"] = "Dự Báo Khối Lượng Ôn Tập (7 Ngày Tới)";
-        vi["Dashboard_ForecastSubtitle"] = "Phân bố số thẻ dự kiến đến hạn theo thuật toán lặp lại ngắt quãng SM-2";
-        vi["Dashboard_ForecastTotal"] = "Tổng thẻ 7 ngày tới:";
-        vi["Dashboard_AiIntelligenceBadge"] = "Trí tuệ học tập AI";
-        vi["Dashboard_AiHighImpactBadge"] = "Gợi ý AI trọng tâm";
         // Dashboard Analytics & Cards
-        vi["Dashboard_Cards"] = "Số thẻ:";
-        vi["Dashboard_Correct"] = "Chính xác:";
         // Newly Added Dashboard
         vi["Dashboard_StudyPlannerAction"] = "Lộ trình học";
         vi["Dashboard_ListeningLabAction"] = "Luyện nghe";
         vi["Dashboard_Subtitle"] = "Tổng quan tiến độ học tập, từ đến hạn và mục tiêu mỗi ngày";
-        vi["Dashboard_StatActive"] = "Đang học";
-        vi["Dashboard_StatUrgent"] = "Cần ôn";
-        vi["Dashboard_StatRetention"] = "Ghi nhớ";
-        vi["Dashboard_StatHabit"] = "Thói quen";
-        vi["Dashboard_StatDays"] = "ngày";
-        vi["Dashboard_TooltipTotalWords"] = "Xem tất cả từ vựng trong kho";
-        vi["Dashboard_TooltipDueToday"] = "Bắt đầu ôn tập các từ đến hạn";
-        vi["Dashboard_TooltipMastered"] = "Xem các từ vựng đã thành thạo";
-        vi["Dashboard_TooltipStreak"] = "Ôn tập mỗi ngày để duy trì chuỗi học";
         vi["Dashboard_GreetingMorning"] = "Chào buổi sáng, bạn học!";
         vi["Dashboard_GreetingAfternoon"] = "Chào buổi chiều, bạn học!";
         vi["Dashboard_GreetingEvening"] = "Chào buổi tối, bạn học!";
         // Dashboard Intelligence & Forgetting Curve
-        vi["Dashboard_HighImpactTitle"] = "Gợi ý Tối ưu hoá Học tập Đột phá";
-        vi["Dashboard_ForgettingCurveTitle"] = "Đường cong Lãng quên Ebbinghaus vs Trí nhớ Thực tế";
-        vi["Dashboard_ForgettingCurveSubtitle"] = "So sánh tỷ lệ duy trì kiến thức thực tế của bạn so với đường suy giảm tự nhiên";
-        vi["Dashboard_RetentionTheoretical"] = "Lý thuyết tự nhiên";
-        vi["Dashboard_RetentionEmpirical"] = "Thực tế của bạn";
         // Dashboard Study Session Types
         vi["Session_SpacedRepetition"] = "Ôn tập ngắt quãng (SM-2)";
         vi["Session_LearnNew"] = "Học từ vựng mới";
@@ -119,26 +81,16 @@ public partial class LocalizationService
         vi["StudyPlanner_OpenTask"] = "Mở";
         vi["StudyPlanner_TargetScorePlaceholder"] = "VD: 750+, 7.0, B2";
         // Learning Intelligence
-        vi["LearningIntel_Title"] = "Trí tuệ học tập & Trí nhớ nhận thức";
-        vi["LearningIntel_Desc"] = "Dự báo đường cong suy giảm trí nhớ Ebbinghaus, tải nhận thức và tỷ lệ duy trì thời gian thực";
-        vi["LearningIntel_PeakTime"] = "Khung giờ vàng";
-        vi["LearningIntel_MasteryVelocity"] = "Tốc độ thành thạo";
-        vi["LearningIntel_ExamReadiness"] = "Độ sẵn sàng thi";
-        vi["LearningIntel_MemoryHealth"] = "Sức khỏe trí nhớ";
         vi["LearningIntel_AccuracySuffix"] = "chính xác";
         vi["LearningIntel_InsufficientData"] = "Chưa đủ dữ liệu";
         vi["LearningIntel_VelocityFormat"] = "+{0} từ/tuần ({1} đã học, {2} thành thạo)";
         vi["LearningIntel_VelocityZero"] = "+0 từ/tuần";
         vi["LearningIntel_Evaluating"] = "Đang đánh giá";
-        vi["LearningIntel_PredictedScoresTitle"] = "Dự báo điểm thi (Mô phỏng SM-2 / FSRS)";
         vi["LearningIntel_ConfidenceFormat"] = "Độ tin cậy: {0}%";
         vi["LearningIntel_MasteryFormat"] = "Độ phủ: {0}%";
         vi["LearningIntel_DaysToMilestoneFormat"] = "~{0} ngày tới mốc kế tiếp";
         vi["LearningIntel_MilestoneReached"] = "Đã đạt ngưỡng mục tiêu";
         // Contextual Help Tips on Screens
-        vi["Dashboard_Help_Title"] = "Trợ giúp: Bảng tổng quan";
-        vi["Dashboard_Help_Subtitle"] = "Theo dõi chỉ số và trạng thái học tập";
-        vi["Dashboard_Help_Content"] = "Màn hình Dashboard tổng hợp chuỗi học tập (Streak), số thẻ đến hạn hôm nay, tỷ lệ ghi nhớ và biểu đồ phân bổ CEFR. Nhấn 'Ôn tập ngay' để bắt đầu phiên học.";
         // Phase 4 Command Center
         vi["Dashboard_EmptyTitle"] = "Chưa có dữ liệu học tập";
         vi["Dashboard_EmptyDescription"] = "Thêm từ vựng vào Lexicon Workspace hoặc tạo lộ trình học để bắt đầu.";
@@ -153,7 +105,6 @@ public partial class LocalizationService
         vi["Dashboard_PlannerTitle"] = "Kế hoạch học tập hôm nay";
         vi["Dashboard_PlannerSubtitle"] = "Danh sách nhiệm vụ cá nhân hóa";
         vi["Dashboard_PlannerEmpty"] = "Chưa có nhiệm vụ hôm nay. Nhấn biểu tượng cài đặt để thiết lập mục tiêu.";
-        vi["Error_DbConnection"] = "Không thể kết nối hoặc truy vấn cơ sở dữ liệu SQLite.";
 
         // ==========================================
         // Dashboard — en-US (English)
@@ -161,61 +112,23 @@ public partial class LocalizationService
         // Dashboard
         en["Dashboard_StartReview"] = "Start Today's Review";
         en["Dashboard_QuickPractice"] = "Quick Practice Test";
-        en["Dashboard_TotalWords"] = "Total Vocabulary";
         en["Dashboard_DueToday"] = "Due For Review";
-        en["Dashboard_Mastered"] = "Mastered Words";
         en["Dashboard_Streak"] = "Day Streak";
-        en["Dashboard_RetentionDistribution"] = "Memory Retention Distribution (SM-2)";
-        en["Dashboard_RetentionSubtitle"] = "Distribution of vocabulary across spaced repetition learning stages";
-        en["Dashboard_OverallAccuracy"] = "Overall Accuracy:";
-        en["Dashboard_ExamTargetProgress"] = "Exam Target Progress";
-        en["Dashboard_ExamTotal"] = "Total";
-        en["Dashboard_ExamLearning"] = "Learning";
-        en["Dashboard_ExamMastered"] = "Mastered";
-        en["Dashboard_HeatmapTitle"] = "Daily Study Heatmap (Last 30 Days)";
         en["Dashboard_HeatmapSubtitle"] = "Track your daily study consistency and review habit over time";
         en["Dashboard_HeatmapLess"] = "Less";
         en["Dashboard_HeatmapMore"] = "More";
         en["Dashboard_ReviewedToday"] = "Reviewed Today:";
-        en["Dashboard_CurrentStreak"] = "Current Streak:";
-        en["Dashboard_BestStreak"] = "Best Streak:";
         en["Dashboard_DaysUnit"] = "days";
         en["Dashboard_CefrBreakdown"] = "CEFR Level Breakdown";
-        en["Dashboard_PosBreakdown"] = "Part of Speech Breakdown";
-        en["Dashboard_RecentSessions"] = "Recent Learning & Test Sessions";
-        en["Dashboard_NoRecentSessions"] = "No recent study sessions yet. Start reviewing or practicing today!";
-        en["Dashboard_AdvisorTitle"] = "Smart Study Advisor";
-        en["Dashboard_AdvisorBadge"] = "Smart Recommendation";
-        en["Dashboard_ForecastTitle"] = "Workload Forecast (Next 7 Days)";
-        en["Dashboard_ForecastSubtitle"] = "Projected review workload scheduled by the SM-2 algorithm";
-        en["Dashboard_ForecastTotal"] = "Total reviews next 7 days:";
-        en["Dashboard_AiIntelligenceBadge"] = "AI Intelligence";
-        en["Dashboard_AiHighImpactBadge"] = "AI High Impact";
         // Dashboard Analytics & Cards
-        en["Dashboard_Cards"] = "Cards:";
-        en["Dashboard_Correct"] = "Correct:";
         // Newly Added Dashboard
         en["Dashboard_StudyPlannerAction"] = "Study Planner";
         en["Dashboard_ListeningLabAction"] = "Listening Lab";
         en["Dashboard_Subtitle"] = "Daily progress, due reviews, and study goals at a glance";
-        en["Dashboard_StatActive"] = "Active";
-        en["Dashboard_StatUrgent"] = "Urgent";
-        en["Dashboard_StatRetention"] = "Retention";
-        en["Dashboard_StatHabit"] = "Habit";
-        en["Dashboard_StatDays"] = "days";
-        en["Dashboard_TooltipTotalWords"] = "View all vocabulary words";
-        en["Dashboard_TooltipDueToday"] = "Start review session for due words";
-        en["Dashboard_TooltipMastered"] = "View mastered words";
-        en["Dashboard_TooltipStreak"] = "Review daily to keep your streak alive";
         en["Dashboard_GreetingMorning"] = "Good morning, Learner!";
         en["Dashboard_GreetingAfternoon"] = "Good afternoon, Learner!";
         en["Dashboard_GreetingEvening"] = "Good evening, Learner!";
         // Dashboard Intelligence & Forgetting Curve
-        en["Dashboard_HighImpactTitle"] = "High-Impact Learning Recommendation";
-        en["Dashboard_ForgettingCurveTitle"] = "Ebbinghaus Forgetting Curve vs Real Retention";
-        en["Dashboard_ForgettingCurveSubtitle"] = "Compare your actual retention rate against natural cognitive forgetting decay";
-        en["Dashboard_RetentionTheoretical"] = "Theoretical Decay";
-        en["Dashboard_RetentionEmpirical"] = "Your Actual Retention";
         // Dashboard Study Session Types
         en["Session_SpacedRepetition"] = "Spaced Repetition (SM-2)";
         en["Session_LearnNew"] = "Learn New Words";
@@ -270,26 +183,16 @@ public partial class LocalizationService
         en["StudyPlanner_OpenTask"] = "Open";
         en["StudyPlanner_TargetScorePlaceholder"] = "e.g. 750+, 7.0, B2";
         // Learning Intelligence
-        en["LearningIntel_Title"] = "Learning Intelligence & Cognitive Analytics";
-        en["LearningIntel_Desc"] = "Ebbinghaus retention forecast, learning velocity, and score estimates";
-        en["LearningIntel_PeakTime"] = "Peak Time";
-        en["LearningIntel_MasteryVelocity"] = "Mastery Velocity";
-        en["LearningIntel_ExamReadiness"] = "Exam Readiness";
-        en["LearningIntel_MemoryHealth"] = "Memory Health";
         en["LearningIntel_AccuracySuffix"] = "accuracy";
         en["LearningIntel_InsufficientData"] = "Insufficient data";
         en["LearningIntel_VelocityFormat"] = "+{0} words/wk ({1} learned, {2} mastered)";
         en["LearningIntel_VelocityZero"] = "+0 words/wk";
         en["LearningIntel_Evaluating"] = "Evaluating";
-        en["LearningIntel_PredictedScoresTitle"] = "Predictive Exam Score Simulator (SM-2 / FSRS)";
         en["LearningIntel_ConfidenceFormat"] = "Confidence: {0}%";
         en["LearningIntel_MasteryFormat"] = "Mastery: {0}%";
         en["LearningIntel_DaysToMilestoneFormat"] = "~{0} days to next milestone";
         en["LearningIntel_MilestoneReached"] = "Target milestone reached";
         // Contextual Help Tips on Screens
-        en["Dashboard_Help_Title"] = "Quick Help: Dashboard";
-        en["Dashboard_Help_Subtitle"] = "Track key metrics and learning health";
-        en["Dashboard_Help_Content"] = "The Dashboard aggregates your streak, today's due cards, retention rate, and CEFR distribution. Click 'Review Now' to immediately begin a spaced repetition session.";
         // Phase 4 Command Center
         en["Dashboard_EmptyTitle"] = "No learning data yet";
         en["Dashboard_EmptyDescription"] = "Add vocabulary in Lexicon Workspace or create a study roadmap to get started.";
@@ -304,6 +207,5 @@ public partial class LocalizationService
         en["Dashboard_PlannerTitle"] = "Daily Study Planner";
         en["Dashboard_PlannerSubtitle"] = "Personalized daily checklist";
         en["Dashboard_PlannerEmpty"] = "No tasks scheduled today. Open planner settings to configure your goal.";
-        en["Error_DbConnection"] = "Failed to connect or query the SQLite database.";
     }
 }

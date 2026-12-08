@@ -189,6 +189,7 @@
                                         <TextBlock Text="{x:Bind Loc.GetString('Dashboard_Streak')}"
                                                    Style="{StaticResource LexoraCaptionTextStyle}" />
                                         <TextBlock Text="{x:Bind ViewModel.StreakDays, Mode=OneWay}"
+                                               Typography.NumeralAlignment="Tabular"
                                                    Style="{StaticResource LexoraTabularHeroNumberStyle}" />
                                     </StackPanel>
                                 </Border>

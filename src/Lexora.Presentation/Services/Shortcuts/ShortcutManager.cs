@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
-using Lexora.Presentation.Views.KnowledgeStudio;
 using Lexora.Presentation.Views.PracticeArena;
 using Microsoft.Extensions.DependencyInjection;
+using Lexora.Presentation.Views.Lexicon;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -80,7 +80,7 @@ public sealed class ShortcutManager : IShortcutManager
             AllowWhenTextInputFocused = true,
             ExecuteAsync = () =>
             {
-                _navigationService.Navigate(typeof(KnowledgeStudioPage));
+                _navigationService.Navigate(typeof(LexiconWorkspacePage));
                 return Task.CompletedTask;
             }
         });
@@ -267,14 +267,17 @@ public sealed class ShortcutManager : IShortcutManager
 
     private void NavigateToKnowledgeStudioTab(string tabTag)
     {
-        if (_navigationService.CurrentPageType == typeof(KnowledgeStudioPage))
+        var mappedTab = string.Equals(tabTag, "Vocabulary", StringComparison.OrdinalIgnoreCase)
+            ? "Dictionary"
+            : tabTag;
+
+        if (_navigationService.CurrentPageType == typeof(LexiconWorkspacePage))
         {
-            // Force navigation with tab parameter so KnowledgeStudioPage switches to the requested tab
-            _navigationService.Navigate(typeof(KnowledgeStudioPage), tabTag, force: true);
+            _navigationService.Navigate(typeof(LexiconWorkspacePage), mappedTab, force: true);
         }
         else
         {
-            _navigationService.Navigate(typeof(KnowledgeStudioPage), tabTag);
+            _navigationService.Navigate(typeof(LexiconWorkspacePage), mappedTab);
         }
     }
 

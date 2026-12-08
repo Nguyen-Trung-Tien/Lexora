@@ -7,7 +7,9 @@ using Lexora.Presentation.Views.Grammar;
 using Lexora.Presentation.Views.Help;
 using Lexora.Presentation.Views.Homophones;
 using Lexora.Presentation.Views.KnowledgeGraph;
-using Lexora.Presentation.Views.KnowledgeStudio;
+using Lexora.Presentation.Views.Lexicon;
+using Lexora.Presentation.Views.MemoryTips;
+using Lexora.Presentation.Views.Phrases;
 using Lexora.Presentation.Views.LearningStorage;
 using Lexora.Presentation.Views.PracticeArena;
 using Lexora.Presentation.Views.Review;
@@ -76,6 +78,7 @@ public sealed partial class CommandPaletteOverlayControl : UserControl
     {
         UpdateLocalizedTexts();
         Visibility = Visibility.Visible;
+        Motion.CompositionMotion.AnimateCommandPaletteOpen(PaletteCard);
         if (App.Current.Services.GetService<IShortcutManager>() is { } sm)
         {
             sm.IsOverlayOpen = true;
@@ -113,12 +116,12 @@ public sealed partial class CommandPaletteOverlayControl : UserControl
         return new List<CommandPaletteDisplayItem>
         {
             new(loc?.GetString("Nav_Dashboard") ?? "Dashboard", loc?.GetString("Search_SmartNav_Dashboard") ?? "", "\uE80F", "Ctrl+1", () => nav?.Navigate(typeof(DashboardPage))),
-            new(loc?.GetString("Nav_Vocabulary") ?? "Vocabulary", loc?.GetString("Search_SmartNav_Vocab") ?? "", "\uE82D", "Ctrl+2", () => nav?.Navigate(typeof(KnowledgeStudioPage), "Vocabulary", force: nav.CurrentPageType == typeof(KnowledgeStudioPage))),
-            new(loc?.GetString("Nav_Homophones") ?? "Homophones", loc?.GetString("Search_SmartNav_Homophones") ?? "", "\uE768", "Ctrl+3", () => nav?.Navigate(typeof(KnowledgeStudioPage), "Homophones", force: nav.CurrentPageType == typeof(KnowledgeStudioPage))),
-            new(loc?.GetString("Nav_KnowledgeGraph") ?? "Knowledge Graph", loc?.GetString("Nav_KnowledgeGraph") ?? "", "\uE81E", "Ctrl+4", () => nav?.Navigate(typeof(KnowledgeStudioPage), "KnowledgeGraph", force: nav.CurrentPageType == typeof(KnowledgeStudioPage))),
-            new(loc?.GetString("Nav_Grammar") ?? "Grammar", loc?.GetString("Search_SmartNav_Grammar") ?? "", "\uE8D2", "Ctrl+5", () => nav?.Navigate(typeof(KnowledgeStudioPage), "Grammar", force: nav.CurrentPageType == typeof(KnowledgeStudioPage))),
-            new(loc?.GetString("Nav_Phrases") ?? "Conversation Phrases", loc?.GetString("Phrases_Subtitle") ?? "", "\uE8BD", "Ctrl+Shift+P", () => nav?.Navigate(typeof(KnowledgeStudioPage), "Phrases", force: nav.CurrentPageType == typeof(KnowledgeStudioPage))),
-            new(loc?.GetString("Nav_MemoryTips") ?? "Memory Tips", loc?.GetString("MemoryTips_Subtitle") ?? "", "\uE8D7", "Ctrl+Shift+M", () => nav?.Navigate(typeof(KnowledgeStudioPage), "MemoryTips", force: nav.CurrentPageType == typeof(KnowledgeStudioPage))),
+            new(loc?.GetString("Nav_Vocabulary") ?? "Vocabulary", loc?.GetString("Search_SmartNav_Vocab") ?? "", "\uE82D", "Ctrl+2", () => nav?.Navigate(typeof(LexiconWorkspacePage), "Dictionary", force: nav.CurrentPageType == typeof(LexiconWorkspacePage))),
+            new(loc?.GetString("Nav_Homophones") ?? "Homophones", loc?.GetString("Search_SmartNav_Homophones") ?? "", "\uE768", "Ctrl+3", () => nav?.Navigate(typeof(LexiconWorkspacePage), "Homophones", force: nav.CurrentPageType == typeof(LexiconWorkspacePage))),
+            new(loc?.GetString("Nav_KnowledgeGraph") ?? "Knowledge Graph", loc?.GetString("Nav_KnowledgeGraph") ?? "", "\uE81E", "Ctrl+4", () => nav?.Navigate(typeof(LexiconWorkspacePage), "KnowledgeGraph", force: nav.CurrentPageType == typeof(LexiconWorkspacePage))),
+            new(loc?.GetString("Nav_Grammar") ?? "Grammar", loc?.GetString("Search_SmartNav_Grammar") ?? "", "\uE8D2", "Ctrl+5", () => nav?.Navigate(typeof(GrammarPage))),
+            new(loc?.GetString("Nav_Phrases") ?? "Conversation Phrases", loc?.GetString("Phrases_Subtitle") ?? "", "\uE8BD", "Ctrl+Shift+P", () => nav?.Navigate(typeof(PhrasesPage))),
+            new(loc?.GetString("Nav_MemoryTips") ?? "Memory Tips", loc?.GetString("MemoryTips_Subtitle") ?? "", "\uE8D7", "Ctrl+Shift+M", () => nav?.Navigate(typeof(MemoryTipsPage))),
             new(loc?.GetString("Nav_Review") ?? "Review", loc?.GetString("Search_SmartNav_Review") ?? "", "\uE895", "Ctrl+6", () => nav?.Navigate(typeof(PracticeArenaPage), "Review", force: nav.CurrentPageType == typeof(PracticeArenaPage))),
             new(loc?.GetString("Nav_Test") ?? "Test", loc?.GetString("Search_SmartNav_Test") ?? "", "\uE765", "Ctrl+7", () => nav?.Navigate(typeof(PracticeArenaPage), "Test", force: nav.CurrentPageType == typeof(PracticeArenaPage))),
             new(loc?.GetString("Nav_LearningStorage") ?? "Learning Storage", loc?.GetString("Search_SmartNav_LearningStorage") ?? "", "\uE81C", "Ctrl+8", () => nav?.Navigate(typeof(LearningStoragePage))),

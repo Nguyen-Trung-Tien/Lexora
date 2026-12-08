@@ -7,7 +7,6 @@ using Lexora.Domain.Common;
 using Lexora.Domain.Enums;
 using Lexora.Presentation.Controls.Shared;
 using Lexora.Presentation.Services;
-using Microsoft.UI.Dispatching;
 
 namespace Lexora.Presentation.ViewModels;
 
@@ -23,8 +22,7 @@ public partial class VocabularyViewModel : ObservableObject, IDisposable
     private readonly IUserPreferencesService _preferencesService;
     private readonly IHomophoneService? _homophoneService;
     private readonly List<string> _knownTerms = new();
-    // Captured on the UI thread so post-await mutations can be safely marshalled back.
-    private readonly DispatcherQueue? _dispatcherQueue;
+    private readonly IDispatcherService? _dispatcherService;
     private CancellationTokenSource? _suggestionsCts;
 
     [ObservableProperty]
@@ -203,7 +201,8 @@ public partial class VocabularyViewModel : ObservableObject, IDisposable
         ILocalizationService localizationService,
         IUserPreferencesService preferencesService,
         ISmartSearchService? smartSearchService = null,
-        IHomophoneService? homophoneService = null)
+        IHomophoneService? homophoneService = null,
+        IDispatcherService? dispatcherService = null)
     {
         _vocabService = vocabService;
         _reviewService = reviewService;
@@ -214,11 +213,11 @@ public partial class VocabularyViewModel : ObservableObject, IDisposable
         _preferencesService = preferencesService;
         _smartSearchService = smartSearchService;
         _homophoneService = homophoneService;
-        // Must be captured on the UI thread (constructor is always called from UI thread).
-        _dispatcherQueue = DispatcherQueue.GetForCurrentThread()
-            ?? App.Current?.UIDispatcherQueue
-            ?? App.Current?.MainWindow?.DispatcherQueue;
+        _dispatcherService = dispatcherService;
     }
+
+    private Task EnsureOnUIThreadAsync()
+        => _dispatcherService?.EnsureOnUIThreadAsync() ?? Task.CompletedTask;
 
     [RelayCommand]
     public async Task InitializeAsync()
@@ -234,7 +233,7 @@ public partial class VocabularyViewModel : ObservableObject, IDisposable
         try
         {
             var units = await _vocabService.GetContextUnitsAsync();
-            await _dispatcherQueue.EnsureOnUIThreadAsync();
+            await EnsureOnUIThreadAsync();
             ContextUnits.Clear();
             foreach (var u in units)
             {
@@ -324,7 +323,7 @@ public partial class VocabularyViewModel : ObservableObject, IDisposable
             if (dto.Id == null)
             {
                 saved = await _vocabService.CreateWordAsync(dto);
-                await _dispatcherQueue.EnsureOnUIThreadAsync();
+                await EnsureOnUIThreadAsync();
                 Words.Insert(0, saved);
                 TotalWordCount++;
                 SelectedWord = saved;
@@ -333,7 +332,7 @@ public partial class VocabularyViewModel : ObservableObject, IDisposable
             else
             {
                 saved = await _vocabService.UpdateWordAsync(dto);
-                await _dispatcherQueue.EnsureOnUIThreadAsync();
+                await EnsureOnUIThreadAsync();
                 int idx = -1;
                 for (int i = 0; i < Words.Count; i++)
                 {
@@ -413,7 +412,7 @@ public partial class VocabularyViewModel : ObservableObject, IDisposable
 
             await _vocabService.DeleteTopicAsync(id);
 
-            await _dispatcherQueue.EnsureOnUIThreadAsync();
+            await EnsureOnUIThreadAsync();
 
             for (int i = ContextUnits.Count - 1; i >= 0; i--)
             {
@@ -499,7 +498,7 @@ public partial class VocabularyViewModel : ObservableObject, IDisposable
             var word = Words.FirstOrDefault(w => w.Id == id);
             string term = word?.Term ?? string.Empty;
 
-            await _dispatcherQueue.EnsureOnUIThreadAsync();
+            await EnsureOnUIThreadAsync();
             if (word != null)
             {
                 Words.Remove(word);
@@ -512,7 +511,7 @@ public partial class VocabularyViewModel : ObservableObject, IDisposable
 
             await _vocabService.DeleteWordAsync(id);
 
-            await _dispatcherQueue.EnsureOnUIThreadAsync();
+            await EnsureOnUIThreadAsync();
             if (!string.IsNullOrEmpty(term))
             {
                 StatusMessage = string.Format(_localizationService.GetString("Vocab_Status_WordDeleted"), term);
@@ -555,7 +554,7 @@ public partial class VocabularyViewModel : ObservableObject, IDisposable
             var word = await _vocabService.GetWordByIdAsync(wordId);
             if (word != null)
             {
-                await _dispatcherQueue.EnsureOnUIThreadAsync();
+                await EnsureOnUIThreadAsync();
                 Words.Insert(0, word);
                 SelectedWord = word;
             }
@@ -594,7 +593,7 @@ public partial class VocabularyViewModel : ObservableObject, IDisposable
             }
             if (ct.IsCancellationRequested) return;
 
-            await _dispatcherQueue.EnsureOnUIThreadAsync();
+            await EnsureOnUIThreadAsync();
             RelatedSuggestions = suggestions;
             HasRelatedSuggestions = suggestions != null && suggestions.TotalSuggestionsCount > 0;
             RelatedHomophoneGroup = matchedHomophone;
@@ -610,7 +609,7 @@ public partial class VocabularyViewModel : ObservableObject, IDisposable
         }
         finally
         {
-            await _dispatcherQueue.EnsureOnUIThreadAsync();
+            await EnsureOnUIThreadAsync();
             IsLoadingSuggestions = false;
         }
     }
@@ -630,7 +629,7 @@ public partial class VocabularyViewModel : ObservableObject, IDisposable
         var word = await _vocabService.GetWordByIdAsync(suggestion.Word.Id);
         if (word != null)
         {
-            await _dispatcherQueue.EnsureOnUIThreadAsync();
+            await EnsureOnUIThreadAsync();
             if (!Words.Any(w => w.Id == word.Id))
             {
                 Words.Insert(0, word);

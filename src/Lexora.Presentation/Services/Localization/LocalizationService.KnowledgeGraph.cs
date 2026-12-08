@@ -80,7 +80,6 @@ public partial class LocalizationService
         vi["KnowledgeGraph_Import_ErrEmpty"] = "Vui lòng nhập nội dung JSON/CSV hoặc chọn tệp để tiếp tục.";
         vi["KnowledgeGraph_Import_ErrNoValid"] = "Không phát hiện được quan hệ ngữ nghĩa nào hợp lệ trong dữ liệu nhập.";
         vi["KnowledgeGraph_SemanticGraph"] = "Mạng lưới ngữ nghĩa";
-        vi["KnowledgeGraph_Help_Title"] = "Trợ giúp: Đồ thị tri thức ngữ nghĩa";
 
         // ==========================================
         // KnowledgeGraph — en-US (English)
@@ -158,6 +157,5 @@ public partial class LocalizationService
         en["KnowledgeGraph_Import_ErrEmpty"] = "Please provide JSON/CSV content or select a file to continue.";
         en["KnowledgeGraph_Import_ErrNoValid"] = "No valid semantic relationships found in the imported data.";
         en["KnowledgeGraph_SemanticGraph"] = "Semantic Knowledge Graph";
-        en["KnowledgeGraph_Help_Title"] = "Quick Help: Knowledge Graph";
     }
 }

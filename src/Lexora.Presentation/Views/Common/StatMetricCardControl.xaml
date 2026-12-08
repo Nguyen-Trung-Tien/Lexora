@@ -49,6 +49,7 @@
             <TextBlock x:Name="ValueTextBlock"
                        Grid.Row="1"
                        Text="{x:Bind FormattedValue, Mode=OneWay}"
+                       Typography.NumeralAlignment="Tabular"
                        Style="{StaticResource LexoraHeroHeaderStyle}"
                        FontSize="24" />
 

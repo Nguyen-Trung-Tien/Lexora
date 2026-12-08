@@ -16,8 +16,8 @@
   <img src="https://img.shields.io/badge/UI-WinUI%203%20Windows%20App%20SDK-0078D4?style=flat-square&logo=windows&logoColor=white" alt="WinUI 3" />
   <img src="https://img.shields.io/badge/Architecture-Clean%20Architecture-107C41?style=flat-square" alt="Clean Architecture" />
   <img src="https://img.shields.io/badge/Database-SQLite%20WAL%20%2F%20EF%20Core%2010-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite" />
-  <img src="https://img.shields.io/badge/Version-1.9.0-0078D4?style=flat-square" alt="Version" />
-  <img src="https://img.shields.io/badge/Tests-647%2F647%20Passed-2EA44F?style=flat-square" alt="Tests" />
+  <img src="https://img.shields.io/badge/Version-2.0.0-0078D4?style=flat-square" alt="Version" />
+  <img src="https://img.shields.io/badge/Tests-700%2F700%20Passed-2EA44F?style=flat-square" alt="Tests" />
   <img src="https://img.shields.io/badge/Installer-Inno%20Setup%206-FF8C00?style=flat-square" alt="Inno Setup" />
   <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License" />
 </p>
@@ -30,13 +30,13 @@
 
 ## 📖 Table of Contents
 
-- [✨ Overview & Core Capabilities](#-overview--core-capabilities)
+- [✨ Overview & 6-Hub Feature Matrix](#-overview--6-hub-feature-matrix)
 - [🏛️ Clean Architecture & System Design](#-clean-architecture--system-design)
-- [🧠 Spaced Repetition Algorithm (SM-2)](#-spaced-repetition-algorithm-sm-2)
+- [🧠 Spaced Repetition Algorithm (SM-2 & FSRS v5)](#-spaced-repetition-algorithm-sm-2--fsrs-v5)
 - [⌨️ Keyboard Shortcuts](#-keyboard-shortcuts)
 - [🚀 Quick Start Guide](#-quick-start-guide)
   - [Prerequisites](#prerequisites)
-  - [Building & Running All Tests](#building--running-all-tests)
+  - [1-Command Verification Gate](#1-command-verification-gate)
   - [Launching the Application](#launching-the-application)
 - [📦 Packaging & Distribution](#-packaging--distribution)
 - [📂 Repository Structure](#-repository-structure)
@@ -46,48 +46,42 @@
 
 ---
 
-## ✨ Overview & Core Capabilities
+## ✨ Overview & 6-Hub Feature Matrix
 
-**Lexora** is an enterprise-grade, offline-first personal English learning platform engineered specifically for Windows desktop environments. Combining cognitive science (the Ebbinghaus forgetting curve, Piotr Woźniak's SuperMemo SM-2 algorithm, and FSRS v5) with Windows 11 Fluent Design, Lexora empowers learners to master English vocabulary and grammar with measurable, long-term retention.
+**Lexora v2.0.0** is an enterprise-grade, offline-first personal English learning platform engineered specifically for Windows 11/10 desktop environments. Combining cognitive science (the Ebbinghaus forgetting curve, SuperMemo SM-2, and FSRS v5) with a streamlined **6-Hub Fluent 2 Workspace**, Lexora empowers learners to master TOEIC, IELTS, and VSTEP vocabulary and grammar with measurable long-term retention.
 
-### 🌟 Feature Matrix
+### 🌟 6-Hub Workspace Architecture
 
-| Module | Feature | Technical Highlights |
+| Hub | Scope & Views | Key Capabilities |
 | :--- | :--- | :--- |
-| 🧠 **SRS Engine** | **Dual SM-2 & FSRS v5 Repetition** | Mathematically bounded Ease Factor ($EF \ge 1.3$), FSRS 3D memory modeling ($S, D, R$), automatic review queues, and daily streak tracking. |
-| 📚 **Vocabulary** | **Rich Multi-Meaning Dictionary** | Comprehensive word entries with CEFR levels (A1–C2), POS categorization, UK/US IPA phonetics, contextual examples, and exam tags (TOEIC, VSTEP, IELTS). |
-| 🎙️ **Listening Lab** | **Pronunciation & Listening Lab** | Audio Dictation with Levenshtein scoring, Minimal Pairs phoneme ear-training, articulatory mouth-position guides, and UK vs US accent comparison. |
-| 📦 **Learning Storage** | **Targeted Storage Vault** | Specialized repository (`LearningStoragePage`) for targeted vocabulary and grammar items with custom addition reasons and learning statuses. |
-| 🔊 **Audio** | **Native Pronunciation Caching** | Offline-cached English audio with automatic local storage fallback, thread-safe background playback, and input path traversal sanitization. |
-| 📝 **Practice** | **Interactive 4-Mode Quiz Simulator** | 4 customizable modes: *Word-to-Meaning*, *Meaning-to-Word*, *Fill-in-the-Blank*, and *Multiple Choice* with authentic POS-matched distractors. |
-| 💡 **Learning Intelligence** | **Cognitive Memory & At-Risk Analytics** | Ebbinghaus Retrievability modeling ($R = e^{-t/S}$), at-risk vocabulary detector, 7-day cognitive load forecast, and circadian retention analysis. |
-| ⚡ **Smart Review** | **High-Yield Adaptive Review Presets** | Instant queue filters for High-Yield items, Stale Memory ($R < 70\%$), Weakest CEFR Tiers, and Cram Sessions with real-time memory stability metrics. |
-| 🎯 **Adaptive Testing** | **Computerized Adaptive Testing (CAT)** | Real-time question difficulty recalibration dynamically adjusting to user accuracy, dynamic CEFR scoring, and session crash recovery. |
-| 📅 **Study Planner** | **Daily Curriculum & Pacing Manager** | Interactive daily task checklist (new words, reviews, quizzes, grammar), target pacing indicators, streak protection, and offline JSON persistence. |
-| 🕸️ **Knowledge Graph** | **Interactive Semantic Vocabulary Network** | Semantic graph traversal across Synonyms, Antonyms, Topics, and CEFR tiers with dynamic node pivoting, instant preview flyout, and native audio. |
-| 🩺 **Data Health Center** | **SQLite Diagnostics & Self-Healing** | PRAGMA integrity check, WAL/SHM maintenance, orphan record cleanup, database vacuuming, and pronunciation audio cache management. |
-| 📐 **Grammar** | **Structured Grammar Engine** | Structural formula highlighting, in-depth bilingual explanations (Vietnamese & English), and prominent *Common Mistakes* guidance. |
-| 💬 **Phrases** | **Conversation Phrases & Dialogues** | Real-world situational dialogues, register tags (Formal / Neutral / Casual), audio playback, and inline phrase editor. |
-| 💡 **Memory Tips** | **Mnemonics & Exam Strategies** | Curated memory hooks, root/affix breakdowns, and TOEIC/IELTS/VSTEP exam strategies with full CRUD and bilingual filtering. |
-| 🗺️ **Roadmap** | **Adaptive Learning Pathways** | Goal-driven TOEIC/IELTS/VSTEP study tracks, milestone unlocking, and dynamic SM-2 Ease Factor calibration. |
-| 📊 **Analytics** | **Dashboard & Activity Heatmap** | GitHub-style 365-day review activity heatmap, streak counters, CEFR level distribution charts, and exam score predictions. |
-| 🔄 **Data & Sync** | **Robust Import / Export & Backup** | High-throughput RFC-4180 multiline CSV, JSON, and Anki TSV exchange, 20MB payload ceiling, and 16-byte header verified database backup/restore. |
-| 📋 **Release Notes** | **Offline In-App Release Notes Log** | Native Fluent 2 Markdown viewer (`ReleaseNotesLogDialog`) with SemVer sorting and automatic Dark/Light theme adaptation. |
-| 🚀 **Updates** | **Production Software Updates** | Automatic background check via GitHub Releases API, pre-update SQLite safety snapshots, and Inno Setup silent install handoff. |
-| 🎨 **Design** | **Windows 11 Fluent Design** | Modern Mica backdrop, adaptive Light/Dark theme switching, responsive layouts, 250ms debounced search, and zero UI thread stalls. |
+| 🎯 **Hub 1 — Command Center** | `DashboardPage` | Asymmetric `7:5` Bento Grid, 365-day activity heatmap, streak counters (`tabular-nums`), 7/14-day workload forecast, and **Closed-Loop Learning Engine** At-Risk queue. |
+| 📚 **Hub 2 — Lexicon Workspace** | `LexiconWorkspacePage` (`Dictionary`, `KnowledgeGraph`, `LearningStorage`, `Homophones`) | Unified `SelectorBar` hosting `38:62` Master-Detail Dictionary, Semantic Knowledge Graph, Custom Notebooks, Sound-Alike Clusters, RFC-4180 CSV/JSON/Anki import (20 MB limit), and `FileSystemGuard`. |
+| 🧠 **Hub 3 — SRS & Smart Review** | `ReviewPage` (Focus Mode) | Dual **SM-2 & FSRS v5** scheduling, distraction-free Focus Mode (`200ms` sidebar collapse), 3D Composition flashcard flip (`260ms` Spring), undo stack (`Ctrl+Z`), and Speed Blitz. |
+| 📝 **Hub 4 — Practice Arena** | `PracticeArenaPage` (`Review`, `Test`, `ListeningLab`) | 4-Mode Quiz, CAT Adaptive Testing, **Exam Simulation** with checkpoint recovery, and **Listening Lab** (`0.75x–1.25x` presets, **A-B Loop**, Levenshtein dictation diff). |
+| 📐 **Hub 5 — Grammar & Context** | `GrammarPage`, `PhrasesPage`, `MemoryTipsPage` | Bilingual structural formulas, common mistake callouts, situational dialogues, and exam mnemonics that emit `LearningSignal`s on mistakes. |
+| 🗺️ **Hub 6 — Roadmap & System** | `RoadmapPage`, `SettingsPage`, `HelpPage` | Adaptive TOEIC/IELTS/VSTEP serpentine Bézier pathways, Data Health Center, SQLite WAL online backup/restore (16-byte header check), `DpapiSecretStore`, Release Notes, and GitHub Auto-Update. |
+
+### 🚀 v2.0 Platform & Engineering Highlights
+
+| Capability | Technical Highlights |
+| :--- | :--- |
+| ✨ **Progressive Boot Splash** | Borderless `480 × 300` Mica `SplashWindow` with pre-read theme preferences (zero white flash), `IProgress<BootProgress>` stages, and `180ms` cross-fade into `MainWindow`. |
+| 🎞️ **60fps Composition Motion** | Centralized `MotionTokens` & `CompositionMotion` running on the WinUI 3 Composition thread (Hub transitions, Bento stagger, 3D flip, Connected Animation, Spring press, Shimmer), respecting `UISettings.AnimationsEnabled`. |
+| ⚡ **Command Palette & Single-Instance** | Global `Ctrl+K` Command Palette (`CommandSearchService`) + OS-level Single-Instance Lock (`AppInstance` + named Mutex) restoring the active window cleanly. |
+| 🔒 **Supply Chain & i18n Parity** | Central Package Management (`Directory.Packages.props`), `NuGetAudit` CVE checks, `TreatWarningsAsErrors=true`, `IErrorMessageLocalizer`, and 1,708 synchronized `vi-VN` ↔ `en-US` keys. |
 
 ---
 
 ## 🏛️ Clean Architecture & System Design
 
-Lexora enforces strict architectural boundaries following **Clean Architecture** and **Domain-Driven Design (DDD)**:
+Lexora enforces strict architectural boundaries following **Clean Architecture** and **Domain-Driven Design (DDD)** (verified automatically by both `lint_architecture.ps1` and Reflection-based `CleanArchitectureBoundaryTests`):
 
 ```mermaid
 graph TD
-    UI["Lexora.Presentation<br/>(WinUI 3 / Windows App SDK / MVVM)"]
-    APP["Lexora.Application<br/>(Use Cases / DTOs / SM-2 Engine)"]
-    DOM["Lexora.Domain<br/>(Entities / Value Objects / Contracts)"]
-    INFRA["Lexora.Infrastructure<br/>(EF Core 10 / SQLite WAL / Caches)"]
+    UI["Lexora.Presentation<br/>(WinUI 3 / Windows App SDK / MVVM / Composition Motion)"]
+    APP["Lexora.Application<br/>(Use Cases / DTOs / SM-2 & FSRS v5 / Closed-Loop Engine)"]
+    DOM["Lexora.Domain<br/>(Entities / Value Objects / Enums / AppError / Contracts)"]
+    INFRA["Lexora.Infrastructure<br/>(EF Core 10 / SQLite WAL / DPAPI / Backups)"]
 
     UI -->|Consumes Use Cases & DTOs| APP
     UI -.->|Wires DI Container| INFRA
@@ -99,44 +93,39 @@ graph TD
 ### Layer Responsibility Matrix
 
 1. **`Lexora.Domain`** (`net10.0`):
-   - Pure domain models: `Word`, `WordMeaning`, `ExampleSentence`, `Topic`, `ExamTag`, `ReviewCard`, `StudySession`, `StudyLog`, `GrammarRule`, `GrammarExample`, `UserStreak`.
-   - Domain enums: `PartOfSpeech`, `CefrLevel`, `ExamType`, `LearningStatus`, `ReviewRating`, `TestType`.
-   - Zero third-party ORM or UI dependencies.
+   - Pure domain models: `Word`, `WordMeaning`, `ExampleSentence`, `Topic`, `ExamTag`, `ReviewCard`, `StudySession`, `StudyLog`, `GrammarRule`, `GrammarExample`, `UserStreak`, `StudyRoadmap`, `LearningSignal`, `ItemCalibration`.
+   - `Result<T, AppError>` and standardized `ErrorCodes`.
+   - Zero ORM, SQLite, or UI framework dependencies.
 
 2. **`Lexora.Application`** (`net10.0`):
-   - SuperMemo SM-2 engine (`Sm2SpacedRepetitionEngine`) calculating next review schedules and streak progressions.
-   - Application contracts & implementations: `VocabularyService`, `ReviewService`, `StatisticsService`, `GrammarService`, `TestService`, `ExportImportService`.
-   - Thread-safe, atomic single-commit business transactions.
+   - Dual **SM-2** (`Sm2SpacedRepetitionEngine`) and **FSRS v5** (`FsrsSpacedRepetitionEngine`) schedulers, `ClosedLoopService`, `CommandSearchService`, `AudioPlaybackState`, and CAT Adaptive Quiz services.
+   - Thread-safe, atomic single-commit business transactions via `IUnitOfWork`.
 
 3. **`Lexora.Infrastructure`** (`net10.0`):
-   - EF Core 10 with SQLite in WAL mode (`LexoraDbContext`).
-   - Repository pattern & Unit of Work implementation with entity tracking conflict resolution.
-   - Safe audio caching (`LocalAudioStorageService`) with strict path traversal defenses.
-   - Database backup/restore engine (`DatabaseBackupService`) with 16-byte SQLite header validation and connection pool flushing.
+   - EF Core 10 with SQLite WAL mode (`LexoraDbContext`), `SqlitePragmaConnectionInterceptor`, and non-destructive `VersionedSqliteMigrator` with `PRAGMA quick_check` pre-migration `.bak` snapshots.
+   - Security hardening: `FileSystemGuard` (path traversal defense, 20 MB import ceiling, 16-byte SQLite header check) and `DpapiSecretStore`.
 
 4. **`Lexora.Presentation`** (`net10.0-windows10.0.26100.0`):
-   - Windows App SDK / WinUI 3 desktop application.
-   - MVVM powered by `CommunityToolkit.Mvvm` (C# 13 partial properties, command bindings).
-   - Responsive layouts (`UniformGridLayout`, adaptive dialogs with top-docked `InfoBar` validation).
-   - Dynamic theme switching (`ThemeService`) and runtime bilingual localization (`vi-VN` & `en-US`).
+   - WinUI 3 / Windows App SDK desktop client with `MicaBackdrop (BaseAlt)` and Deep Slate Mica + Academic Cobalt design tokens.
+   - MVVM powered by `CommunityToolkit.Mvvm` (C# 13 partial properties) with isolated DI scopes per page (`IScopedPage`).
+   - Dynamic theme switching (`ThemeService`) and real-time bilingual localization (`vi-VN` ↔ `en-US`).
 
 > [!IMPORTANT]
-> The Presentation layer (ViewModels and Views) **MUST NEVER** directly execute EF Core queries or reference `LexoraDbContext`. All interactions flow through Application service abstractions.
+> The Presentation layer (Views and ViewModels) **MUST NEVER** directly execute EF Core queries or reference `LexoraDbContext`. All interactions flow through Application service abstractions.
 
 ---
 
-## 🧠 Spaced Repetition Algorithm (SM-2)
+## 🧠 Spaced Repetition Algorithm (SM-2 & FSRS v5)
 
-Lexora utilizes a mathematically verified implementation of the **SuperMemo SM-2** spaced repetition model:
+Lexora supports both **SuperMemo SM-2** and **FSRS v5** scheduling engines:
 
-$$EF' = \max\left(1.3,\; EF + \left(0.1 - (5 - q) \cdot (0.08 + (5 - q) \cdot 0.02)\right)\right)$$
+$$EF' = \max\left(1.3,\; EF + \left(0.1 - (4 - q) \cdot (0.08 + (4 - q) \cdot 0.02)\right)\right)$$
 
-$$Interval(n) = \begin{cases} 1 \text{ day}, & n = 1 \\ 6 \text{ days}, & n = 2 \\ \text{Round}(Interval(n - 1) \cdot EF'), & n > 2 \end{cases}$$
+$$Interval(n) = \begin{cases} 1 \text{ day}, & n = 1 \\ 6 \text{ days}, & n = 2 \\ \lceil Interval(n - 1) \cdot EF' \rceil, & n > 2 \end{cases}$$
 
-- **Ratings ($q$)**: Mapped to *Again (1)*, *Hard (2)*, *Good (4)*, *Easy (5)*.
-- **Ease Factor Floor**: Guaranteed $EF \ge 1.3$ to prevent cards from falling into inescapable review traps ("Ease Hell").
-- **Lapse Reset**: Rating a card as *Again* resets repetitions to $0$, schedules the next review for tomorrow ($1$ day), increments lapses, and marks status as `Learning`.
-- **Streak Preservation**: Daily active reviews automatically log `StudyLog` entries and update consecutive learning streaks.
+- **Rating Scale**: *Again (`0`/`1`)*, *Hard (`2`)*, *Good (`3`)*, *Easy (`4`)*.
+- **Ease Factor Floor**: Guaranteed $EF \ge 1.3$ to prevent cards from falling into inescapable review traps.
+- **Lapse Reset & Closed-Loop Signals**: Rating *Again* resets repetitions to `0`, schedules the next review for `1` day, and emits `LearningSignal`s for targeted remediation.
 
 ---
 
@@ -144,28 +133,33 @@ $$Interval(n) = \begin{cases} 1 \text{ day}, & n = 1 \\ 6 \text{ days}, & n = 2 
 
 | Shortcut | Action | Scope |
 | :--- | :--- | :--- |
-| <kbd>Ctrl</kbd> + <kbd>1</kbd> | Navigate to **Dashboard** | Global |
-| <kbd>Ctrl</kbd> + <kbd>2</kbd> | Navigate to **Vocabulary** | Global |
-| <kbd>Ctrl</kbd> + <kbd>3</kbd> | Navigate to **Homophones** | Global |
-| <kbd>Ctrl</kbd> + <kbd>4</kbd> | Navigate to **Knowledge Graph** | Global |
-| <kbd>Ctrl</kbd> + <kbd>5</kbd> | Navigate to **Grammar** | Global |
-| <kbd>Ctrl</kbd> + <kbd>6</kbd> | Navigate to **Spaced Review** | Global |
-| <kbd>Ctrl</kbd> + <kbd>7</kbd> | Navigate to **Practice & Test** | Global |
-| <kbd>Ctrl</kbd> + <kbd>8</kbd> | Navigate to **Learning Storage** | Global |
-| <kbd>Ctrl</kbd> + <kbd>9</kbd> | Navigate to **Roadmap** | Global |
-| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> | Navigate to **Conversation Phrases** | Global |
-| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd> | Navigate to **Memory Tips** | Global |
-| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd> | Open **Pronunciation & Listening Lab** | Global |
-| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd> | Open **Smart / Urgent Review** | Global |
+| <kbd>Ctrl</kbd> + <kbd>1</kbd> | Navigate to **Hub 1: Command Center** | Global |
+| <kbd>Ctrl</kbd> + <kbd>2</kbd> | Navigate to **Hub 2: Lexicon Workspace** | Global |
+| <kbd>Ctrl</kbd> + <kbd>3</kbd> | Navigate to **Hub 3: SRS & Smart Review** | Global |
+| <kbd>Ctrl</kbd> + <kbd>4</kbd> | Navigate to **Hub 4: Practice Arena** | Global |
+| <kbd>Ctrl</kbd> + <kbd>5</kbd> | Navigate to **Hub 5: Grammar & Context** | Global |
+| <kbd>Ctrl</kbd> + <kbd>6</kbd> | Navigate to **Hub 6: Roadmap & System** | Global |
+| <kbd>Ctrl</kbd> + <kbd>K</kbd> / <kbd>Ctrl</kbd> + <kbd>F</kbd> | Open **Global Command Palette** | Global |
 | <kbd>Ctrl</kbd> + <kbd>T</kbd> | Toggle **Light / Dark Theme** | Global |
-| <kbd>F1</kbd> | Navigate to **Help & Guide** | Global |
-| <kbd>Ctrl</kbd> + <kbd>K</kbd> / <kbd>Ctrl</kbd> + <kbd>F</kbd> | Focus Global Search Box | Global |
-| <kbd>Ctrl</kbd> + <kbd>N</kbd> | Add New Word / Grammar Rule | Vocabulary & Grammar Pages |
-| <kbd>Ctrl</kbd> + <kbd>E</kbd> | Edit Selected Word / Rule | Vocabulary & Grammar Pages |
-| <kbd>Delete</kbd> | Delete Selected Entry (with confirmation) | Vocabulary & Grammar Pages |
-| <kbd>Ctrl</kbd> + <kbd>P</kbd> | Start Grammar Practice Mode | Grammar Page |
-| <kbd>Space</kbd> | Flip Flashcard to reveal Answer | Review Session |
-| <kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> / <kbd>4</kbd> | Rate Card (*Again*, *Hard*, *Good*, *Easy*) | Review Session |
+| <kbd>F1</kbd> / <kbd>Ctrl</kbd> + <kbd>H</kbd> | Open **Help & Guide** | Global |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd> | Open **Pronunciation & Listening Lab** | Global |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd> | Start **Spaced Review Session** | Global |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> | Open **Conversation Phrases** | Global |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>M</kbd> | Open **Memory Tips** | Global |
+| <kbd>Esc</kbd> | Close Active Overlay / Dialog | Global |
+| <kbd>F5</kbd> | Refresh Active Hub Data | Dashboard / Lexicon |
+| <kbd>Ctrl</kbd> + <kbd>N</kbd> | Add New Entry | Lexicon / Grammar / Homophones / Memory Tips |
+| <kbd>Ctrl</kbd> + <kbd>E</kbd> | Edit Selected Entry | Lexicon / Grammar |
+| <kbd>Delete</kbd> / <kbd>Ctrl</kbd> + <kbd>D</kbd> | Delete Selected Entry | Lexicon / Grammar |
+| <kbd>Ctrl</kbd> + <kbd>I</kbd> | Open **Smart Import** | Lexicon |
+| <kbd>Ctrl</kbd> + <kbd>P</kbd> | Start **Grammar Practice Mode** | Grammar Hub |
+| <kbd>Space</kbd> / <kbd>Enter</kbd> | Flip Flashcard / Submit | Review & Practice Arena |
+| <kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> / <kbd>4</kbd> *(or NumPad)* | Rate Card (*Again*, *Hard*, *Good*, *Easy*) | Review Hub |
+| <kbd>1</kbd>–<kbd>4</kbd> or <kbd>A</kbd>–<kbd>D</kbd> | Select Multiple-Choice Option | Practice Arena |
+| <kbd>Ctrl</kbd> + <kbd>Z</kbd> | Undo Last Card Rating | Review Hub |
+| <kbd>U</kbd> / <kbd>Alt</kbd> + <kbd>U</kbd> | Play UK Pronunciation | Review Hub |
+| <kbd>S</kbd> / <kbd>Alt</kbd> + <kbd>S</kbd> | Play US Pronunciation | Review Hub |
+| <kbd>R</kbd> | Toggle Hint | Review Hub |
 
 ---
 
@@ -175,46 +169,43 @@ $$Interval(n) = \begin{cases} 1 \text{ day}, & n = 1 \\ 6 \text{ days}, & n = 2 
 
 - **OS**: Windows 10 (Version 1809+, Build 17763) or Windows 11 (Recommended).
 - **SDK**: [.NET 10 SDK (v10.0+)](https://dotnet.microsoft.com/download/dotnet/10.0).
-- **Tooling**: Visual Studio 2026 / Visual Studio 2022 (v17.10+) or VS Code with C# Dev Kit.
+- **Tooling**: Visual Studio 2022 (v17.10+) / VS Code with C# Dev Kit.
 - **Installer Compiler** *(Optional)*: [Inno Setup 6](https://jrsoftware.org/isdl.php).
 
-### Building & Running All Tests
+### 1-Command Verification Gate
 
 ```powershell
 # 1. Clone repository
 git clone https://github.com/Nguyen-Trung-Tien/Lexora.git
 cd Lexora
 
-# 2. Build entire solution (must finish with 0 errors and 0 warnings)
-dotnet build Lexora.slnx
-
-# 3. Run all unit and integration tests (647 tests)
-dotnet test Lexora.slnx
+# 2. Run full verification gate (0-warning build, NuGet CVE audit, i18n parity, Clean Architecture lint, all 700 tests)
+powershell -ExecutionPolicy Bypass -File ./scripts/verify.ps1
 ```
 
 ### Launching the Application
 
 ```powershell
-# Launch WinUI 3 desktop application
-dotnet run --project src/Lexora.Presentation/Lexora.Presentation.csproj
+# 1-command preflight + build + launch WinUI 3 desktop app
+powershell -ExecutionPolicy Bypass -File ./scripts/dev.ps1
 ```
 
 ---
 
 ## 📦 Packaging & Distribution
 
-Lexora provides an automated build and packaging pipeline using **Inno Setup 6** for generating a standalone, self-contained Windows installer:
+Lexora provides an automated build and packaging pipeline using **Inno Setup 6** for generating a standalone, self-contained Windows x64 installer:
 
 ```powershell
-# Run automated packaging pipeline (Tests -> Self-contained x64 publish -> Inno Setup compilation)
-powershell -ExecutionPolicy Bypass -File ./build-installer.ps1 -Version "1.9.0"
+# Run automated packaging pipeline (Tests -> Self-contained win-x64 publish -> Inno Setup 6 compilation)
+powershell -ExecutionPolicy Bypass -File ./build-installer.ps1 -Version "2.0.0"
 ```
 
 ### Installer Characteristics
-- **Output Artifact**: `publish/installer/Lexora-Setup-v1.9.0.exe` (~73 MB).
+- **Output Artifact**: `publish/installer/Lexora-Setup-v2.0.0.exe` (`77.86 MB`).
 - **Self-Contained Deployment**: Includes .NET 10 runtime and Windows App SDK binaries; runs out-of-the-box without requiring runtime installations on client machines.
-- **User Data Retention**: Upgrading or uninstalling prompts users to preserve their study progress and SQLite database (`%LocalAppData%\Lexora\data\lexora.db`).
-- **Silent Deployment**: Supports `/SILENT` and `/VERYSILENT` command-line switches for enterprise rollout.
+- **User Data Retention**: Upgrading or uninstalling preserves study progress and the SQLite database (`%LocalAppData%\Lexora\data\lexora.db`).
+- **Silent Deployment**: Supports `/SILENT` and `/VERYSILENT` command-line switches.
 
 ---
 
@@ -222,41 +213,29 @@ powershell -ExecutionPolicy Bypass -File ./build-installer.ps1 -Version "1.9.0"
 
 ```text
 Lexora/
-├── assets/                         # Vector & high-res brand identity assets
-│   ├── brand/                      # App icons, SVG logos, desktop mockup, brand guide
-│   └── vocabularies/               # Seed vocabulary and grammar collections
-├── docs/                           # Comprehensive technical documentation library
-│   ├── README.md                   # Central documentation portal
-│   ├── user_guide.md               # End-user manual & learning guide
-│   ├── architecture.md             # Clean Architecture & data flow diagrams
-│   ├── api_and_services.md         # Application services & DTO API reference
-│   ├── database_schema.md          # SQLite schema, ERD, indexes & cascades
-│   ├── spaced_repetition.md        # SM-2 & FSRS v5 mathematical models & worked proofs
-│   ├── testing_and_qa.md           # 390-test taxonomy & QA checklists
-│   ├── installer_and_distribution.md # Packaging & Inno Setup specification
-│   └── contributing.md             # Contribution guide & Git workflow
-├── .agents/                        # AI Agent Workspaces, Personas, Rules & Skills
-│   ├── hooks.json                  # Lifecycle validation hooks
-│   ├── personas/                   # Domain specialized agent personas
-│   ├── rules/                      # Modular repository rules & invariants (01-08)
-│   └── skills/                     # Standardized, executable agent skills
-├── changelog/                      # Keep-a-Changelog unreleased & archive fragments
-├── release-notes/                  # User-facing Markdown release notes per version
-├── installer/                      # Inno Setup compiler scripts
-│   └── LexoraSetup.iss             # Inno Setup 6 configuration script
-├── publish/                        # Generated build artifacts & installers
+├── .agents/                        # AI Agent rules (01-08), personas, and executable skills
+├── .github/workflows/              # CI/CD pipelines (agent-quality-gate.yml, changelog-enforcer.yml)
+├── assets/                         # Brand logos, icons, and seed vocabulary/grammar data
+├── changelog/                      # Keep-a-Changelog unreleased & archived fragments
+├── docs/                           # v2.0 specifications (00-07), ADRs, and reference manuals
+│   └── adr/                        # Architecture Decision Records (ADR-0001..0007)
+├── installer/                      # Inno Setup 6 compiler script (LexoraSetup.iss) & wizard branding
+├── release-notes/                  # User-facing Markdown release notes (v1.7.0..v2.0.0)
+├── scripts/                        # 1-command developer & CI scripts (dev.ps1, verify.ps1, preflight.ps1)
 ├── src/
-│   ├── Lexora.Domain/              # Pure business entities, enums, repository contracts
-│   ├── Lexora.Application/         # SM-2 & FSRS v5 engine, service implementations, DTOs
-│   ├── Lexora.Infrastructure/      # EF Core 10, SQLite, caching, backup & update engines
-│   └── Lexora.Presentation/        # WinUI 3 Fluent UI, MVVM ViewModels, Pages, Dialogs
+│   ├── Lexora.Domain/              # Pure business entities, enums, AppError, repository contracts
+│   ├── Lexora.Application/         # SM-2 & FSRS v5, Closed-Loop, AudioPlaybackState, DTOs, services
+│   ├── Lexora.Infrastructure/      # EF Core 10, SQLite WAL, VersionedSqliteMigrator, DPAPI, backups
+│   └── Lexora.Presentation/        # WinUI 3 6-Hub UI, SplashWindow, Motion/ Composition engine, ViewModels
 ├── tests/
-│   ├── Lexora.Tests.Unit/          # 540 Unit tests (SM-2, FSRS, Listening Lab, CAT, Roadmap, MemoryTips, Phrases, DTOs, Services)
-│   └── Lexora.Tests.Integration/   # 77 Integration tests (EF Core SQLite in-memory, Repositories)
+│   ├── Lexora.Tests.Unit/          # 614 Unit tests (SM-2, FSRS, Closed-Loop, Audio, ViewModels, Architecture)
+│   └── Lexora.Tests.Integration/   # 86 Integration tests (SQLite WAL concurrency, v1.9->v2.0 migration, CRUD)
 ├── AGENTS.md                       # Developer & AI Agent development guidelines
-├── PROGRESS.md                     # Comprehensive phase completion tracking
-├── build-installer.ps1             # Automated packaging & installer script
-├── build-release.ps1               # Automated release publish script
+├── CHANGELOG.md                    # Version changelog history
+├── Directory.Build.props           # Global solution version (2.0.0), TreatWarningsAsErrors & NuGetAudit
+├── Directory.Packages.props        # Central Package Management (CPM)
+├── PROGRESS.md                     # Development & optimization benchmark log
+├── build-installer.ps1             # Automated self-contained x64 packaging script
 └── Lexora.slnx                     # Visual Studio solution file
 ```
 
@@ -264,12 +243,23 @@ Lexora/
 
 ## 📚 Documentation Library
 
-Explore our in-depth documentation guides:
+### Lexora v2.0 Specifications & ADRs
+- 🗺️ [**00 — Overview & Docs Index**](docs/00-overview.md)
+- 📋 [**01 — Product Requirements**](docs/01-product-requirements.md)
+- 🧠 [**02 — Domain & Closed-Loop Learning**](docs/02-domain-and-closed-loop.md)
+- 🏛️ [**03 — Architecture & Security**](docs/03-architecture-and-security.md)
+- 🗄️ [**04 — Database & Zero-Data-Loss Migration**](docs/04-database-and-migration.md)
+- 🎨 [**05 — Design System & Fluent 2 UI Spec**](docs/05-design-system-ui-spec.md)
+- 📐 [**06 — Page-by-Page Blueprint (6 Hubs)**](docs/06-page-by-page-blueprint.md)
+- 🚀 [**07 — Roadmap & Quality Gates**](docs/07-roadmap-and-quality-gates.md)
+- 📜 [**Architecture Decision Records (ADR-0001..0007)**](docs/adr/ADR-0001-clean-architecture-dotnet10.md)
+
+### Reference Manuals
 - 📖 [**User Guide & Learning Manual**](docs/user_guide.md)
-- 🏛️ [**Architecture & System Design**](docs/architecture.md)
+- 🏗️ [**Architecture & System Design**](docs/architecture.md)
 - 🔌 [**Application Services & API Reference**](docs/api_and_services.md)
-- 🗄️ [**Database Schema & Persistence**](docs/database_schema.md)
-- 🧠 [**Spaced Repetition (SM-2) Specifications**](docs/spaced_repetition.md)
+- 💾 [**Database Schema & Persistence**](docs/database_schema.md)
+- 🔁 [**Spaced Repetition (SM-2) Specifications**](docs/spaced_repetition.md)
 - 🧪 [**Testing & Quality Assurance Guide**](docs/testing_and_qa.md)
 - 📦 [**Installer & Distribution Guide**](docs/installer_and_distribution.md)
 - 🤝 [**Contributing Guidelines**](docs/contributing.md)
@@ -292,6 +282,6 @@ All contributors and autonomous agents must follow the repository invariants:
 
 ## 🤝 Contributing & License
 
-Contributions are welcome! Please read [CONTRIBUTING.md](docs/contributing.md) and submit pull requests to our GitHub repository.
+Contributions are welcome! Please read [Contributing Guidelines](docs/contributing.md) and submit pull requests to our GitHub repository.
 
 Developed by **Lexora Team**. Distributed under the [MIT License](https://opensource.org/licenses/MIT).

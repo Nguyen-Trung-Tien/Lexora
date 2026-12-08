@@ -276,6 +276,7 @@
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10"
                                       Visibility="{x:Bind ViewModel.IsSpeedBlitzActive, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                                     <TextBlock Text="{x:Bind ViewModel.BlitzTimerText, Mode=OneWay}"
+                                               Typography.NumeralAlignment="Tabular"
                                                FontSize="12" FontWeight="Bold"
                                                Foreground="{ThemeResource SystemFillColorCautionBrush}" VerticalAlignment="Center" />
                                     <ProgressBar Grid.Column="1" Value="{x:Bind ViewModel.BlitzProgressPercent, Mode=OneWay}" Maximum="100"

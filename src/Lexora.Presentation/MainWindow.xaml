@@ -14,33 +14,14 @@
         <MicaBackdrop Kind="BaseAlt" />
     </Window.SystemBackdrop>
 
-    <Grid x:Name="WindowRootGrid" KeyboardAcceleratorPlacementMode="Hidden" UseLayoutRounding="True">
-        <!-- Storyboard for Smooth Main Shell Reveal -->
+    <Grid x:Name="WindowRootGrid" Opacity="0" KeyboardAcceleratorPlacementMode="Hidden" UseLayoutRounding="True">
         <Grid.Resources>
             <Storyboard x:Name="MainEntranceStoryboard">
                 <DoubleAnimation
-                    Storyboard.TargetName="MainContentGrid"
+                    Storyboard.TargetName="WindowRootGrid"
                     Storyboard.TargetProperty="Opacity"
                     From="0.0" To="1.0"
-                    Duration="0:0:0.25">
-                    <DoubleAnimation.EasingFunction>
-                        <CubicEase EasingMode="EaseOut" />
-                    </DoubleAnimation.EasingFunction>
-                </DoubleAnimation>
-                <DoubleAnimation
-                    Storyboard.TargetName="MainContentScale"
-                    Storyboard.TargetProperty="ScaleX"
-                    From="0.99" To="1.0"
-                    Duration="0:0:0.25">
-                    <DoubleAnimation.EasingFunction>
-                        <CubicEase EasingMode="EaseOut" />
-                    </DoubleAnimation.EasingFunction>
-                </DoubleAnimation>
-                <DoubleAnimation
-                    Storyboard.TargetName="MainContentScale"
-                    Storyboard.TargetProperty="ScaleY"
-                    From="0.99" To="1.0"
-                    Duration="0:0:0.25">
+                    Duration="0:0:0.18">
                     <DoubleAnimation.EasingFunction>
                         <CubicEase EasingMode="EaseOut" />
                     </DoubleAnimation.EasingFunction>
@@ -122,16 +103,9 @@
             </Button>
         </Grid>
 
-        <!-- Main Application Shell (starts hidden with subtle scale) -->
-        <Grid x:Name="MainContentGrid" Grid.Row="1" Opacity="0">
-            <Grid.RenderTransform>
-                <ScaleTransform x:Name="MainContentScale" CenterX="600" CenterY="400" ScaleX="0.99" ScaleY="0.99" />
-            </Grid.RenderTransform>
-
+        <!-- Main Application Shell -->
+        <Grid x:Name="MainContentGrid" Grid.Row="1">
             <Frame x:Name="RootFrame" />
         </Grid>
-
-        <!-- Splash Screen Startup Animation Overlay (Full Window Coverage) -->
-        <common:SplashScreenOverlay x:Name="SplashOverlay" Grid.Row="0" Grid.RowSpan="2" Canvas.ZIndex="100" />
     </Grid>
 </Window>

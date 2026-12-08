@@ -2,7 +2,6 @@ using CommunityToolkit.Mvvm.Input;
 using Lexora.Application.DTOs;
 using Lexora.Domain.Enums;
 using Lexora.Presentation.Services;
-using Microsoft.UI.Xaml.Controls;
 
 namespace Lexora.Presentation.ViewModels;
 
@@ -192,7 +191,7 @@ public partial class TestViewModel
     {
         if (_adaptiveQuizService == null) return;
         IsLoading = true;
-        StatusSeverity = InfoBarSeverity.Informational;
+        StatusSeverity = TestStatusSeverity.Informational;
         StatusMessage = _localizationService.GetString("Test_Status_Preparing");
 
         try
@@ -207,7 +206,7 @@ public partial class TestViewModel
             var firstQuestion = await _adaptiveQuizService.StartQuizAsync(config);
             if (firstQuestion == null)
             {
-                StatusSeverity = InfoBarSeverity.Warning;
+                StatusSeverity = TestStatusSeverity.Warning;
                 StatusMessage = _localizationService.GetString("Test_Status_NoQuestions");
                 return;
             }
@@ -227,7 +226,7 @@ public partial class TestViewModel
         }
         catch (Exception ex)
         {
-            StatusSeverity = InfoBarSeverity.Error;
+            StatusSeverity = TestStatusSeverity.Error;
             StatusMessage = string.Format(_localizationService.GetString("Test_ErrorFormat"), ex.Message);
         }
         finally

@@ -56,6 +56,13 @@ public sealed partial class BentoCard : UserControl
     {
         InitializeComponent();
         UpdateHeader();
+        Loaded += (_, _) =>
+        {
+            if (CardBorder != null)
+            {
+                Motion.CompositionMotion.AttachInteractiveSpring(CardBorder, Motion.MotionTokens.HoverScale, Motion.MotionTokens.PressScale);
+            }
+        };
     }
 
     private static void OnHeaderChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

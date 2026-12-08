@@ -136,8 +136,6 @@
     </ResourceDictionary.ThemeDictionaries>
 
     <!-- Radii Tokens (Strict Fluent 2 Tokens) -->
-    <CornerRadius x:Key="RadiusSmall">4</CornerRadius>
-    <CornerRadius x:Key="RadiusMedium">6</CornerRadius>
     <CornerRadius x:Key="RadiusCard">8</CornerRadius>
     <CornerRadius x:Key="RadiusLarge">12</CornerRadius>
     <CornerRadius x:Key="RadiusPill">14</CornerRadius>
@@ -152,12 +150,6 @@
 
     <Style x:Key="LexoraSectionHeaderStyle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="18" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
-    </Style>
-
-    <Style x:Key="LexoraCardTitleStyle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="15" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
     </Style>
@@ -312,18 +304,6 @@
     <Style TargetType="ToggleButton">
         <Setter Property="helpers:CursorHelper.Cursor" Value="Hand" />
     </Style>
-    <Style x:Key="LexoraTextBoxStyle" TargetType="TextBox">
-        <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
-        <Setter Property="Padding" Value="12,7" />
-        <Setter Property="FontSize" Value="13" />
-    </Style>
-
-    <Style x:Key="LexoraComboBoxStyle" TargetType="ComboBox">
-        <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
-        <Setter Property="MinHeight" Value="34" />
-        <Setter Property="MaxDropDownHeight" Value="320" />
-        <Setter Property="FontSize" Value="13" />
-    </Style>
 
     <Style x:Key="LexoraCompactButtonStyle" TargetType="Button">
         <Setter Property="helpers:CursorHelper.Cursor" Value="Hand" />
@@ -334,12 +314,6 @@
         <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-    </Style>
-
-    <Style x:Key="LexoraSplitButtonStyle" TargetType="SplitButton">
-        <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
-        <Setter Property="FontSize" Value="13" />
-        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
     <Style x:Key="LexoraComboBoxItemStyle" TargetType="ComboBoxItem">
@@ -390,14 +364,6 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{StaticResource RadiusCard}" />
         <Setter Property="Padding" Value="12,8" />
-    </Style>
-
-    <Style x:Key="LexoraSelectedCardStyle" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource LexoraOptionSelectedBackgroundBrush}" />
-        <Setter Property="BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
-        <Setter Property="BorderThickness" Value="1.5" />
-        <Setter Property="CornerRadius" Value="{StaticResource RadiusCard}" />
-        <Setter Property="Padding" Value="16" />
     </Style>
 
     <!-- Unified Pill Badge Token -->

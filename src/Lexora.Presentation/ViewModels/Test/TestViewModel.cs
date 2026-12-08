@@ -6,7 +6,6 @@ using Lexora.Application.DTOs;
 using Lexora.Application.Interfaces;
 using Lexora.Domain.Enums;
 using Lexora.Presentation.Services;
-using Microsoft.UI.Xaml.Controls;
 
 namespace Lexora.Presentation.ViewModels;
 
@@ -50,7 +49,7 @@ public partial class TestViewModel : ObservableObject, IDisposable
     public partial string StatusMessage { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial InfoBarSeverity StatusSeverity { get; set; } = InfoBarSeverity.Informational;
+    public partial TestStatusSeverity StatusSeverity { get; set; } = TestStatusSeverity.Informational;
 
     public bool HasStatusMessage => !string.IsNullOrWhiteSpace(StatusMessage);
 
@@ -246,8 +245,8 @@ public partial class TestViewModel : ObservableObject, IDisposable
             IsCustomListMode = false;
         }
 
-        StatusSeverity = InfoBarSeverity.Informational;
-        StatusMessage = $"🗺️ {context.NodeTitle}";
+        StatusSeverity = TestStatusSeverity.Informational;
+        StatusMessage = context.NodeTitle;
     }
 
     [RelayCommand]
@@ -391,7 +390,7 @@ public partial class TestViewModel : ObservableObject, IDisposable
         }
 
         UpdateSelectedCustomWordsCount();
-        StatusSeverity = matchedCount > 0 ? InfoBarSeverity.Success : InfoBarSeverity.Warning;
+        StatusSeverity = matchedCount > 0 ? TestStatusSeverity.Success : TestStatusSeverity.Warning;
         StatusMessage = matchedCount > 0
             ? string.Format(_localizationService.GetString("Test_Status_PastedMatched"), matchedCount)
             : _localizationService.GetString("Test_Status_PastedNoMatch");
@@ -469,7 +468,7 @@ public partial class TestViewModel : ObservableObject, IDisposable
         IsAdaptiveMode = false;
         AdaptiveSummary = null;
         IsLoading = true;
-        StatusSeverity = InfoBarSeverity.Informational;
+        StatusSeverity = TestStatusSeverity.Informational;
         StatusMessage = _localizationService.GetString("Test_Status_Preparing");
 
         try
@@ -482,7 +481,7 @@ public partial class TestViewModel : ObservableObject, IDisposable
                 var selected = CustomWordCandidates.Where(c => c.IsSelected == true).Select(c => c.Word.Id).ToList();
                 if (selected.Count == 0)
                 {
-                    StatusSeverity = InfoBarSeverity.Warning;
+                    StatusSeverity = TestStatusSeverity.Warning;
                     StatusMessage = _localizationService.GetString("Test_Status_SelectAtLeastOne");
                     IsLoading = false;
                     return;
@@ -508,7 +507,7 @@ public partial class TestViewModel : ObservableObject, IDisposable
 
             if (_allQuestions.Count == 0)
             {
-                StatusSeverity = InfoBarSeverity.Warning;
+                StatusSeverity = TestStatusSeverity.Warning;
                 StatusMessage = _localizationService.GetString("Test_Status_NoQuestions");
                 IsLoading = false;
                 return;
@@ -526,7 +525,7 @@ public partial class TestViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            StatusSeverity = InfoBarSeverity.Error;
+            StatusSeverity = TestStatusSeverity.Error;
             StatusMessage = string.Format(_localizationService.GetString("Test_ErrorFormat"), ex.Message);
         }
         finally
@@ -539,7 +538,7 @@ public partial class TestViewModel : ObservableObject, IDisposable
     {
         if (session.Questions.Count == 0)
         {
-            StatusSeverity = InfoBarSeverity.Warning;
+            StatusSeverity = TestStatusSeverity.Warning;
             StatusMessage = _localizationService.GetString("Test_Status_NoQuestions");
             return;
         }

@@ -31,13 +31,14 @@ public partial class App : Microsoft.UI.Xaml.Application
     private Window? _window;
     public Window? MainWindow => _window;
     public Microsoft.UI.Dispatching.DispatcherQueue UIDispatcherQueue { get; }
-    private readonly IHost _host;
+    private IHost? _host;
     private volatile bool _isShuttingDown;
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, IServiceScope> _viewModelScopeTable = new();
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<IServiceScope, byte> _activeScopes = new();
 
     public static new App Current => (App)Microsoft.UI.Xaml.Application.Current;
-    public IServiceProvider Services => _host.Services;
+    public IServiceProvider Services => _host?.Services
+        ?? throw new InvalidOperationException("DI Services are not initialized yet.");
 
     public App()
     {
@@ -82,70 +83,6 @@ public partial class App : Microsoft.UI.Xaml.Application
             var uiDispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread()
                 ?? throw new InvalidOperationException("App() must be called on the UI thread.");
             UIDispatcherQueue = uiDispatcherQueue;
-
-            _host = Host.CreateDefaultBuilder()
-                .UseDefaultServiceProvider(options =>
-                {
-#if DEBUG
-                    options.ValidateScopes = true;
-                    options.ValidateOnBuild = true;
-#else
-                    options.ValidateScopes = false;
-                    options.ValidateOnBuild = false;
-#endif
-                })
-                .ConfigureLogging(logging =>
-                {
-                    logging.ClearProviders();
-                    logging.AddDebug();
-                    logging.AddProvider(new Lexora.Infrastructure.Logging.RollingFileLoggerProvider());
-                    logging.SetMinimumLevel(LogLevel.Information);
-                })
-                .ConfigureServices((context, services) =>
-                {
-                    // Application and Infrastructure layers
-                    services.AddApplication();
-                    services.AddInfrastructure();
-
-                    // Presentation Services
-                    services.AddSingleton<INavigationService, NavigationService>();
-                    services.AddSingleton<IThemeService, ThemeService>();
-                    services.AddSingleton<ILocalizationService, LocalizationService>();
-                    services.AddSingleton<IErrorMessageLocalizer, ErrorMessageLocalizer>();
-                    services.AddSingleton<Lexora.Presentation.Controls.Shared.IConfirmDialogService, Lexora.Presentation.Controls.Shared.ConfirmDialogService>();
-                    services.AddSingleton<IBackgroundTaskCoordinator, BackgroundTaskCoordinator>();
-                    services.AddSingleton<IVoiceProvider, WindowsVoiceProvider>();
-                    services.AddSingleton<IAudioPlayerService>(sp =>
-                        new WindowsAudioPlayerService(
-                            sp.GetRequiredService<IAudioStorageService>(),
-                            sp.GetRequiredService<IUserPreferencesService>(),
-                            sp.GetRequiredService<IPronunciationVoiceResolver>(),
-                            uiDispatcherQueue,
-                            sp.GetService<ILogger<WindowsAudioPlayerService>>()));
-                    services.AddSingleton<ISoundFeedbackService, SoundFeedbackService>();
-                    services.AddSingleton<IToastNotificationService, ToastNotificationService>();
-                    services.AddSingleton<IErrorHandlingService, ErrorHandlingService>();
-                    services.AddSingleton<IShellLauncherService, ShellLauncherService>();
-                    services.AddSingleton<IStartupOrchestrator, StartupOrchestrator>();
-                    services.AddSingleton<IShortcutManager, ShortcutManager>();
-
-                    // ViewModels (Isolated IServiceScope per ViewModel to prevent DbContext concurrency collisions across cached pages)
-                    AddIsolatedScopedViewModel<ShellViewModel>(services);
-                    AddIsolatedScopedViewModel<DashboardViewModel>(services);
-                    AddIsolatedScopedViewModel<RoadmapViewModel>(services);
-                    AddIsolatedScopedViewModel<VocabularyViewModel>(services);
-                    AddIsolatedScopedViewModel<ReviewViewModel>(services);
-                    AddIsolatedScopedViewModel<TestViewModel>(services);
-                    AddIsolatedScopedViewModel<GrammarViewModel>(services);
-                    AddIsolatedScopedViewModel<HomophonesViewModel>(services);
-                    AddIsolatedScopedViewModel<PhrasesViewModel>(services);
-                    AddIsolatedScopedViewModel<MemoryTipsViewModel>(services);
-                    AddIsolatedScopedViewModel<KnowledgeGraphViewModel>(services);
-                    AddIsolatedScopedViewModel<LearningStorageViewModel>(services);
-                    AddIsolatedScopedViewModel<SettingsViewModel>(services);
-                    AddIsolatedScopedViewModel<HelpViewModel>(services);
-                })
-                .Build();
         }
         catch (Exception ex)
         {
@@ -154,26 +91,145 @@ public partial class App : Microsoft.UI.Xaml.Application
         }
     }
 
+    private static IHost BuildServiceHost(Microsoft.UI.Dispatching.DispatcherQueue uiDispatcherQueue)
+    {
+        return Host.CreateDefaultBuilder()
+            .UseDefaultServiceProvider(options =>
+            {
+#if DEBUG
+                options.ValidateScopes = true;
+                options.ValidateOnBuild = true;
+#else
+                options.ValidateScopes = false;
+                options.ValidateOnBuild = false;
+#endif
+            })
+            .ConfigureLogging(logging =>
+            {
+                logging.ClearProviders();
+                logging.AddDebug();
+                logging.AddProvider(new Lexora.Infrastructure.Logging.RollingFileLoggerProvider());
+                logging.SetMinimumLevel(LogLevel.Information);
+            })
+            .ConfigureServices((context, services) =>
+            {
+                // Application and Infrastructure layers
+                services.AddApplication();
+                services.AddInfrastructure();
+
+                // Presentation Services
+                services.AddSingleton<IDispatcherService>(_ => new WinUIDispatcherService(uiDispatcherQueue));
+                services.AddSingleton<INavigationService, NavigationService>();
+                services.AddSingleton<IThemeService, ThemeService>();
+                services.AddSingleton<ILocalizationService, LocalizationService>();
+                services.AddSingleton<IErrorMessageLocalizer, ErrorMessageLocalizer>();
+                services.AddSingleton<Lexora.Presentation.Controls.Shared.IConfirmDialogService, Lexora.Presentation.Controls.Shared.ConfirmDialogService>();
+                services.AddSingleton<IBackgroundTaskCoordinator, BackgroundTaskCoordinator>();
+                services.AddSingleton<IVoiceProvider, WindowsVoiceProvider>();
+                services.AddSingleton<IAudioPlayerService>(sp =>
+                    new WindowsAudioPlayerService(
+                        sp.GetRequiredService<IAudioStorageService>(),
+                        sp.GetRequiredService<IUserPreferencesService>(),
+                        sp.GetRequiredService<IPronunciationVoiceResolver>(),
+                        uiDispatcherQueue,
+                        sp.GetService<ILogger<WindowsAudioPlayerService>>()));
+                services.AddSingleton<ISoundFeedbackService, SoundFeedbackService>();
+                services.AddSingleton<IToastNotificationService, ToastNotificationService>();
+                services.AddSingleton<IErrorHandlingService, ErrorHandlingService>();
+                services.AddSingleton<IShellLauncherService, ShellLauncherService>();
+                services.AddSingleton<IStartupOrchestrator, StartupOrchestrator>();
+                services.AddSingleton<IShortcutManager, ShortcutManager>();
+
+                // ViewModels (Isolated IServiceScope per ViewModel to prevent DbContext concurrency collisions across cached pages)
+                AddIsolatedScopedViewModel<ShellViewModel>(services);
+                AddIsolatedScopedViewModel<DashboardViewModel>(services);
+                AddIsolatedScopedViewModel<RoadmapViewModel>(services);
+                AddIsolatedScopedViewModel<VocabularyViewModel>(services);
+                AddIsolatedScopedViewModel<ReviewViewModel>(services);
+                AddIsolatedScopedViewModel<TestViewModel>(services);
+                AddIsolatedScopedViewModel<GrammarViewModel>(services);
+                AddIsolatedScopedViewModel<HomophonesViewModel>(services);
+                AddIsolatedScopedViewModel<PhrasesViewModel>(services);
+                AddIsolatedScopedViewModel<MemoryTipsViewModel>(services);
+                AddIsolatedScopedViewModel<KnowledgeGraphViewModel>(services);
+                AddIsolatedScopedViewModel<LearningStorageViewModel>(services);
+                AddIsolatedScopedViewModel<SettingsViewModel>(services);
+                AddIsolatedScopedViewModel<HelpViewModel>(services);
+            })
+            .Build();
+    }
+
     protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
     {
-        // 0. Pre-warm lightweight splash logo asset into memory
-        SplashScreenOverlay.PreloadAsset();
+        var splashWindow = new Views.SplashWindow();
+        splashWindow.Activate();
+        _ = LaunchWithSplashAsync(splashWindow);
+    }
 
-        // 1. Setup Main Window (hosts the splash overlay and main shell)
-        _window = new MainWindow();
-        _window.Closed += (_, _) => DisposeTrackedScopes();
-
-        // 2. Initialize Theme
-        var themeService = Services.GetRequiredService<IThemeService>();
-        themeService.Initialize(_window);
-
-        // 3. Activate Window immediately with Mica backdrop and Splash Screen
-        _window.Activate();
-
-        // 4. Begin Async Startup Orchestration
-        if (_window is MainWindow mainWindow)
+    private async Task LaunchWithSplashAsync(Views.SplashWindow splashWindow)
+    {
+        try
         {
-            _ = mainWindow.StartStartupSequenceAsync();
+            var progress = new Progress<BootProgress>(p => splashWindow.ReportProgress(p));
+
+            // 1. Build DI container off the UI thread so SplashWindow renders smoothly at 60fps
+            _host ??= await Task.Run(() => BuildServiceHost(UIDispatcherQueue));
+
+            var orchestrator = Services.GetRequiredService<IStartupOrchestrator>();
+
+            // 2. Run real initialization (SQLite WAL, migrations, FSRS warmup) with retry support
+            while (true)
+            {
+                await orchestrator.InitializeAppAsync(CancellationToken.None, progress);
+                if (orchestrator.CurrentState == StartupState.Ready)
+                {
+                    break;
+                }
+
+                var errorMsg = orchestrator.LastError?.Message ?? orchestrator.StatusMessage;
+                bool retry = await splashWindow.ShowErrorAndAwaitRetryAsync(errorMsg);
+                if (!retry)
+                {
+                    splashWindow.Close();
+                    Exit();
+                    return;
+                }
+            }
+
+            // 3. Create MainWindow (Opacity=0), initialize Theme, pre-navigate ShellPage
+            var mainWindow = new MainWindow();
+            _window = mainWindow;
+            mainWindow.Closed += (_, _) => DisposeTrackedScopes();
+
+            var themeService = Services.GetRequiredService<IThemeService>();
+            themeService.Initialize(mainWindow);
+
+            mainWindow.NavigateToShellAndPrepareReveal();
+            mainWindow.Activate();
+
+            // Allow ShellPage visual tree to settle before cross-fading
+            await Task.Yield();
+
+            // 4. Concurrent 180ms cross-fade: MainWindow 0->1 while SplashWindow fades out & scales 1.0->1.03
+            await Task.WhenAll(
+                mainWindow.RevealMainWindowAsync(),
+                splashWindow.PlayExitTransitionAsync());
+
+            splashWindow.Close();
+        }
+        catch (Exception ex)
+        {
+            LogCrash("App.LaunchWithSplashAsync", ex, flushSynchronously: true);
+            bool retry = await splashWindow.ShowErrorAndAwaitRetryAsync(ex.Message);
+            if (retry)
+            {
+                await LaunchWithSplashAsync(splashWindow);
+            }
+            else
+            {
+                splashWindow.Close();
+                Exit();
+            }
         }
     }
 
@@ -237,7 +293,7 @@ public partial class App : Microsoft.UI.Xaml.Application
                 try { scope.Dispose(); } catch { }
             }
         }
-        try { _host.Dispose(); } catch { }
+        try { _host?.Dispose(); } catch { }
     }
 
     private static readonly System.Threading.Channels.Channel<string> CrashLogChannel =

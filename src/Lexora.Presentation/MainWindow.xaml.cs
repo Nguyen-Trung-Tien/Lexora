@@ -82,7 +82,6 @@ public sealed partial class MainWindow : Window
             void Update()
             {
                 UpdateAppTitle();
-                SplashOverlay.UpdateLocalizedText();
             }
 
             if (DispatcherQueue.HasThreadAccess)
@@ -97,40 +96,33 @@ public sealed partial class MainWindow : Window
 
         // Wire up cancellation on window close
         Closed += OnWindowClosed;
-
-        // Wire up Splash screen actions
-        SplashOverlay.RetryRequested += async (s, e) => await StartStartupSequenceAsync();
-        SplashOverlay.ExitRequested += (s, e) => Close();
-
-        _startupOrchestrator.StatusMessageChanged += (s, msg) =>
-        {
-            DispatcherQueue.TryEnqueue(() => SplashOverlay.UpdateStatus(msg));
-        };
-
-        _startupOrchestrator.ProgressChanged += (s, progress) =>
-        {
-            DispatcherQueue.TryEnqueue(() => SplashOverlay.UpdateProgress(progress));
-        };
-
-        _startupOrchestrator.StateChanged += (s, state) =>
-        {
-            if (state == StartupState.LoadingError)
-            {
-                DispatcherQueue.TryEnqueue(() =>
-                {
-                    var errorMsg = _startupOrchestrator.LastError?.Message
-                        ?? _localizationService.GetString("Splash_InitFailedDesc");
-                    SplashOverlay.ShowError(errorMsg);
-                });
-            }
-        };
     }
 
-    private void OnMainEntranceStoryboardCompleted(object? sender, object e)
+    public void NavigateToShellAndPrepareReveal()
     {
-        MainEntranceStoryboard.Completed -= OnMainEntranceStoryboardCompleted;
-        // Detach ScaleTransform after entrance animation so the entire app renders at 1:1 native pixel alignment without aliasing
-        MainContentGrid.RenderTransform = null;
+        if (RootFrame.Content == null)
+        {
+            RootFrame.Navigate(typeof(ShellPage));
+        }
+    }
+
+    public async Task RevealMainWindowAsync()
+    {
+        if (Motion.MotionTokens.IsAnimationsEnabled)
+        {
+            MainEntranceStoryboard.Begin();
+            await Task.Delay(Motion.MotionTokens.NormalMs);
+        }
+        else
+        {
+            WindowRootGrid.Opacity = 1.0;
+        }
+
+        if (Program.PendingActivation)
+        {
+            Program.PendingActivation = false;
+            BringToForeground();
+        }
     }
 
     public void UpdateTitleBarButtons()
@@ -280,123 +272,57 @@ public sealed partial class MainWindow : Window
         });
     }
 
-    public async Task StartStartupSequenceAsync()
+    public Task StartStartupSequenceAsync() => Task.CompletedTask;
+
+    private bool _isClosingAfterBackup;
+    private async void OnWindowClosed(object sender, WindowEventArgs args)
     {
-        _startupCts?.Cancel();
-        _startupCts?.Dispose();
-        _startupCts = new CancellationTokenSource();
-        var ct = _startupCts.Token;
-
-        try
+        if (_isClosingAfterBackup)
         {
-            await DispatcherQueue.EnsureOnUIThreadAsync();
-            SplashOverlay.ShowLoadingState();
-
-            // Run entrance animation and backend initialization concurrently
-            var entranceTask = SplashOverlay.PlayEntranceAsync();
-            var minDisplayTask = SplashOverlay.IsAnimationEnabled
-                ? Task.Delay(380, ct)
-                : Task.Delay(150, ct);
-            var initTask = _startupOrchestrator.InitializeAppAsync(ct);
-
-            // Wait for backend initialization
-            await initTask;
-
-            // Ensure continuation returns to the UI thread before manipulating visual tree
-            await DispatcherQueue.EnsureOnUIThreadAsync();
-
-            if (_startupOrchestrator.CurrentState == StartupState.Ready)
-            {
-                // Ensure entrance animation, minimal display timing, and progress animation finish smoothly
-                await Task.WhenAll(entranceTask, minDisplayTask);
-                await SplashOverlay.WaitForProgressCompletionAsync(ct);
-                await DispatcherQueue.EnsureOnUIThreadAsync();
-
-                // Pre-navigate to ShellPage while splash is still covering
-                RootFrame.Navigate(typeof(ShellPage));
-
-                // Yield to allow WinUI 3 visual tree rendering of ShellPage to settle without jank
-                await Task.Yield();
-
-                // Seamless concurrent cross-fade: reveal main shell while fading out splash
-                if (SplashOverlay.IsAnimationEnabled)
-                {
-                    MainEntranceStoryboard.Completed += OnMainEntranceStoryboardCompleted;
-                    MainEntranceStoryboard.Begin();
-                }
-                else
-                {
-                    MainContentGrid.Opacity = 1.0;
-                    MainContentGrid.RenderTransform = null;
-                }
-
-                // Disable hit-testing on splash immediately before exit begins
-                SplashOverlay.IsHitTestVisible = false;
-
-                try
-                {
-                    var exitTask = SplashOverlay.PlayExitAsync();
-                    var timeoutTask = Task.Delay(450, ct);
-                    await Task.WhenAny(exitTask, timeoutTask);
-                }
-                catch (Exception ex)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[MainWindow] Splash exit error: {ex.Message}");
-                }
-                finally
-                {
-                    await DispatcherQueue.EnsureOnUIThreadAsync();
-                    SplashOverlay.Visibility = Visibility.Collapsed;
-                    SplashOverlay.IsHitTestVisible = false;
-                }
-
-                if (Program.PendingActivation)
-                {
-                    Program.PendingActivation = false;
-                    BringToForeground();
-                }
-            }
+            CleanupOnFinalClose();
+            return;
         }
-        catch (OperationCanceledException)
-        {
-            // App was closed or cancelled
-        }
-        catch (Exception ex)
-        {
-            App.LogCrash("MainWindow.StartStartupSequenceAsync", ex);
-            DispatcherQueue.TryEnqueue(() => SplashOverlay.ShowError(ex.Message));
-        }
-    }
 
-    private void OnWindowClosed(object sender, WindowEventArgs args)
-    {
         _startupCts?.Cancel();
         _startupCts?.Dispose();
         _startupCts = null;
 
-        // Auto-Backup on Exit: Ensure SQLite database is backed up with integrity check and rotated (5 backups)
-        try
-        {
-            var backupService = App.Current.Services.GetService<IDatabaseBackupService>();
-            if (backupService != null)
-            {
-                Task.Run(async () =>
-                {
-                    await backupService.EnsureAutoBackupAsync(
-                        maxRetainedBackups: 5,
-                        force: true,
-                        cancellationToken: CancellationToken.None);
-                }).GetAwaiter().GetResult();
-            }
-        }
-        catch (Exception ex)
-        {
-            App.LogCrash("MainWindow.OnWindowClosed.AutoBackup", ex);
-        }
-
-        // Persist window placement for next launch
+        // Persist window placement for next launch before closing
         SaveWindowPlacement();
 
+        var backupService = App.Current.Services.GetService<IDatabaseBackupService>();
+        if (backupService != null)
+        {
+            args.Handled = true;
+            _isClosingAfterBackup = true;
+            try
+            {
+                using var timeoutCts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                await Task.Run(
+                    () => backupService.EnsureAutoBackupAsync(
+                        maxRetainedBackups: 5,
+                        force: true,
+                        cancellationToken: timeoutCts.Token),
+                    timeoutCts.Token);
+            }
+            catch (Exception ex)
+            {
+                App.LogCrash("MainWindow.OnWindowClosed.AutoBackup", ex);
+            }
+            finally
+            {
+                CleanupOnFinalClose();
+                DispatcherQueue.TryEnqueue(Close);
+            }
+
+            return;
+        }
+
+        CleanupOnFinalClose();
+    }
+
+    private void CleanupOnFinalClose()
+    {
         if (_hIconSmall != IntPtr.Zero)
         {
             DestroyIcon(_hIconSmall);

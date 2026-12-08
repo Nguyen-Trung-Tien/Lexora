@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="coverlet.collector" />
     <PackageReference Include="FluentAssertions" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
@@ -32,8 +33,25 @@
     <Compile Include="..\..\src\Lexora.Presentation\Services\Shortcuts\ShortcutResolver.cs" Link="Services\Shortcuts\ShortcutResolver.cs" />
     <Compile Include="..\..\src\Lexora.Presentation\Services\Notifications\IToastNotificationService.cs" Link="Services\Notifications\IToastNotificationService.cs" />
     <Compile Include="..\..\src\Lexora.Presentation\Services\Notifications\ToastNotificationService.cs" Link="Services\Notifications\ToastNotificationService.cs" />
+    <Compile Include="..\..\src\Lexora.Presentation\Services\Orchestration\BootProgress.cs" Link="Services\Orchestration\BootProgress.cs" />
     <Compile Include="..\..\src\Lexora.Presentation\Services\Orchestration\IStartupOrchestrator.cs" Link="Services\Orchestration\IStartupOrchestrator.cs" />
     <Compile Include="..\..\src\Lexora.Presentation\Services\Orchestration\StartupOrchestrator.cs" Link="Services\Orchestration\StartupOrchestrator.cs" />
+    <Compile Include="..\..\src\Lexora.Presentation\Services\Dispatching\IDispatcherService.cs" Link="Services\Dispatching\IDispatcherService.cs" />
+    <Compile Include="..\..\src\Lexora.Presentation\Services\Localization\IErrorMessageLocalizer.cs" Link="Services\Localization\IErrorMessageLocalizer.cs" />
+    <Compile Include="..\..\src\Lexora.Presentation\Services\Localization\ErrorMessageLocalizer.cs" Link="Services\Localization\ErrorMessageLocalizer.cs" />
+    <Compile Include="..\..\src\Lexora.Presentation\Services\Navigation\INavigationService.cs" Link="Services\Navigation\INavigationService.cs" />
+    <Compile Include="..\..\src\Lexora.Presentation\Services\Audio\ISoundFeedbackService.cs" Link="Services\Audio\ISoundFeedbackService.cs" />
+    <Compile Include="..\..\src\Lexora.Presentation\Services\Errors\IErrorHandlingService.cs" Link="Services\Errors\IErrorHandlingService.cs" />
+    <Compile Include="..\..\src\Lexora.Presentation\Controls\Shared\CollectionViewState.cs" Link="Controls\Shared\CollectionViewState.cs" />
+    <Compile Include="..\..\src\Lexora.Presentation\ViewModels\Dashboard\DashboardViewModel*.cs" Link="ViewModels\Dashboard\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\Lexora.Presentation\ViewModels\Vocabulary\SelectableWordItem.cs" Link="ViewModels\Vocabulary\SelectableWordItem.cs" />
+    <Compile Include="..\..\src\Lexora.Presentation\ViewModels\Vocabulary\VocabularyViewModel*.cs" Link="ViewModels\Vocabulary\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\Lexora.Presentation\ViewModels\Review\ReviewViewModel*.cs" Link="ViewModels\Review\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\Lexora.Presentation\ViewModels\Test\TestOptionItem.cs" Link="ViewModels\Test\TestOptionItem.cs" />
+    <Compile Include="..\..\src\Lexora.Presentation\ViewModels\Test\TestStatusSeverity.cs" Link="ViewModels\Test\TestStatusSeverity.cs" />
+    <Compile Include="..\..\src\Lexora.Presentation\ViewModels\Test\TestViewModel*.cs" Link="ViewModels\Test\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\Lexora.Presentation\ViewModels\Grammar\GrammarViewModel*.cs" Link="ViewModels\Grammar\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\Lexora.Presentation\ViewModels\Roadmap\RoadmapViewModel*.cs" Link="ViewModels\Roadmap\%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

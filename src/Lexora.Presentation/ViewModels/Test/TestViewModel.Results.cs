@@ -1,7 +1,6 @@
 using CommunityToolkit.Mvvm.Input;
 using Lexora.Application.DTOs;
 using Lexora.Domain.Enums;
-using Microsoft.UI.Xaml.Controls;
 
 namespace Lexora.Presentation.ViewModels;
 
@@ -55,7 +54,7 @@ public partial class TestViewModel
         }
         catch (Exception ex)
         {
-            StatusSeverity = InfoBarSeverity.Error;
+            StatusSeverity = TestStatusSeverity.Error;
             StatusMessage = string.Format(_localizationService.GetString("Test_ErrorFormat"), ex.Message);
         }
         finally
@@ -115,7 +114,7 @@ public partial class TestViewModel
         }
         catch (Exception ex)
         {
-            StatusSeverity = InfoBarSeverity.Error;
+            StatusSeverity = TestStatusSeverity.Error;
             StatusMessage = string.Format(_localizationService.GetString("Test_FinalizeErrorFormat"), ex.Message);
         }
         finally
@@ -179,12 +178,12 @@ public partial class TestViewModel
         {
             var weakIds = WeakWordsList.Select(w => w.Id).ToList();
             var count = await _storageService.MoveWordsToStorageAsync(weakIds, StorageAdditionReason.MultipleErrors, "Failed during test session");
-            StatusSeverity = InfoBarSeverity.Success;
+            StatusSeverity = TestStatusSeverity.Success;
             StatusMessage = string.Format(_localizationService.GetString("Test_SavedWeakWordsToStorageSuccess"), count);
         }
         catch (Exception ex)
         {
-            StatusSeverity = InfoBarSeverity.Error;
+            StatusSeverity = TestStatusSeverity.Error;
             StatusMessage = ex.Message;
         }
     }

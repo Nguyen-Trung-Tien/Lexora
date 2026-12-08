@@ -138,8 +138,10 @@ public partial class LocalizationService : ILocalizationService
     {
         public Lexora.Application.DTOs.UserPreferences GetPreferences() => new();
         public Task SavePreferencesAsync(Lexora.Application.DTOs.UserPreferences preferences, CancellationToken cancellationToken = default) => Task.CompletedTask;
-#pragma warning disable CS0067
-        public event EventHandler<Lexora.Application.DTOs.UserPreferences>? PreferencesChanged;
-#pragma warning restore CS0067
+        public event EventHandler<Lexora.Application.DTOs.UserPreferences>? PreferencesChanged
+        {
+            add { }
+            remove { }
+        }
     }
 }

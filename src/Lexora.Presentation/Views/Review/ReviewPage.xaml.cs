@@ -558,7 +558,7 @@ public sealed partial class ReviewPage : Page, ILocalizableView, IThemeAwareView
 
     private async Task AnimateCardFlipAsync()
     {
-        if (FlashcardProjection == null || _isFlipping || !Helpers.AnimationHelper.IsAnimationsEnabled)
+        if (FlashcardMainBorder == null || _isFlipping)
         {
             ViewModel.RevealAnswer();
             return;
@@ -567,101 +567,12 @@ public sealed partial class ReviewPage : Page, ILocalizableView, IThemeAwareView
         _isFlipping = true;
         try
         {
-            var tcs1 = new TaskCompletionSource<bool>();
-            var sb1 = new Storyboard();
-            var da1 = new DoubleAnimation
-            {
-                From = 0,
-                To = 90,
-                Duration = new Duration(TimeSpan.FromMilliseconds(120)),
-                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn }
-            };
-            Storyboard.SetTarget(da1, FlashcardProjection);
-            Storyboard.SetTargetProperty(da1, "RotationY");
-            sb1.Children.Add(da1);
-            if (FlashcardScaleTransform != null)
-            {
-                var scaleX1 = new DoubleAnimation
-                {
-                    From = 1.0,
-                    To = 0.96,
-                    Duration = new Duration(TimeSpan.FromMilliseconds(120)),
-                    EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn }
-                };
-                Storyboard.SetTarget(scaleX1, FlashcardScaleTransform);
-                Storyboard.SetTargetProperty(scaleX1, "ScaleX");
-
-                var scaleY1 = new DoubleAnimation
-                {
-                    From = 1.0,
-                    To = 0.96,
-                    Duration = new Duration(TimeSpan.FromMilliseconds(120)),
-                    EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn }
-                };
-                Storyboard.SetTarget(scaleY1, FlashcardScaleTransform);
-                Storyboard.SetTargetProperty(scaleY1, "ScaleY");
-
-                sb1.Children.Add(scaleX1);
-                sb1.Children.Add(scaleY1);
-            }
-            sb1.Completed += (s, e) => tcs1.TrySetResult(true);
-            sb1.Begin();
-            await tcs1.Task;
-
-            ViewModel.RevealAnswer();
-
-            var tcs2 = new TaskCompletionSource<bool>();
-            var sb2 = new Storyboard();
-            var da2 = new DoubleAnimation
-            {
-                From = -90,
-                To = 0,
-                Duration = new Duration(TimeSpan.FromMilliseconds(140)),
-                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
-            };
-            Storyboard.SetTarget(da2, FlashcardProjection);
-            Storyboard.SetTargetProperty(da2, "RotationY");
-            sb2.Children.Add(da2);
-            if (FlashcardScaleTransform != null)
-            {
-                var scaleX2 = new DoubleAnimation
-                {
-                    From = 0.96,
-                    To = 1.0,
-                    Duration = new Duration(TimeSpan.FromMilliseconds(140)),
-                    EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
-                };
-                Storyboard.SetTarget(scaleX2, FlashcardScaleTransform);
-                Storyboard.SetTargetProperty(scaleX2, "ScaleX");
-
-                var scaleY2 = new DoubleAnimation
-                {
-                    From = 0.96,
-                    To = 1.0,
-                    Duration = new Duration(TimeSpan.FromMilliseconds(140)),
-                    EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
-                };
-                Storyboard.SetTarget(scaleY2, FlashcardScaleTransform);
-                Storyboard.SetTargetProperty(scaleY2, "ScaleY");
-
-                sb2.Children.Add(scaleX2);
-                sb2.Children.Add(scaleY2);
-            }
-            sb2.Completed += (s, e) => tcs2.TrySetResult(true);
-            sb2.Begin();
-            await tcs2.Task;
+            await Motion.CompositionMotion.AnimateCardFlip3DAsync(
+                FlashcardMainBorder,
+                () => ViewModel.RevealAnswer());
         }
         finally
         {
-            if (FlashcardProjection != null)
-            {
-                FlashcardProjection.RotationY = 0;
-            }
-            if (FlashcardScaleTransform != null)
-            {
-                FlashcardScaleTransform.ScaleX = 1.0;
-                FlashcardScaleTransform.ScaleY = 1.0;
-            }
             _isFlipping = false;
         }
     }

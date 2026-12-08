@@ -6,7 +6,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <Border Style="{StaticResource LexoraBentoCardBorderStyle}">
+    <Border x:Name="CardBorder" Style="{StaticResource LexoraBentoCardBorderStyle}">
         <Grid RowDefinitions="Auto,*" RowSpacing="12">
             <Grid x:Name="HeaderGrid"
                   ColumnDefinitions="Auto,*,Auto"

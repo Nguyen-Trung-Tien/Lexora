@@ -6,15 +6,6 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace Lexora.Presentation.Controls.Shared;
 
-public enum CollectionViewState
-{
-    Loading,
-    Empty,
-    FilteredEmpty,
-    Error,
-    Populated
-}
-
 public sealed partial class VirtualizedCollectionView : UserControl
 {
     public static readonly DependencyProperty StateProperty =

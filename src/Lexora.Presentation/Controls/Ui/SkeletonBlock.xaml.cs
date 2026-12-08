@@ -1,4 +1,4 @@
-using Lexora.Presentation.Helpers;
+using Lexora.Presentation.Motion;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -28,7 +28,8 @@ public sealed partial class SkeletonBlock : UserControl
     {
         InitializeComponent();
         Loaded += (_, _) => UpdateAnimation();
-        Unloaded += (_, _) => ShimmerStoryboard.Stop();
+        SizeChanged += (_, _) => UpdateAnimation();
+        Unloaded += (_, _) => CompositionMotion.StopShimmerSweep(ShimmerSweepBar);
     }
 
     private static void OnIsActiveChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -38,14 +39,17 @@ public sealed partial class SkeletonBlock : UserControl
 
     private void UpdateAnimation()
     {
-        if (IsActive && MotionHelper.IsAnimationEnabled)
+        if (ShimmerSweepBar == null) return;
+
+        if (IsActive && MotionTokens.IsAnimationsEnabled)
         {
-            ShimmerStoryboard.Begin();
+            ShimmerSweepBar.Visibility = Visibility.Visible;
+            CompositionMotion.StartShimmerSweep(ShimmerSweepBar, ActualWidth);
         }
         else
         {
-            ShimmerStoryboard.Stop();
-            ShimmerRect.Opacity = 0.7;
+            CompositionMotion.StopShimmerSweep(ShimmerSweepBar);
+            ShimmerSweepBar.Visibility = Visibility.Collapsed;
         }
     }
 }

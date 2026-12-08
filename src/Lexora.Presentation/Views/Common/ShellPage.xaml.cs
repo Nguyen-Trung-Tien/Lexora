@@ -7,7 +7,6 @@ using Lexora.Presentation.Views.Grammar;
 using Lexora.Presentation.Views.Help;
 using Lexora.Presentation.Views.Homophones;
 using Lexora.Presentation.Views.KnowledgeGraph;
-using Lexora.Presentation.Views.KnowledgeStudio;
 using Lexora.Presentation.Views.LearningStorage;
 using Lexora.Presentation.Views.Lexicon;
 using Lexora.Presentation.Views.MemoryTips;
@@ -113,10 +112,15 @@ public sealed partial class ShellPage : Page
         if (enabled)
         {
             NavView.IsPaneOpen = false;
+            Motion.CompositionMotion.AnimateOpacity(NavView, 0.96f, Motion.MotionTokens.FocusMs);
         }
-        else if (_preferencesService != null && NavView.DisplayMode == NavigationViewDisplayMode.Expanded)
+        else
         {
-            NavView.IsPaneOpen = _preferencesService.GetPreferences().IsNavPaneOpen;
+            Motion.CompositionMotion.AnimateOpacity(NavView, 1.0f, Motion.MotionTokens.FocusMs);
+            if (_preferencesService != null && NavView.DisplayMode == NavigationViewDisplayMode.Expanded)
+            {
+                NavView.IsPaneOpen = _preferencesService.GetPreferences().IsNavPaneOpen;
+            }
         }
     }
 
@@ -209,6 +213,7 @@ public sealed partial class ShellPage : Page
 
                     if (ContentFrame.Content is Page navPage)
                     {
+                        Motion.CompositionMotion.AnimatePageEntrance(navPage);
                         bool isLight = ThemeResourceHelper.DetermineIsLight();
                         if (_pageThemeStates.TryGetValue(navPage.GetType(), out bool prevIsLight) && prevIsLight != isLight)
                         {
@@ -229,7 +234,6 @@ public sealed partial class ShellPage : Page
                     {
                         DashboardPage => NavItemCommandCenter,
                         LexiconWorkspacePage => NavItemLexicon,
-                        KnowledgeStudioPage => NavItemLexicon,
                         VocabularyPage => NavItemLexicon,
                         HomophonesPage => NavItemLexicon,
                         KnowledgeGraphPage => NavItemLexicon,
@@ -643,7 +647,7 @@ public sealed partial class ShellPage : Page
                         NavView.SelectedItem = NavItemRoadmapSystem;
                         break;
                     case "KnowledgeGraph":
-                        _navigationService.Navigate(typeof(KnowledgeStudioPage), "KnowledgeGraph");
+                        _navigationService.Navigate(typeof(LexiconWorkspacePage), "KnowledgeGraph");
                         NavView.SelectedItem = NavItemLexicon;
                         break;
                     case "Help":
@@ -651,11 +655,11 @@ public sealed partial class ShellPage : Page
                         NavView.SelectedItem = NavItemSettings;
                         break;
                     case "Vocabulary":
-                        _navigationService.Navigate(typeof(KnowledgeStudioPage), "Vocabulary");
+                        _navigationService.Navigate(typeof(LexiconWorkspacePage), "Dictionary");
                         NavView.SelectedItem = NavItemLexicon;
                         break;
                     case "Homophones":
-                        _navigationService.Navigate(typeof(KnowledgeStudioPage), "Homophones");
+                        _navigationService.Navigate(typeof(LexiconWorkspacePage), "Homophones");
                         NavView.SelectedItem = NavItemLexicon;
                         break;
                     case "Review":

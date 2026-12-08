@@ -66,6 +66,13 @@ public sealed partial class LoadingButton : UserControl
     {
         InitializeComponent();
         UpdateVisuals();
+        Loaded += (_, _) =>
+        {
+            if (RootButton != null)
+            {
+                Motion.CompositionMotion.AttachInteractiveSpring(RootButton, 1.01f, Motion.MotionTokens.PressScale);
+            }
+        };
     }
 
     private static void OnVisualStatePropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

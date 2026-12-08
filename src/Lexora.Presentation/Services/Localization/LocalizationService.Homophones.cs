@@ -70,7 +70,6 @@ public partial class LocalizationService
         vi["Homophones_ItemsRangeFormat"] = "Hiển thị {0}–{1} / {2} nhóm";
         vi["Homophones_SuggestionGroupBadge"] = "Nhóm đồng âm";
         vi["Homophones_SuggestionHintFormat"] = "Gợi ý: {0}";
-        vi["Homophones_Help_Title"] = "Trợ giúp: Từ đồng âm & Phòng luyện nghe";
 
         // ==========================================
         // Homophones — en-US (English)
@@ -138,6 +137,5 @@ public partial class LocalizationService
         en["Homophones_ItemsRangeFormat"] = "Showing {0}–{1} of {2} groups";
         en["Homophones_SuggestionGroupBadge"] = "Homophone Group";
         en["Homophones_SuggestionHintFormat"] = "Suggestion: {0}";
-        en["Homophones_Help_Title"] = "Quick Help: Homophones & Listening Lab";
     }
 }

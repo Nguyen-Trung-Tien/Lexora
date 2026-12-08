@@ -23,8 +23,6 @@ public partial class LocalizationService
         // ==========================================
         vi["Help_Title"] = "Hướng dẫn sử dụng Lexora";
         vi["Help_Subtitle"] = "Cẩm nang hướng dẫn toàn diện: Lộ trình học thích ứng, Thuật toán lặp lại ngắt quãng (SM-2 & FSRS), Quản lý từ vựng, Luyện nghe & Đồ thị tri thức.";
-        vi["Help_HeroBadge"] = "TRUNG TÂM HƯỚNG DẪN & TRỢ GIÚP";
-        vi["Help_OfflineBadge"] = "Hoạt động Ngoại tuyến & SM-2/FSRS";
         vi["Help_SearchPlaceholder"] = "Tìm kiếm hướng dẫn (lộ trình, SM-2, import CSV, phát âm, CAT, đồ thị, sao lưu)...";
         vi["Help_ResetFilter"] = "Đặt lại";
         vi["Help_ResetFilterTooltip"] = "Xóa bộ lọc danh mục và từ khóa tìm kiếm";
@@ -213,8 +211,6 @@ public partial class LocalizationService
         // ==========================================
         en["Help_Title"] = "Lexora User Guide & Documentation";
         en["Help_Subtitle"] = "Comprehensive learning documentation: Adaptive Roadmaps, Spaced Repetition (SM-2 & FSRS), Vocabulary Management, Listening Lab, and Knowledge Graph.";
-        en["Help_HeroBadge"] = "HELP & USER GUIDE HUB";
-        en["Help_OfflineBadge"] = "Offline-First & SM-2/FSRS";
         en["Help_SearchPlaceholder"] = "Search guides (roadmap, SM-2, CSV import, pronunciation, CAT, knowledge graph, backup)...";
         en["Help_ResetFilter"] = "Reset";
         en["Help_ResetFilterTooltip"] = "Clear category filters and search query";

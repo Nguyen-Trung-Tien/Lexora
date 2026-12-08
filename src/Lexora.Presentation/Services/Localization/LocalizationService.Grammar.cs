@@ -70,7 +70,6 @@ public partial class LocalizationService
         vi["Grammar_SmartImport_Subtitle"] = "Dán trực tiếp hoặc tải tệp (JSON, CSV, TXT) chứa danh sách cấu trúc ngữ pháp, giải thích và ví dụ câu.";
         vi["Grammar_SmartImport_AnalyzeBtn"] = "Nhập dữ liệu";
         vi["Grammar_ServiceNotAvailable"] = "Dịch vụ nhập/xuất ngữ pháp không khả dụng.";
-        vi["Grammar_Help_Title"] = "Trợ giúp: Ngữ pháp & Cấu trúc câu";
 
         // ==========================================
         // Grammar — en-US (English)
@@ -138,6 +137,5 @@ public partial class LocalizationService
         en["Grammar_SmartImport_Subtitle"] = "Directly paste or load files (JSON, CSV, TXT) containing grammar rules, explanations, and example sentences.";
         en["Grammar_SmartImport_AnalyzeBtn"] = "Start Import";
         en["Grammar_ServiceNotAvailable"] = "Grammar export/import service not available.";
-        en["Grammar_Help_Title"] = "Quick Help: Grammar Patterns";
     }
 }

@@ -8,13 +8,8 @@ public partial class LocalizationService
         // Navigation — vi-VN (Tiếng Việt)
         // ==========================================
         // Navigation Headers
-        vi["NavHeader_Overview"] = "TỔNG QUAN";
-        vi["NavHeader_Workspaces"] = "KHÔNG GIAN HỌC";
-        vi["NavHeader_Archive"] = "KHO LƯU TRỮ & DỮ LIỆU";
         vi["Nav_Dashboard"] = "Hôm nay";
         vi["Nav_Roadmap"] = "Lộ trình học tập";
-        vi["Nav_KnowledgeStudio"] = "Kho Kiến Thức";
-        vi["Nav_PracticeArena"] = "Phòng Luyện Tập";
         vi["Nav_Vocabulary"] = "Từ vựng";
         vi["Nav_Homophones"] = "Từ đồng âm";
         vi["Nav_Review"] = "Ôn tập ngắt quãng";
@@ -28,13 +23,6 @@ public partial class LocalizationService
         vi["Nav_ThemeToggle"] = "Chuyển giao diện";
         vi["Shell_TooltipDashboard"] = "Bảng tổng quan (Ctrl+1)";
         vi["Shell_TooltipRoadmap"] = "Lộ trình học thích ứng & Cây kỹ năng (Ctrl+9)";
-        vi["Shell_TooltipVocabulary"] = "Kho từ vựng & Tra cứu (Ctrl+2)";
-        vi["Shell_TooltipHomophones"] = "Từ đồng âm & Cặp âm dễ nhầm (Ctrl+3)";
-        vi["Shell_TooltipGrammar"] = "Sổ tay ngữ pháp (Ctrl+5)";
-        vi["Shell_TooltipReview"] = "Ôn tập ngắt quãng SM-2 (Ctrl+6)";
-        vi["Shell_TooltipTest"] = "Luyện tập & Kiểm tra (Ctrl+7)";
-        vi["Shell_TooltipLearningStorage"] = "Kho lưu trữ ghi nhớ (Ctrl+8)";
-        vi["Shell_TooltipSettings"] = "Cài đặt hệ thống";
         vi["Shell_SearchTooltip"] = "Tìm kiếm thông minh (Ctrl+K)";
         vi["Search_Placeholder"] = "Tìm kiếm thông minh (Ctrl+K)...";
         vi["Search_SmartNav_Homophones"] = "Phân biệt từ phát âm tương đồng & Mẹo tránh bẫy";
@@ -62,13 +50,8 @@ public partial class LocalizationService
         // Navigation — en-US (English)
         // ==========================================
         // Navigation Headers
-        en["NavHeader_Overview"] = "OVERVIEW";
-        en["NavHeader_Workspaces"] = "WORKSPACES";
-        en["NavHeader_Archive"] = "STORAGE & ARCHIVE";
         en["Nav_Dashboard"] = "Today";
         en["Nav_Roadmap"] = "Learning Roadmap";
-        en["Nav_KnowledgeStudio"] = "Knowledge Studio";
-        en["Nav_PracticeArena"] = "Practice Arena";
         en["Nav_Vocabulary"] = "Vocabulary";
         en["Nav_Homophones"] = "Homophones";
         en["Nav_Review"] = "Spaced Review";
@@ -82,13 +65,6 @@ public partial class LocalizationService
         en["Nav_ThemeToggle"] = "Toggle Theme";
         en["Shell_TooltipDashboard"] = "Dashboard (Ctrl+1)";
         en["Shell_TooltipRoadmap"] = "Adaptive Roadmap & Skill Tree (Ctrl+9)";
-        en["Shell_TooltipVocabulary"] = "Vocabulary & Lookup (Ctrl+2)";
-        en["Shell_TooltipHomophones"] = "Homophones & Sound-Alikes (Ctrl+3)";
-        en["Shell_TooltipGrammar"] = "Grammar Handbook (Ctrl+5)";
-        en["Shell_TooltipReview"] = "Spaced Repetition Review (Ctrl+6)";
-        en["Shell_TooltipTest"] = "Practice & Test (Ctrl+7)";
-        en["Shell_TooltipLearningStorage"] = "Learning Storage (Ctrl+8)";
-        en["Shell_TooltipSettings"] = "Application Settings";
         en["Shell_SearchTooltip"] = "Smart Search (Ctrl+K)";
         en["Search_Placeholder"] = "Smart search (Ctrl+K)...";
         en["Search_SmartNav_Homophones"] = "Distinguish confusing sound-alikes & phonetic traps";

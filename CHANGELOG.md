@@ -8,6 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-08
+
+### Added
+- **6-Hub Fluent 2 Workspace**: Consolidated navigation into Command Center (`Ctrl+1`), Lexicon (`Ctrl+2`), Review (`Ctrl+3`), Practice Arena (`Ctrl+4`), Grammar (`Ctrl+5`), Roadmap & System (`Ctrl+6`), and Global Command Palette (`Ctrl+K`).
+- **Closed-Loop Learning & Exam Simulation**: Signal-driven at-risk word detection, remediation drills, and checkpointed exam simulations.
+- **Audio Engine Presets & A-B Loop**: `0.75x`, `1.0x`, `1.25x` playback presets and A-B segment looping.
+- **Automated Verification & Security**: `FileSystemGuard`, `DpapiSecretStore`, Reflection-based Clean Architecture boundary tests, 6-Hub ViewModel unit tests, and v1.9.0 → v2.0.0 upgrade migration integration tests.
+
+### Changed
+- Refactored `MainWindow.OnWindowClosed` auto-backup to run asynchronously without blocking the UI thread.
+- Synchronized version `2.0.0` across solution, manifests, installer, and documentation.
+
 ## [1.9.0] - 2026-12-03
 
 ### Added

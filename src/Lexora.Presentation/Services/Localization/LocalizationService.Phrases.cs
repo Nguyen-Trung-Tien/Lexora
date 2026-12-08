@@ -62,8 +62,6 @@ public partial class LocalizationService
         vi["Phrases_RoleplayModelResponse"] = "Đáp án gợi ý chuẩn bản xứ (Speaker B)";
         vi["Phrases_RoleplayCompletedTitle"] = "Bạn đã hoàn thành lượt luyện phản xạ hôm nay!";
         vi["Phrases_RoleplayEmpty"] = "Không có mẫu câu phù hợp bộ lọc hiện tại để luyện Roleplay.";
-        vi["Phrases_PrevPage"] = "Trang trước";
-        vi["Phrases_NextPage"] = "Trang sau";
 
         // Editor Dialog Keys
         vi["Phrases_AddTitle"] = "Thêm cụm từ giao tiếp mới";
@@ -174,8 +172,6 @@ public partial class LocalizationService
         en["Phrases_RoleplayModelResponse"] = "Natural Native Model Response (Speaker B)";
         en["Phrases_RoleplayCompletedTitle"] = "Roleplay practice session complete!";
         en["Phrases_RoleplayEmpty"] = "No phrases match your current filter for Roleplay practice.";
-        en["Phrases_PrevPage"] = "Previous";
-        en["Phrases_NextPage"] = "Next";
 
         // Editor Dialog Keys
         en["Phrases_AddTitle"] = "Add Conversation Phrase";

@@ -61,7 +61,7 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
             // Fallback to release constant when assembly metadata is unavailable
         }
 
-        return "1.9.0";
+        return "2.0.0";
     }
 
     public string CurrentVersionDetailsTitle =>
