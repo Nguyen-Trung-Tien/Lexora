@@ -105,7 +105,11 @@
             <!-- Anti-Double-Scroll Root: Docked Background ProgressBanner + Single Viewport ContentFrame -->
             <Grid RowDefinitions="Auto,*">
                 <shared:ProgressBanner x:Name="GlobalProgressBanner" Grid.Row="0" />
-                <Frame x:Name="ContentFrame" Grid.Row="1" />
+                <Frame x:Name="ContentFrame" Grid.Row="1">
+                    <Frame.ContentTransitions>
+                        <TransitionCollection />
+                    </Frame.ContentTransitions>
+                </Frame>
             </Grid>
         </NavigationView>
 

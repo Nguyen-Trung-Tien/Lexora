@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 <Page
     UseLayoutRounding="True"
     x:Class="Lexora.Presentation.Views.Settings.SettingsPage"
@@ -155,11 +155,6 @@
 
                 <!-- TAB 1: APPEARANCE & LANGUAGE -->
                 <StackPanel x:Name="PanelAppearance" Spacing="16" Visibility="Visible">
-                    <StackPanel.ChildrenTransitions>
-                        <TransitionCollection>
-                            <EntranceThemeTransition FromVerticalOffset="0" />
-                        </TransitionCollection>
-                    </StackPanel.ChildrenTransitions>
 
                 <!-- Appearance Theme Card -->
                 <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="20,16">
@@ -365,7 +360,7 @@
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <Button x:Name="LangViButton" Click="LangViButton_Click" CornerRadius="{ThemeResource ControlCornerRadius}" Padding="16,8">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <TextBlock x:Name="TextLangVi" Text="Tiếng Việt (VI)" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="TextLangVi" Text="Tiáº¿ng Viá»‡t (VI)" VerticalAlignment="Center" />
                                     <FontIcon x:Name="CheckLangVi" Glyph="&#xE73E;" FontSize="12" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center" Visibility="Collapsed" />
                                 </StackPanel>
                             </Button>

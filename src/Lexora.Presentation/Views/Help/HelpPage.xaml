@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 <Page
     UseLayoutRounding="True"
     x:Class="Lexora.Presentation.Views.Help.HelpPage"
@@ -16,11 +16,6 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <Grid Padding="24" HorizontalAlignment="Stretch">
             <StackPanel Spacing="16" HorizontalAlignment="Stretch">
-                <StackPanel.ChildrenTransitions>
-                    <TransitionCollection>
-                        <EntranceThemeTransition FromVerticalOffset="0" />
-                    </TransitionCollection>
-                </StackPanel.ChildrenTransitions>
 
                 <!-- 1. UNIFIED PAGE HEADER -->
                 <common:PageHeaderControl Title="{x:Bind Loc.GetString('Help_Title')}"

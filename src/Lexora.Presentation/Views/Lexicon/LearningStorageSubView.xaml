@@ -148,8 +148,14 @@
                         <DataTemplate x:DataType="dto:LearningStorageItemDto">
                             <Grid Padding="8,8" ColumnDefinitions="*,Auto" ColumnSpacing="8" Background="Transparent" RightTapped="StorageItem_RightTapped">
                                 <StackPanel Grid.Column="0" Spacing="2">
-                                    <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" FontSize="14" />
+                                    <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
                                     <TextBlock Text="{x:Bind Subtitle}" Style="{StaticResource LexoraCaptionTextStyle}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{x:Bind DefinitionOrExplanation}"
+                                               Style="{StaticResource LexoraCaptionTextStyle}"
+                                               Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               MaxLines="2"
+                                               Visibility="{x:Bind DefinitionOrExplanation, Converter={StaticResource NullToVisibilityConverter}}" />
                                 </StackPanel>
                                 <Border Grid.Column="1" Style="{StaticResource LexoraPillBadgeStyle}" VerticalAlignment="Center">
                                     <TextBlock Text="{x:Bind Status}" FontSize="11" />
@@ -177,9 +183,11 @@
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                             <StackPanel Grid.Column="0" Spacing="4">
                                 <TextBlock Text="{x:Bind ViewModel.SelectedItem.Title, Mode=OneWay, FallbackValue=''}"
-                                           Style="{StaticResource LexoraHeroHeaderStyle}" />
+                                           Style="{StaticResource LexoraHeroHeaderStyle}"
+                                           TextWrapping="Wrap" />
                                 <TextBlock Text="{x:Bind ViewModel.SelectedItem.Subtitle, Mode=OneWay, FallbackValue=''}"
-                                           Style="{StaticResource LexoraCaptionTextStyle}" />
+                                           Style="{StaticResource LexoraCaptionTextStyle}"
+                                           TextWrapping="Wrap" />
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
                                 <Button Click="PlaySelectedAudio_Click" Style="{StaticResource LexoraStandardButtonStyle}">
@@ -194,9 +202,81 @@
                             </StackPanel>
                         </Grid>
 
+                        <!-- SRS Metrics Strip (tabular-nums) -->
+                        <Border Style="{StaticResource LexoraSubtleCardStyle}" Padding="12">
+                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                                <StackPanel Grid.Column="0" Spacing="2">
+                                    <TextBlock Text="{x:Bind Loc.GetString('Vocab_IntervalDays')}" Style="{StaticResource LexoraCaptionTextStyle}" />
+                                    <TextBlock Text="{x:Bind ViewModel.SelectedItem.FormattedInterval, Mode=OneWay, FallbackValue='1d'}"
+                                               Style="{StaticResource LexoraTabularMetricNumberStyle}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="2">
+                                    <TextBlock Text="{x:Bind Loc.GetString('Vocab_EaseFactor')}" Style="{StaticResource LexoraCaptionTextStyle}" />
+                                    <TextBlock Text="{x:Bind ViewModel.SelectedItem.EaseFactor, Mode=OneWay, FallbackValue=2.5}"
+                                               Style="{StaticResource LexoraTabularMetricNumberStyle}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="2">
+                                    <TextBlock Text="{x:Bind Loc.GetString('Vocab_Retention')}" Style="{StaticResource LexoraCaptionTextStyle}" />
+                                    <TextBlock Text="{x:Bind ViewModel.SelectedItem.FormattedRetention, Mode=OneWay, FallbackValue='0%'}"
+                                               Style="{StaticResource LexoraTabularMetricNumberStyle}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Primary Definition / Grammar Explanation -->
                         <Border Style="{StaticResource LexoraSubtleCardStyle}" Padding="14">
-                            <TextBlock Text="{x:Bind ViewModel.SelectedItem.DefinitionOrExplanation, Mode=OneWay, FallbackValue=''}"
-                                       TextWrapping="Wrap" />
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="{x:Bind Loc.GetString('Vocab_MeaningsHeader')}" Style="{StaticResource LexoraBodyStrongStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.SelectedItem.DefinitionOrExplanation, Mode=OneWay, FallbackValue=''}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Full Word Meanings & Examples (when Vocabulary) -->
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.SelectedItem.Word.Meanings, Mode=OneWay}"
+                                       Visibility="{x:Bind ViewModel.SelectedItem.IsVocabulary, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="10" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="dto:WordMeaningDto">
+                                    <Border Style="{StaticResource LexoraSubtleCardStyle}" Padding="12">
+                                        <StackPanel Spacing="6">
+                                            <TextBlock Text="{x:Bind DefinitionVi}"
+                                                       FontWeight="SemiBold"
+                                                       TextWrapping="Wrap" />
+                                            <TextBlock Text="{x:Bind DefinitionEn}"
+                                                       Style="{StaticResource LexoraCaptionTextStyle}"
+                                                       TextWrapping="Wrap"
+                                                       Visibility="{x:Bind DefinitionEn, Converter={StaticResource NullToVisibilityConverter}}" />
+                                            <ItemsRepeater ItemsSource="{x:Bind Examples}">
+                                                <ItemsRepeater.Layout>
+                                                    <StackLayout Spacing="4" />
+                                                </ItemsRepeater.Layout>
+                                                <ItemsRepeater.ItemTemplate>
+                                                    <DataTemplate x:DataType="dto:ExampleSentenceDto">
+                                                        <StackPanel Spacing="1" Padding="8,4,0,0">
+                                                            <TextBlock Text="{x:Bind SentenceEn}" FontStyle="Italic" TextWrapping="Wrap" />
+                                                            <TextBlock Text="{x:Bind SentenceVi}" Style="{StaticResource LexoraCaptionTextStyle}" TextWrapping="Wrap" />
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ItemsRepeater.ItemTemplate>
+                                            </ItemsRepeater>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+
+                        <!-- Personal Study Note -->
+                        <Border Style="{StaticResource LexoraSubtleCardStyle}"
+                                Padding="12"
+                                Visibility="{x:Bind ViewModel.SelectedItem.Note, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="{x:Bind Loc.GetString('Vocab_NotesHeader')}" Style="{StaticResource LexoraBodyStrongStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.SelectedItem.Note, Mode=OneWay, FallbackValue=''}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
                         </Border>
                     </StackPanel>
                 </ScrollViewer>

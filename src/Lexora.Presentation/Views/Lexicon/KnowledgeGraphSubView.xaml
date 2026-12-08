@@ -190,7 +190,7 @@
                     <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.FilteredConnectedNodes, Mode=OneWay}">
                             <ItemsRepeater.Layout>
-                                <UniformGridLayout MinItemWidth="220" MinItemHeight="104" MinColumnSpacing="10" MinRowSpacing="10" ItemsStretch="Fill" />
+                                <UniformGridLayout MinItemWidth="230" MinItemHeight="124" MinColumnSpacing="10" MinRowSpacing="10" ItemsStretch="Fill" />
                             </ItemsRepeater.Layout>
                             <ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="dto:GraphNodeDto">

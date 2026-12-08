@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 <Page
     UseLayoutRounding="True"
     x:Class="Lexora.Presentation.Views.LearningStorage.LearningStoragePage"
@@ -29,11 +29,6 @@
 
         <!-- Main Content Area (Grid with * row for proper ListView virtualization) -->
         <Grid Padding="24" RowSpacing="16" RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
-            <Grid.ChildrenTransitions>
-                <TransitionCollection>
-                    <EntranceThemeTransition FromVerticalOffset="0" />
-                </TransitionCollection>
-            </Grid.ChildrenTransitions>
 
                 <!-- 1. Unified Fluent 2 Page Header -->
                 <common:PageHeaderControl Grid.Row="0"

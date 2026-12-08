@@ -8,7 +8,7 @@
     UseLayoutRounding="True"
     mc:Ignorable="d">
 
-    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" ColumnSpacing="16" RowSpacing="10">
+    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" ColumnSpacing="12" RowSpacing="6">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="HeaderLayoutStates">
                 <VisualState x:Name="WideHeaderState">
@@ -37,9 +37,9 @@
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
 
-        <Grid x:Name="TitleContainer" Grid.Row="0" Grid.Column="0" ColumnDefinitions="Auto,*" ColumnSpacing="12" VerticalAlignment="Center">
+        <Grid x:Name="TitleContainer" Grid.Row="0" Grid.Column="0" ColumnDefinitions="Auto,*" ColumnSpacing="10" VerticalAlignment="Center">
             <Border Grid.Column="0"
-                    Width="38" Height="38"
+                    Width="32" Height="32"
                     CornerRadius="{ThemeResource OverlayCornerRadius}"
                     Background="{ThemeResource SubtleFillColorSecondaryBrush}"
                     BackgroundSizing="InnerBorderEdge"
@@ -49,7 +49,7 @@
                     VerticalAlignment="Center">
                 <FontIcon x:Name="HeaderIcon"
                           Glyph="{x:Bind IconGlyph, Mode=OneWay}"
-                          FontSize="18"
+                          FontSize="15"
                           Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                           HorizontalAlignment="Center"
                           VerticalAlignment="Center" />

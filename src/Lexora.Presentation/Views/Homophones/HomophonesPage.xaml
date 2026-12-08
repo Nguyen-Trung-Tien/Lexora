@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 <Page
     UseLayoutRounding="True"
     x:Class="Lexora.Presentation.Views.Homophones.HomophonesPage"
@@ -14,11 +14,6 @@
     mc:Ignorable="d">
 
     <Grid RowDefinitions="Auto,*" Padding="24" RowSpacing="16">
-        <Grid.ChildrenTransitions>
-            <TransitionCollection>
-                <EntranceThemeTransition FromVerticalOffset="0" />
-            </TransitionCollection>
-        </Grid.ChildrenTransitions>
         <ProgressBar Grid.Row="0"
                      IsIndeterminate="True"
                      VerticalAlignment="Bottom"

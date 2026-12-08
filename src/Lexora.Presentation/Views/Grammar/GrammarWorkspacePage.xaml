@@ -39,6 +39,10 @@
             </ScrollViewer>
         </Border>
 
-        <Frame x:Name="GrammarContentFrame" Grid.Row="1" />
+        <Frame x:Name="GrammarContentFrame" Grid.Row="1">
+            <Frame.ContentTransitions>
+                <TransitionCollection />
+            </Frame.ContentTransitions>
+        </Frame>
     </Grid>
 </Page>

@@ -99,7 +99,7 @@ public sealed partial class PracticeArenaPage : Page, ILocalizableView, IThemeAw
         ArenaContentFrame.Navigate(targetPage, parameter, new SuppressNavigationTransitionInfo());
         if (!isInitial && ArenaContentFrame.Content is FrameworkElement contentEl)
         {
-            Motion.CompositionMotion.AnimateTabEntrance(contentEl, fromRight);
+            Motion.CompositionMotion.SchedulePostLayoutTabEntrance(contentEl, fromRight);
         }
         App.Current.Services.GetService<IShortcutManager>()?.SetCurrentPage(targetPage);
     }

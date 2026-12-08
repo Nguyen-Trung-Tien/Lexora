@@ -13,15 +13,6 @@
 
     <Style x:Key="LexoraHeroTitleTextStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource LexoraDisplayFont}" />
-        <Setter Property="FontSize" Value="28" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="LineHeight" Value="36" />
-        <Setter Property="Foreground" Value="{ThemeResource LexoraTextPrimaryBrush}" />
-        <Setter Property="TextWrapping" Value="Wrap" />
-    </Style>
-
-    <Style x:Key="LexoraPageTitleTextStyle" TargetType="TextBlock">
-        <Setter Property="FontFamily" Value="{StaticResource LexoraDisplayFont}" />
         <Setter Property="FontSize" Value="22" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="LineHeight" Value="28" />
@@ -29,11 +20,20 @@
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
+    <Style x:Key="LexoraPageTitleTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource LexoraDisplayFont}" />
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LineHeight" Value="24" />
+        <Setter Property="Foreground" Value="{ThemeResource LexoraTextPrimaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
     <Style x:Key="LexoraSectionTitleTextStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource LexoraDisplayFont}" />
-        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontSize" Value="15" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="LineHeight" Value="22" />
+        <Setter Property="LineHeight" Value="20" />
         <Setter Property="Foreground" Value="{ThemeResource LexoraTextPrimaryBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
@@ -63,13 +63,13 @@
 
     <Style x:Key="LexoraTabularMetricNumberStyle" TargetType="TextBlock" BasedOn="{StaticResource LexoraTabularTextStyle}">
         <Setter Property="FontFamily" Value="{StaticResource LexoraDisplayFont}" />
-        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontSize" Value="20" />
         <Setter Property="FontWeight" Value="Bold" />
     </Style>
 
     <Style x:Key="LexoraTabularHeroNumberStyle" TargetType="TextBlock" BasedOn="{StaticResource LexoraTabularTextStyle}">
         <Setter Property="FontFamily" Value="{StaticResource LexoraDisplayFont}" />
-        <Setter Property="FontSize" Value="32" />
+        <Setter Property="FontSize" Value="26" />
         <Setter Property="FontWeight" Value="Bold" />
     </Style>
 

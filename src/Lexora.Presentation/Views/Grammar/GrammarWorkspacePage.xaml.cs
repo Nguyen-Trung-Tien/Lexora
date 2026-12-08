@@ -104,7 +104,7 @@ public sealed partial class GrammarWorkspacePage : Page, ILocalizableView, IThem
         GrammarContentFrame.Navigate(targetPage, parameter, new SuppressNavigationTransitionInfo());
         if (!isInitial && GrammarContentFrame.Content is FrameworkElement contentEl)
         {
-            Motion.CompositionMotion.AnimateTabEntrance(contentEl, fromRight);
+            Motion.CompositionMotion.SchedulePostLayoutTabEntrance(contentEl, fromRight);
         }
         App.Current.Services.GetService<IShortcutManager>()?.SetCurrentPage(targetPage);
     }

@@ -48,6 +48,10 @@
             </Grid>
         </Border>
 
-        <Frame x:Name="ArenaContentFrame" Grid.Row="1" />
+        <Frame x:Name="ArenaContentFrame" Grid.Row="1">
+            <Frame.ContentTransitions>
+                <TransitionCollection />
+            </Frame.ContentTransitions>
+        </Frame>
     </Grid>
 </Page>

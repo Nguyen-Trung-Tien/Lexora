@@ -26,4 +26,5 @@ public sealed record AtRiskItemDto(
     int Lapses,
     bool IsLeech,
     int ConsecutiveCleanRecalls,
-    DateTime NextReviewAtUtc);
+    DateTime NextReviewAtUtc,
+    string? PrimaryMeaning = null);

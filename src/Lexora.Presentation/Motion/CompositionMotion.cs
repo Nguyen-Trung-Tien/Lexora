@@ -67,6 +67,111 @@ public static class CompositionMotion
         visual.StartAnimation("Translation", slide);
     }
 
+    public static void SchedulePostLayoutEntrance(FrameworkElement? element, float offsetY = MotionTokens.PageSlideOffsetPx, int durationMs = MotionTokens.NormalMs)
+    {
+        if (element == null) return;
+
+        if (!MotionTokens.IsAnimationsEnabled || durationMs <= 0)
+        {
+            AnimatePageEntrance(element, offsetY, durationMs: 0);
+            return;
+        }
+
+        var visual = ElementCompositionPreview.GetElementVisual(element);
+        ElementCompositionPreview.SetIsTranslationEnabled(element, true);
+        visual.Opacity = 0f;
+        visual.Properties.InsertVector3("Translation", new Vector3(0f, offsetY, 0f));
+
+        if (element.IsLoaded)
+        {
+            var dq = element.DispatcherQueue;
+            if (dq != null)
+            {
+                dq.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+                {
+                    AnimatePageEntrance(element, offsetY, durationMs);
+                });
+            }
+            else
+            {
+                AnimatePageEntrance(element, offsetY, durationMs);
+            }
+            return;
+        }
+
+        void OnLoaded(object sender, RoutedEventArgs e)
+        {
+            element.Loaded -= OnLoaded;
+            var dq = element.DispatcherQueue;
+            if (dq != null)
+            {
+                dq.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+                {
+                    AnimatePageEntrance(element, offsetY, durationMs);
+                });
+            }
+            else
+            {
+                AnimatePageEntrance(element, offsetY, durationMs);
+            }
+        }
+
+        element.Loaded += OnLoaded;
+    }
+
+    public static void SchedulePostLayoutTabEntrance(FrameworkElement? element, bool fromRight, int durationMs = MotionTokens.FastMs)
+    {
+        if (element == null) return;
+
+        if (!MotionTokens.IsAnimationsEnabled || durationMs <= 0)
+        {
+            AnimateTabEntrance(element, fromRight, durationMs: 0);
+            return;
+        }
+
+        float offsetX = fromRight ? 16f : -16f;
+        var visual = ElementCompositionPreview.GetElementVisual(element);
+        ElementCompositionPreview.SetIsTranslationEnabled(element, true);
+        visual.Opacity = 0f;
+        visual.Properties.InsertVector3("Translation", new Vector3(offsetX, 0f, 0f));
+
+        if (element.IsLoaded)
+        {
+            var dq = element.DispatcherQueue;
+            if (dq != null)
+            {
+                dq.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+                {
+                    AnimateTabEntrance(element, fromRight, durationMs);
+                });
+            }
+            else
+            {
+                AnimateTabEntrance(element, fromRight, durationMs);
+            }
+            return;
+        }
+
+        void OnLoaded(object sender, RoutedEventArgs e)
+        {
+            element.Loaded -= OnLoaded;
+            var dq = element.DispatcherQueue;
+            if (dq != null)
+            {
+                dq.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+                {
+                    AnimateTabEntrance(element, fromRight, durationMs);
+                });
+            }
+            else
+            {
+                AnimateTabEntrance(element, fromRight, durationMs);
+            }
+        }
+
+        element.Loaded += OnLoaded;
+    }
+
     // -------------------------------------------------------------------------
     // Group 1b: Unified Workspace Tab Transition (120ms, horizontal 16px slide + opacity)
     // -------------------------------------------------------------------------

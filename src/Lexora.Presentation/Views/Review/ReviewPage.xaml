@@ -488,11 +488,6 @@
                             <StackPanel Grid.Row="2" Spacing="14"
                                         Visibility="{x:Bind ViewModel.IsAnswerVisible, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
                                         Margin="0,8,0,16">
-                                <StackPanel.ChildrenTransitions>
-                                    <TransitionCollection>
-                                        <EntranceThemeTransition FromVerticalOffset="0" />
-                                    </TransitionCollection>
-                                </StackPanel.ChildrenTransitions>
                                 <MenuFlyoutSeparator />
 
                                 <!-- Meaning Section -->
@@ -549,11 +544,6 @@
                                 <!-- 4 SM-2 Rating Buttons -->
                                 <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8"
                                       Visibility="{x:Bind ViewModel.IsAnswerVisible, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                                    <Grid.ChildrenTransitions>
-                                        <TransitionCollection>
-                                            <EntranceThemeTransition FromVerticalOffset="0" />
-                                        </TransitionCollection>
-                                    </Grid.ChildrenTransitions>
 
                                     <!-- 1: Again -->
                                     <Button Style="{ThemeResource RatingAgainButton}"

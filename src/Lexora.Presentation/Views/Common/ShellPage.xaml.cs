@@ -199,20 +199,19 @@ public sealed partial class ShellPage : Page
                     CommandPaletteOverlay?.Hide();
                     NavView.IsBackEnabled = _navigationService.CanGoBack;
 
-                    if (ContentFrame.Content is IThemeAwareView navThemeAwareView)
-                    {
-                        navThemeAwareView.OnThemeChanged();
-                    }
-
                     if (ContentFrame.Content is Page navPage)
                     {
-                        Motion.CompositionMotion.AnimatePageEntrance(navPage);
                         bool isLight = ThemeResourceHelper.DetermineIsLight();
                         if (_pageThemeStates.TryGetValue(navPage.GetType(), out bool prevIsLight) && prevIsLight != isLight)
                         {
+                            if (navPage is IThemeAwareView navThemeAwareView)
+                            {
+                                navThemeAwareView.OnThemeChanged();
+                            }
                             ThemeResourceHelper.RefreshVisualTreeItemsControls(navPage);
                         }
                         _pageThemeStates[navPage.GetType()] = isLight;
+                        Motion.CompositionMotion.SchedulePostLayoutEntrance(navPage);
                     }
 
                     if (_navigationService.HasPendingNavigation)

@@ -95,7 +95,7 @@ public sealed partial class LexiconWorkspacePage : Page, ILocalizableView, IThem
 
         if (!isInitial)
         {
-            Motion.CompositionMotion.AnimateTabEntrance(subView, fromRight);
+            Motion.CompositionMotion.SchedulePostLayoutTabEntrance(subView, fromRight);
         }
     }
 

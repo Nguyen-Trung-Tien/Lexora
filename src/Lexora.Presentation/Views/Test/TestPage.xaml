@@ -73,11 +73,6 @@
             <!-- ========================================== -->
             <StackPanel Grid.Row="1" Spacing="20"
                         Visibility="{x:Bind ViewModel.IsSetupMode, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                <StackPanel.ChildrenTransitions>
-                    <TransitionCollection>
-                        <EntranceThemeTransition FromVerticalOffset="0" />
-                    </TransitionCollection>
-                </StackPanel.ChildrenTransitions>
                 
                 <!-- Unified Page Header -->
                 <common:PageHeaderControl Title="{x:Bind Loc.GetString('Test_Title')}"
@@ -516,11 +511,6 @@
             <StackPanel Grid.Row="1" Spacing="18"
                         Visibility="{x:Bind ViewModel.IsTestingMode, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
                         HorizontalAlignment="Stretch">
-                <StackPanel.ChildrenTransitions>
-                    <TransitionCollection>
-                        <EntranceThemeTransition FromVerticalOffset="0" />
-                    </TransitionCollection>
-                </StackPanel.ChildrenTransitions>
                 
                 <!-- Progress Header -->
                 <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
@@ -636,11 +626,6 @@
             <StackPanel Grid.Row="1" Spacing="22"
                         Visibility="{x:Bind ViewModel.IsResultMode, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
                         HorizontalAlignment="Stretch">
-                <StackPanel.ChildrenTransitions>
-                    <TransitionCollection>
-                        <EntranceThemeTransition FromVerticalOffset="0" />
-                    </TransitionCollection>
-                </StackPanel.ChildrenTransitions>
                 
                 <!-- Score Summary Banner -->
                 <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"

@@ -150,8 +150,14 @@
                         <DataTemplate x:DataType="dto:HomophoneGroupDto">
                             <Grid Padding="8,8" ColumnDefinitions="*,Auto" ColumnSpacing="8" Background="Transparent" RightTapped="HomophoneGroup_RightTapped">
                                 <StackPanel Grid.Column="0" Spacing="2">
-                                    <TextBlock Text="{x:Bind TermsSummary}" FontWeight="SemiBold" FontSize="14" />
-                                    <TextBlock Text="{x:Bind PhoneticIpa}" Style="{StaticResource LexoraCaptionTextStyle}" />
+                                    <TextBlock Text="{x:Bind TermsSummary}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{x:Bind PhoneticIpa}" Style="{StaticResource LexoraCaptionTextStyle}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{x:Bind DifferentiationTip}"
+                                               Style="{StaticResource LexoraCaptionTextStyle}"
+                                               Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               MaxLines="1"
+                                               Visibility="{x:Bind DifferentiationTip, Converter={StaticResource NullToVisibilityConverter}}" />
                                 </StackPanel>
                                 <Border Grid.Column="1" Style="{StaticResource LexoraPillBadgeStyle}" VerticalAlignment="Center">
                                     <TextBlock Text="{x:Bind DifficultyLevel}" FontSize="11" />
@@ -189,9 +195,11 @@
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                             <StackPanel Grid.Column="0" Spacing="4">
                                 <TextBlock Text="{x:Bind ViewModel.SelectedGroup.TermsSummary, Mode=OneWay, FallbackValue=''}"
-                                           Style="{StaticResource LexoraHeroHeaderStyle}" />
+                                           Style="{StaticResource LexoraHeroHeaderStyle}"
+                                           TextWrapping="Wrap" />
                                 <TextBlock Text="{x:Bind ViewModel.SelectedGroup.PhoneticIpa, Mode=OneWay, FallbackValue=''}"
-                                           Style="{StaticResource LexoraCaptionTextStyle}" />
+                                           Style="{StaticResource LexoraCaptionTextStyle}"
+                                           TextWrapping="Wrap" />
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
                                 <Button Click="EditSelectedGroup_Click"

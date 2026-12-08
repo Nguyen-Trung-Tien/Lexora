@@ -241,7 +241,8 @@ public sealed class ClosedLoopService : IClosedLoopService
                     c.Lapses,
                     c.IsLeech,
                     c.ConsecutiveCleanRecalls,
-                    c.NextReviewAt);
+                    c.NextReviewAt,
+                    w.Meanings?.FirstOrDefault()?.DefinitionVi);
             })
             .ToList();
 
