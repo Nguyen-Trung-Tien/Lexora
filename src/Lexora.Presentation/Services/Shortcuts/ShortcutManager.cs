@@ -128,7 +128,7 @@ public sealed class ShortcutManager : IShortcutManager
             AllowWhenTextInputFocused = true,
             ExecuteAsync = () =>
             {
-                _navigationService.Navigate(typeof(GrammarPage));
+                _navigationService.NavigateTo(HubRoutes.Grammar, GrammarSubTabs.Grammar);
                 return Task.CompletedTask;
             }
         });
@@ -195,7 +195,7 @@ public sealed class ShortcutManager : IShortcutManager
             AllowWhenTextInputFocused = true,
             ExecuteAsync = () =>
             {
-                _navigationService.Navigate(typeof(HelpPage));
+                _navigationService.NavigateTo(HubRoutes.Help);
                 return Task.CompletedTask;
             }
         });

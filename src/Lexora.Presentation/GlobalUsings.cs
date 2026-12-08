@@ -4,7 +4,7 @@ global using Lexora.Presentation.Views.Grammar;
 global using Lexora.Presentation.Views.Help;
 global using Lexora.Presentation.Views.Homophones;
 global using Lexora.Presentation.Views.KnowledgeGraph;
-global using Lexora.Presentation.Views.LearningStorage;
+global using Lexora.Presentation.Views.Lexicon;
 global using Lexora.Presentation.Views.Review;
 global using Lexora.Presentation.Views.Roadmap;
 global using Lexora.Presentation.Views.Settings;

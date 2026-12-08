@@ -65,19 +65,8 @@ public sealed partial class GrammarPage : Page, ILocalizableView, IThemeAwareVie
 
     private void UpdateResponsiveLayout(double width)
     {
-        if (GrammarMasterDetailGrid == null) return;
-
-        if (GrammarMasterDetailGrid.ColumnDefinitions.Count >= 2)
-        {
-            if (width < 960)
-            {
-                GrammarMasterDetailGrid.ColumnDefinitions[0].Width = new GridLength(285, GridUnitType.Pixel);
-            }
-            else
-            {
-                GrammarMasterDetailGrid.ColumnDefinitions[0].Width = new GridLength(340, GridUnitType.Pixel);
-            }
-        }
+        // Master-Detail column proportions are managed declaratively by GrammarLayout VisualStateManager (1280 / 900 / 0).
+        _ = width;
     }
 
     public void OnLanguageChanged()

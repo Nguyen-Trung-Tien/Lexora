@@ -1,5 +1,6 @@
 using Lexora.Application.DTOs;
 using Lexora.Domain.Enums;
+using Lexora.Presentation.Helpers;
 using Lexora.Presentation.Services;
 using Lexora.Presentation.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,6 +16,7 @@ public sealed partial class RoadmapPage : Page, ILocalizableView, IThemeAwareVie
     public RoadmapViewModel ViewModel { get; }
     public Lexora.Presentation.Services.ILocalizationService Loc { get; }
     private readonly System.ComponentModel.PropertyChangedEventHandler _propChangedHandler;
+    private DebouncedAction? _resizeDebounce;
 
     public RoadmapPage()
     {
@@ -68,8 +70,20 @@ public sealed partial class RoadmapPage : Page, ILocalizableView, IThemeAwareVie
         ViewModel.PropertyChanged += _propChangedHandler;
 
         Loaded += Page_Loaded;
+        Unloaded += Page_Unloaded;
         SizeChanged += Page_SizeChanged;
-        ActualThemeChanged += (s, e) => OnThemeChanged();
+        ActualThemeChanged += Page_ActualThemeChanged;
+    }
+
+    private void Page_ActualThemeChanged(FrameworkElement sender, object args) => OnThemeChanged();
+
+    private void Page_Unloaded(object sender, RoutedEventArgs e)
+    {
+        SizeChanged -= Page_SizeChanged;
+        ActualThemeChanged -= Page_ActualThemeChanged;
+        _resizeDebounce?.Cancel();
+        _resizeDebounce?.Dispose();
+        _resizeDebounce = null;
     }
 
     private void StatusInfoBar_Closed(InfoBar sender, InfoBarClosedEventArgs args)
@@ -124,12 +138,23 @@ public sealed partial class RoadmapPage : Page, ILocalizableView, IThemeAwareVie
     {
         base.OnNavigatedFrom(e);
         ViewModel.PropertyChanged -= _propChangedHandler;
+        _resizeDebounce?.Cancel();
     }
 
     private void Page_Loaded(object sender, RoutedEventArgs e)
     {
         try
         {
+            _resizeDebounce ??= new DebouncedAction(
+                DispatcherQueue,
+                TimeSpan.FromMilliseconds(75),
+                () => UpdateResponsiveLayout(ActualWidth));
+
+            SizeChanged -= Page_SizeChanged;
+            SizeChanged += Page_SizeChanged;
+            ActualThemeChanged -= Page_ActualThemeChanged;
+            ActualThemeChanged += Page_ActualThemeChanged;
+
             double w = ActualWidth > 0 ? ActualWidth : (XamlRoot?.Size.Width ?? 1200);
             UpdateResponsiveLayout(w);
             Bindings.Update();
@@ -153,7 +178,7 @@ public sealed partial class RoadmapPage : Page, ILocalizableView, IThemeAwareVie
 
     private void Page_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        UpdateResponsiveLayout(e.NewSize.Width);
+        _resizeDebounce?.Trigger();
     }
 
     private void UpdateResponsiveLayout(double width)
@@ -195,7 +220,7 @@ public sealed partial class RoadmapPage : Page, ILocalizableView, IThemeAwareVie
         // 3. Empty State Presets Responsive Layout
         if (PresetsGrid != null && PresetCard1 != null && PresetCard2 != null && PresetCard3 != null)
         {
-            if (width < 960)
+            if (width < ResponsiveBreakpoints.MediumMinWidth)
             {
                 // 1-Column Layout
                 PresetsGrid.ColumnDefinitions[1].Width = new GridLength(0);

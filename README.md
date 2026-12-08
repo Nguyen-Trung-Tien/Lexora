@@ -16,8 +16,8 @@
   <img src="https://img.shields.io/badge/UI-WinUI%203%20Windows%20App%20SDK-0078D4?style=flat-square&logo=windows&logoColor=white" alt="WinUI 3" />
   <img src="https://img.shields.io/badge/Architecture-Clean%20Architecture-107C41?style=flat-square" alt="Clean Architecture" />
   <img src="https://img.shields.io/badge/Database-SQLite%20WAL%20%2F%20EF%20Core%2010-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite" />
-  <img src="https://img.shields.io/badge/Version-2.0.0-0078D4?style=flat-square" alt="Version" />
-  <img src="https://img.shields.io/badge/Tests-700%2F700%20Passed-2EA44F?style=flat-square" alt="Tests" />
+  <img src="https://img.shields.io/badge/Version-2.1.0-0078D4?style=flat-square" alt="Version" />
+  <img src="https://img.shields.io/badge/Tests-725%2F725%20Passed-2EA44F?style=flat-square" alt="Tests" />
   <img src="https://img.shields.io/badge/Installer-Inno%20Setup%206-FF8C00?style=flat-square" alt="Inno Setup" />
   <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License" />
 </p>
@@ -48,7 +48,7 @@
 
 ## ✨ Overview & 6-Hub Feature Matrix
 
-**Lexora v2.0.0** is an enterprise-grade, offline-first personal English learning platform engineered specifically for Windows 11/10 desktop environments. Combining cognitive science (the Ebbinghaus forgetting curve, SuperMemo SM-2, and FSRS v5) with a streamlined **6-Hub Fluent 2 Workspace**, Lexora empowers learners to master TOEIC, IELTS, and VSTEP vocabulary and grammar with measurable long-term retention.
+**Lexora v2.1.0** is an enterprise-grade, offline-first personal English learning platform engineered specifically for Windows 11/10 desktop environments. Combining cognitive science (the Ebbinghaus forgetting curve, SuperMemo SM-2, and FSRS v5) with a streamlined **6-Hub Fluent 2 Workspace**, Lexora empowers learners to master TOEIC, IELTS, and VSTEP vocabulary and grammar with measurable long-term retention.
 
 ### 🌟 6-Hub Workspace Architecture
 
@@ -198,11 +198,11 @@ Lexora provides an automated build and packaging pipeline using **Inno Setup 6**
 
 ```powershell
 # Run automated packaging pipeline (Tests -> Self-contained win-x64 publish -> Inno Setup 6 compilation)
-powershell -ExecutionPolicy Bypass -File ./build-installer.ps1 -Version "2.0.0"
+powershell -ExecutionPolicy Bypass -File ./build-installer.ps1 -Version "2.1.0"
 ```
 
 ### Installer Characteristics
-- **Output Artifact**: `publish/installer/Lexora-Setup-v2.0.0.exe` (`77.86 MB`).
+- **Output Artifact**: `publish/installer/Lexora-Setup-v2.1.0.exe` (`77.86 MB`).
 - **Self-Contained Deployment**: Includes .NET 10 runtime and Windows App SDK binaries; runs out-of-the-box without requiring runtime installations on client machines.
 - **User Data Retention**: Upgrading or uninstalling preserves study progress and the SQLite database (`%LocalAppData%\Lexora\data\lexora.db`).
 - **Silent Deployment**: Supports `/SILENT` and `/VERYSILENT` command-line switches.

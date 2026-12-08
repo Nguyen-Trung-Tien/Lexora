@@ -49,33 +49,65 @@
 
         <!-- LEFT: Search + Filter + Virtualized Storage List -->
         <Border x:Name="MasterPane" Grid.Column="0" Style="{StaticResource LexoraCardStyle}" Padding="14">
-            <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" RowSpacing="10">
-                <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" RowSpacing="10">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="6">
                     <TextBox x:Name="SearchBox"
                              Grid.Column="0"
                              PlaceholderText="{x:Bind Loc.GetString('Storage_SearchPlaceholder')}"
                              TextChanged="SearchBox_TextChanged" />
                     <Button Grid.Column="1"
-                            Click="AddWordToStorage_Click"
+                            Click="AddToStorage_Click"
                             Style="{StaticResource LexoraAccentButtonStyle}"
-                            ToolTipService.ToolTip="{x:Bind Loc.GetString('Storage_AddWord')}">
+                            ToolTipService.ToolTip="{x:Bind Loc.GetString('Storage_BtnAddToStorage')}">
                         <FontIcon Glyph="&#xE710;" FontSize="13" />
                     </Button>
+                    <Button Grid.Column="2"
+                            Click="StartPractice_Click"
+                            Style="{StaticResource LexoraStandardButtonStyle}"
+                            ToolTipService.ToolTip="{x:Bind Loc.GetString('Storage_BtnPractice')}">
+                        <FontIcon Glyph="&#xE768;" FontSize="13" />
+                    </Button>
                     <ToggleButton x:Name="SelectModeToggle"
-                                  Grid.Column="2"
+                                  Grid.Column="3"
                                   Click="SelectModeToggle_Click"
                                   Padding="8,6"
                                   ToolTipService.ToolTip="{x:Bind Loc.GetString('Action_SelectMultiple')}">
                         <FontIcon Glyph="&#xE762;" FontSize="13" />
                     </ToggleButton>
-                    <Button Grid.Column="3" Click="Refresh_Click" Style="{StaticResource LexoraStandardButtonStyle}"
+                    <Button Grid.Column="4" Click="Refresh_Click" Style="{StaticResource LexoraStandardButtonStyle}"
                             ToolTipService.ToolTip="{x:Bind Loc.GetString('Action_Refresh')}">
                         <FontIcon Glyph="&#xE72C;" FontSize="13" />
                     </Button>
                 </Grid>
 
+                <!-- Vocab / Grammar Tab Switcher -->
+                <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="6">
+                    <ToggleButton Grid.Column="0"
+                                  HorizontalAlignment="Stretch"
+                                  IsChecked="{x:Bind ViewModel.IsVocabTabSelected, Mode=OneWay}"
+                                  Tag="0"
+                                  Click="StorageTab_Click"
+                                  Padding="8,5">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE82D;" FontSize="12" />
+                            <TextBlock Text="{x:Bind Loc.GetString('Lexicon_TabDictionary')}" FontSize="12" />
+                        </StackPanel>
+                    </ToggleButton>
+                    <ToggleButton Grid.Column="1"
+                                  HorizontalAlignment="Stretch"
+                                  IsChecked="{x:Bind ViewModel.IsGrammarTabSelected, Mode=OneWay}"
+                                  Tag="1"
+                                  Click="StorageTab_Click"
+                                  Padding="8,5">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE8A5;" FontSize="12" />
+                            <TextBlock Text="{x:Bind Loc.GetString('Nav_Grammar')}" FontSize="12" />
+                        </StackPanel>
+                    </ToggleButton>
+                </Grid>
+
                 <!-- KPI Strip (tabular-nums) -->
-                <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                <Grid Grid.Row="2" ColumnDefinitions="*,*,*" ColumnSpacing="6">
                     <Border Grid.Column="0" Style="{StaticResource LexoraSubtleCardStyle}" Padding="8,6">
                         <StackPanel>
                             <TextBlock Text="{x:Bind Loc.GetString('Storage_StatTotal')}" Style="{StaticResource LexoraCaptionTextStyle}" />
@@ -96,18 +128,22 @@
                     </Border>
                 </Grid>
 
-                <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <Button Content="{x:Bind Loc.GetString('Filter_All')}" Tag="All" Click="StatusFilter_Click" Style="{StaticResource LexoraCompactButtonStyle}" />
-                        <Button Content="{x:Bind Loc.GetString('Filter_Weak')}" Tag="Weak" Click="StatusFilter_Click" Style="{StaticResource LexoraCompactButtonStyle}" />
-                        <Button Content="{x:Bind Loc.GetString('Filter_Learning')}" Tag="Learning" Click="StatusFilter_Click" Style="{StaticResource LexoraCompactButtonStyle}" />
-                        <Button Content="{x:Bind Loc.GetString('Filter_Mastered')}" Tag="Mastered" Click="StatusFilter_Click" Style="{StaticResource LexoraCompactButtonStyle}" />
-                    </StackPanel>
-                </ScrollViewer>
+                <StackPanel Grid.Row="3" Spacing="6">
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                        <Button Grid.Column="0" HorizontalAlignment="Stretch" Content="{x:Bind Loc.GetString('Storage_FilterAll')}" Tag="All" Click="StatusFilter_Click" Style="{StaticResource LexoraCompactButtonStyle}" />
+                        <Button Grid.Column="1" HorizontalAlignment="Stretch" Content="{x:Bind Loc.GetString('Storage_FilterWeak')}" Tag="Weak" Click="StatusFilter_Click" Style="{StaticResource LexoraCompactButtonStyle}" />
+                        <Button Grid.Column="2" HorizontalAlignment="Stretch" Content="{x:Bind Loc.GetString('Storage_FilterLearning')}" Tag="Learning" Click="StatusFilter_Click" Style="{StaticResource LexoraCompactButtonStyle}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                        <Button Grid.Column="0" HorizontalAlignment="Stretch" Content="{x:Bind Loc.GetString('Storage_FilterNew')}" Tag="New" Click="StatusFilter_Click" Style="{StaticResource LexoraCompactButtonStyle}" />
+                        <Button Grid.Column="1" HorizontalAlignment="Stretch" Content="{x:Bind Loc.GetString('Storage_FilterMastered')}" Tag="Mastered" Click="StatusFilter_Click" Style="{StaticResource LexoraCompactButtonStyle}" />
+                        <Button Grid.Column="2" HorizontalAlignment="Stretch" Content="{x:Bind Loc.GetString('Storage_FilterDueToday')}" Tag="DueToday" Click="StatusFilter_Click" Style="{StaticResource LexoraCompactButtonStyle}" />
+                    </Grid>
+                </StackPanel>
 
                 <!-- Contextual Action Bar (Selection Mode) -->
                 <Border x:Name="SelectionActionBar"
-                        Grid.Row="3"
+                        Grid.Row="4"
                         Style="{StaticResource LexoraSubtleCardStyle}"
                         Padding="10,8"
                         Visibility="Collapsed">
@@ -141,7 +177,7 @@
 
                 <shared:VirtualizedCollectionView
                     x:Name="StorageCollectionView"
-                    Grid.Row="4"
+                    Grid.Row="5"
                     ItemsSource="{x:Bind ViewModel.StorageItems, Mode=OneWay}"
                     SelectedItem="{x:Bind ViewModel.SelectedItem, Mode=TwoWay}"
                     SelectionChanged="StorageCollectionView_SelectionChanged"
@@ -172,7 +208,7 @@
                 </shared:VirtualizedCollectionView>
 
                 <!-- Pagination Footer (tabular-nums) -->
-                <Grid Grid.Row="5" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                <Grid Grid.Row="6" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                     <Button Grid.Column="0" Click="PrevPage_Click" IsEnabled="{x:Bind ViewModel.HasPreviousPage, Mode=OneWay}" Style="{StaticResource LexoraCompactButtonStyle}">
                         <FontIcon Glyph="&#xE76B;" FontSize="12" />
                     </Button>
@@ -215,10 +251,23 @@
                                         ToolTipService.ToolTip="{x:Bind Loc.GetString('Storage_BtnEditNote')}">
                                     <FontIcon Glyph="&#xE70F;" FontSize="14" />
                                 </Button>
-                                <Button Click="MarkSelectedMastered_Click" Style="{StaticResource LexoraStandardButtonStyle}"
-                                        ToolTipService.ToolTip="{x:Bind Loc.GetString('Storage_BtnMarkMastered')}">
+                                <DropDownButton Style="{StaticResource LexoraStandardButtonStyle}"
+                                                ToolTipService.ToolTip="{x:Bind Loc.GetString('Storage_BtnMarkMastered')}">
                                     <FontIcon Glyph="&#xE73E;" FontSize="14" />
-                                </Button>
+                                    <DropDownButton.Flyout>
+                                        <MenuFlyout Placement="BottomEdgeAlignedRight" helpers:ThemeSyncHelper.SyncTheme="True">
+                                            <MenuFlyoutItem Text="{x:Bind Loc.GetString('Storage_FilterWeak')}" Click="MarkSelectedWeak_Click">
+                                                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE7BA;" /></MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
+                                            <MenuFlyoutItem Text="{x:Bind Loc.GetString('Storage_FilterLearning')}" Click="MarkSelectedLearning_Click">
+                                                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE823;" /></MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
+                                            <MenuFlyoutItem Text="{x:Bind Loc.GetString('Storage_FilterMastered')}" Click="MarkSelectedMastered_Click">
+                                                <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE73E;" /></MenuFlyoutItem.Icon>
+                                            </MenuFlyoutItem>
+                                        </MenuFlyout>
+                                    </DropDownButton.Flyout>
+                                </DropDownButton>
                                 <Button Click="RemoveSelected_Click" Style="{StaticResource LexoraDangerButtonStyle}"
                                         ToolTipService.ToolTip="{x:Bind Loc.GetString('Action_Delete')}">
                                     <FontIcon Glyph="&#xE74D;" FontSize="14" />

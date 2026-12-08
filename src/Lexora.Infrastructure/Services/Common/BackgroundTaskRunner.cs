@@ -15,6 +15,7 @@ public sealed class BackgroundTaskRunner : IBackgroundTaskRunner, IDisposable
 {
     private readonly SemaphoreSlim _concurrencyGate;
     private readonly ILogger<BackgroundTaskRunner> _logger;
+    private readonly CancellationTokenSource _shutdownCts = new();
     private int _activeTaskCount;
     private bool _disposed;
 
@@ -29,6 +30,12 @@ public sealed class BackgroundTaskRunner : IBackgroundTaskRunner, IDisposable
 
     public int ActiveTaskCount => Volatile.Read(ref _activeTaskCount);
 
+    public void CancelAll()
+    {
+        if (_disposed) return;
+        try { _shutdownCts.Cancel(); } catch (ObjectDisposedException) { }
+    }
+
     public async Task<Result<T, AppError>> RunAsync<T>(
         string taskName,
         Func<IProgress<BackgroundTaskProgress>, CancellationToken, Task<Result<T, AppError>>> work,
@@ -42,9 +49,12 @@ public sealed class BackgroundTaskRunner : IBackgroundTaskRunner, IDisposable
         var taskId = Guid.NewGuid();
         var correlationId = taskId.ToString("N")[..12];
 
+        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _shutdownCts.Token);
+        var effectiveToken = linkedCts.Token;
+
         try
         {
-            await _concurrencyGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+            await _concurrencyGate.WaitAsync(effectiveToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -58,14 +68,14 @@ public sealed class BackgroundTaskRunner : IBackgroundTaskRunner, IDisposable
 
         try
         {
-            cancellationToken.ThrowIfCancellationRequested();
+            effectiveToken.ThrowIfCancellationRequested();
 
             var innerProgress = new Progress<BackgroundTaskProgress>(p =>
             {
                 progress?.Report(p with { TaskId = taskId, TaskName = taskName });
             });
 
-            var result = await Task.Run(() => work(innerProgress, cancellationToken), cancellationToken).ConfigureAwait(false);
+            var result = await Task.Run(() => work(innerProgress, effectiveToken), effectiveToken).ConfigureAwait(false);
 
             if (result.IsSuccess)
             {
@@ -106,6 +116,8 @@ public sealed class BackgroundTaskRunner : IBackgroundTaskRunner, IDisposable
     {
         if (_disposed) return;
         _disposed = true;
+        try { _shutdownCts.Cancel(); } catch (ObjectDisposedException) { }
+        _shutdownCts.Dispose();
         _concurrencyGate.Dispose();
     }
 }

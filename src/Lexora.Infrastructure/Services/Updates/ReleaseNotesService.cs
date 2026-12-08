@@ -155,13 +155,18 @@ public sealed class ReleaseNotesService : IReleaseNotesService
                     return $"{ver.Major}.{ver.Minor}.{ver.Build}";
                 }
             }
+            var ownVer = typeof(ReleaseNotesService).Assembly.GetName().Version;
+            if (ownVer != null && ownVer.Major > 0)
+            {
+                return $"{ownVer.Major}.{ownVer.Minor}.{ownVer.Build}";
+            }
         }
         catch
         {
             // Fallback
         }
 
-        return "2.0.0";
+        return "0.0.0";
     }
 
     private static string ResolveReleaseNotesDirectory()
@@ -219,6 +224,14 @@ public sealed class ReleaseNotesService : IReleaseNotesService
     {
         return new List<ReleaseNoteItem>
         {
+            new(
+                Version: "2.1.0",
+                Title: "Lexora v2.1.0 — Master Consolidation, Obsidian Knowledge Graph & Theme Sync",
+                ReleaseDate: "2026-12-08",
+                Summary: "Lexora v2.1.0 completes the 6-Hub consolidation with 100% feature parity, an Obsidian-style Knowledge Graph, and synchronized Light/Dark modals.",
+                MarkdownContent: "# Lexora v2.1.0 — Master Consolidation, Obsidian Knowledge Graph & Theme Sync\n> Release Date: 2026-12-08 | Version: 2.1.0\n\n## 🌟 Highlights\nLexora v2.1.0 completes the 6-Hub consolidation with 100% feature parity, an Obsidian-style interactive Knowledge Graph, and synchronized Light/Dark modals.",
+                IsCurrent: NormalizeVersion("2.1.0") == NormalizeVersion(currentVersion)),
+
             new(
                 Version: "2.0.0",
                 Title: "Lexora v2.0.0 — 6-Hub Workspace, Closed-Loop Learning & Hardened Release",

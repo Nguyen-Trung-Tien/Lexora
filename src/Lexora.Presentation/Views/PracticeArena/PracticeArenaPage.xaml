@@ -17,12 +17,12 @@
                 Padding="20,8">
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                 <ScrollViewer Grid.Column="0"
-                              HorizontalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Hidden"
                               VerticalScrollBarVisibility="Disabled"
                               HorizontalScrollMode="Enabled"
                               VerticalScrollMode="Disabled">
                     <SelectorBar x:Name="ArenaSelectorBar" SelectionChanged="ArenaSelectorBar_SelectionChanged">
-                        <SelectorBarItem x:Name="TabReview" Tag="Review" Text="Spaced Review">
+                        <SelectorBarItem x:Name="TabReview" Tag="Review" Text="SRS Smart Review" IsSelected="True">
                             <SelectorBarItem.Icon>
                                 <FontIcon Glyph="&#xE895;" />
                             </SelectorBarItem.Icon>

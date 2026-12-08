@@ -8,6 +8,7 @@
     xmlns:shared="using:Lexora.Presentation.Controls.Shared"
     xmlns:ui="using:Lexora.Presentation.Controls.Ui"
     xmlns:helpers="using:Lexora.Presentation.Helpers"
+    xmlns:services="using:Lexora.Presentation.Services"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     KeyboardAcceleratorPlacementMode="Hidden"
     UseLayoutRounding="True"
@@ -22,7 +23,16 @@
     <Grid ColumnSpacing="16" Padding="20,16">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="HomophonesLayoutStates">
-                <VisualState x:Name="WideState">
+                <VisualState x:Name="ExpandedState">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="1280" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="LeftCol.Width" Value="38*" />
+                        <Setter Target="RightCol.Width" Value="62*" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="MediumState">
                     <VisualState.StateTriggers>
                         <AdaptiveTrigger MinWindowWidth="900" />
                     </VisualState.StateTriggers>
@@ -50,58 +60,72 @@
 
         <!-- LEFT: Search + Toolbar + Virtualized Homophone Groups -->
         <Border Grid.Column="0" Style="{StaticResource LexoraCardStyle}" Padding="14">
-            <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
-                <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6">
-                    <TextBox x:Name="SearchBox"
-                             Grid.Column="0"
-                             PlaceholderText="{x:Bind Loc.GetString('Homophones_SearchPlaceholder')}"
-                             TextChanged="SearchBox_TextChanged" />
-                    <Button Grid.Column="1"
-                            Click="AddGroup_Click"
-                            Style="{StaticResource LexoraAccentButtonStyle}"
-                            ToolTipService.ToolTip="{x:Bind Loc.GetString('Homophones_CreateDialogTitle')}">
-                        <FontIcon Glyph="&#xE710;" FontSize="13" />
-                    </Button>
-                    <Button Grid.Column="2"
-                            Click="SmartImport_Click"
-                            Style="{StaticResource LexoraStandardButtonStyle}"
-                            ToolTipService.ToolTip="{x:Bind Loc.GetString('Vocab_SmartImport')}">
-                        <FontIcon Glyph="&#xE8B5;" FontSize="13" />
-                    </Button>
-                    <DropDownButton Grid.Column="3"
-                                    Style="{StaticResource LexoraStandardButtonStyle}"
-                                    ToolTipService.ToolTip="{x:Bind Loc.GetString('Vocab_Export')}">
-                        <FontIcon Glyph="&#xEDE1;" FontSize="13" />
-                        <DropDownButton.Flyout>
-                            <MenuFlyout Placement="BottomEdgeAlignedRight" helpers:ThemeSyncHelper.SyncTheme="True">
-                                <MenuFlyoutItem Text="{x:Bind Loc.GetString('Grammar_ExportJson')}" Click="ExportJson_Click">
-                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8A5;" /></MenuFlyoutItem.Icon>
-                                </MenuFlyoutItem>
-                                <MenuFlyoutItem Text="{x:Bind Loc.GetString('Grammar_ExportCsv')}" Click="ExportCsv_Click">
-                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8A5;" /></MenuFlyoutItem.Icon>
-                                </MenuFlyoutItem>
-                                <MenuFlyoutItem Text="{x:Bind Loc.GetString('Grammar_ExportTxt')}" Click="ExportTxt_Click">
-                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8A5;" /></MenuFlyoutItem.Icon>
-                                </MenuFlyoutItem>
-                            </MenuFlyout>
-                        </DropDownButton.Flyout>
-                    </DropDownButton>
-                    <ToggleButton x:Name="SelectModeToggle"
-                                  Grid.Column="4"
-                                  Click="SelectModeToggle_Click"
-                                  Padding="8,6"
-                                  ToolTipService.ToolTip="{x:Bind Loc.GetString('Action_SelectMultiple')}">
-                        <FontIcon Glyph="&#xE762;" FontSize="13" />
-                    </ToggleButton>
-                    <Button Grid.Column="5" Click="Refresh_Click" Style="{StaticResource LexoraStandardButtonStyle}"
-                            ToolTipService.ToolTip="{x:Bind Loc.GetString('Action_Refresh')}">
-                        <FontIcon Glyph="&#xE72C;" FontSize="13" />
-                    </Button>
+            <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="10">
+                <StackPanel Grid.Row="0" Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <TextBox x:Name="SearchBox"
+                                 Grid.Column="0"
+                                 HorizontalAlignment="Stretch"
+                                 PlaceholderText="{x:Bind Loc.GetString('Homophones_SearchPlaceholder')}"
+                                 ToolTipService.ToolTip="{x:Bind Loc.GetString('Homophones_SearchPlaceholder')}"
+                                 TextChanged="SearchBox_TextChanged" />
+                        <Button Grid.Column="1"
+                                Click="AddGroup_Click"
+                                Padding="10,6"
+                                Style="{StaticResource LexoraAccentButtonStyle}"
+                                ToolTipService.ToolTip="{x:Bind Loc.GetString('Homophones_CreateDialogTitle')}">
+                            <FontIcon Glyph="&#xE710;" FontSize="13" />
+                        </Button>
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Button Click="SmartImport_Click"
+                                Style="{StaticResource LexoraStandardButtonStyle}"
+                                ToolTipService.ToolTip="{x:Bind Loc.GetString('Vocab_SmartImport')}">
+                            <FontIcon Glyph="&#xE8B5;" FontSize="13" />
+                        </Button>
+                        <DropDownButton Style="{StaticResource LexoraStandardButtonStyle}"
+                                        ToolTipService.ToolTip="{x:Bind Loc.GetString('Vocab_Export')}">
+                            <FontIcon Glyph="&#xEDE1;" FontSize="13" />
+                            <DropDownButton.Flyout>
+                                <MenuFlyout Placement="BottomEdgeAlignedLeft" helpers:ThemeSyncHelper.SyncTheme="True">
+                                    <MenuFlyoutItem Text="{x:Bind Loc.GetString('Grammar_ExportJson')}" Click="ExportJson_Click">
+                                        <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8A5;" /></MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                    <MenuFlyoutItem Text="{x:Bind Loc.GetString('Grammar_ExportCsv')}" Click="ExportCsv_Click">
+                                        <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8A5;" /></MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                    <MenuFlyoutItem Text="{x:Bind Loc.GetString('Grammar_ExportTxt')}" Click="ExportTxt_Click">
+                                        <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8A5;" /></MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                </MenuFlyout>
+                            </DropDownButton.Flyout>
+                        </DropDownButton>
+                        <ToggleButton x:Name="SelectModeToggle"
+                                      Click="SelectModeToggle_Click"
+                                      Padding="8,6"
+                                      ToolTipService.ToolTip="{x:Bind Loc.GetString('Action_SelectMultiple')}">
+                            <FontIcon Glyph="&#xE762;" FontSize="13" />
+                        </ToggleButton>
+                        <Button Click="Refresh_Click" Style="{StaticResource LexoraStandardButtonStyle}"
+                                ToolTipService.ToolTip="{x:Bind Loc.GetString('Action_Refresh')}">
+                            <FontIcon Glyph="&#xE72C;" FontSize="13" />
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Type & CEFR Level Filters -->
+                <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="6">
+                    <ComboBox x:Name="TypeFilterCombo" Grid.Column="0"
+                              HorizontalAlignment="Stretch"
+                              SelectionChanged="TypeFilterCombo_SelectionChanged" />
+                    <ComboBox x:Name="LevelFilterCombo" Grid.Column="1"
+                              HorizontalAlignment="Stretch"
+                              SelectionChanged="LevelFilterCombo_SelectionChanged" />
                 </Grid>
 
                 <!-- Contextual Action Bar (Selection Mode) -->
                 <Border x:Name="SelectionActionBar"
-                        Grid.Row="1"
+                        Grid.Row="2"
                         Style="{StaticResource LexoraSubtleCardStyle}"
                         Padding="10,8"
                         Visibility="Collapsed">
@@ -135,7 +159,7 @@
 
                 <shared:VirtualizedCollectionView
                     x:Name="HomophonesCollectionView"
-                    Grid.Row="2"
+                    Grid.Row="3"
                     ItemsSource="{x:Bind ViewModel.Groups, Mode=OneWay}"
                     SelectedItem="{x:Bind ViewModel.SelectedGroup, Mode=TwoWay}"
                     SelectionChanged="HomophonesCollectionView_SelectionChanged"
@@ -167,7 +191,7 @@
                     </shared:VirtualizedCollectionView.ItemTemplate>
                 </shared:VirtualizedCollectionView>
 
-                <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                <Grid Grid.Row="4" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                     <Button Grid.Column="0" Click="PrevPage_Click" IsEnabled="{x:Bind ViewModel.HasPreviousPage, Mode=OneWay}" Style="{StaticResource LexoraCompactButtonStyle}">
                         <FontIcon Glyph="&#xE76B;" FontSize="12" />
                     </Button>
@@ -240,9 +264,20 @@
                                                 <TextBlock Text="{x:Bind MeaningVi}" TextWrapping="Wrap" />
                                                 <TextBlock Text="{x:Bind ExampleSentence}" FontStyle="Italic" Style="{StaticResource LexoraCaptionTextStyle}" TextWrapping="Wrap" />
                                             </StackPanel>
-                                            <Button Grid.Column="1" Tag="{x:Bind Term}" Click="PlayItemAudio_Click" Style="{StaticResource LexoraStandardButtonStyle}" VerticalAlignment="Top">
-                                                <FontIcon Glyph="&#xE767;" FontSize="14" />
-                                            </Button>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
+                                                <Button Tag="{x:Bind Term}" Click="PlayItemAudio_Click" Style="{StaticResource LexoraStandardButtonStyle}"
+                                                        ToolTipService.ToolTip="{x:Bind services:LocalizationHelper.GetString('Vocab_PlayUsPronunciation')}">
+                                                    <FontIcon Glyph="&#xE767;" FontSize="14" />
+                                                </Button>
+                                                <Button Tag="{x:Bind Term}" Click="ViewInVocab_Click" Style="{StaticResource LexoraStandardButtonStyle}"
+                                                        ToolTipService.ToolTip="{x:Bind services:LocalizationHelper.GetString('Homophones_ViewInVocabulary')}">
+                                                    <FontIcon Glyph="&#xE82D;" FontSize="14" />
+                                                </Button>
+                                                <Button Tag="{x:Bind Term}" Click="SaveToStorage_Click" Style="{StaticResource LexoraStandardButtonStyle}"
+                                                        ToolTipService.ToolTip="{x:Bind services:LocalizationHelper.GetString('Homophones_SaveToStorage')}">
+                                                    <FontIcon Glyph="&#xE8B7;" FontSize="14" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
+                                                </Button>
+                                            </StackPanel>
                                         </Grid>
                                     </Border>
                                 </DataTemplate>

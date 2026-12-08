@@ -71,15 +71,14 @@ public partial class LocalizationService
         vi["Help_Action_GoSettings"] = "Mở Cài đặt";
 
         // Localized Shortcut Descriptions
-        vi["Help_Shortcut_Ctrl1"] = "Ctrl+1: Bảng tổng quan (Dashboard)";
-        vi["Help_Shortcut_Ctrl2"] = "Ctrl+2: Kho từ vựng (Vocabulary)";
-        vi["Help_Shortcut_Ctrl3"] = "Ctrl+3: Từ đồng âm & Listening Lab";
-        vi["Help_Shortcut_Ctrl4"] = "Ctrl+4: Đồ thị tri thức (Knowledge Graph)";
-        vi["Help_Shortcut_Ctrl5"] = "Ctrl+5: Ngữ pháp & Cấu trúc câu";
-        vi["Help_Shortcut_Ctrl6"] = "Ctrl+6: Ôn tập Spaced Repetition";
-        vi["Help_Shortcut_Ctrl7"] = "Ctrl+7: Phòng thi thử & CAT Hub";
-        vi["Help_Shortcut_Ctrl8"] = "Ctrl+8: Kho lưu trữ ghi nhớ (Storage)";
-        vi["Help_Shortcut_Ctrl9"] = "Ctrl+9: Lộ trình học thích ứng (Roadmap)";
+        vi["Help_Shortcut_Ctrl1"] = "Ctrl+1: Trung tâm Điều khiển (Command Center)";
+        vi["Help_Shortcut_Ctrl2"] = "Ctrl+2: Không gian Từ vựng (Lexicon Workspace: Từ điển, Chủ đề, Đồng âm, Lưu trữ, Đồ thị)";
+        vi["Help_Shortcut_Ctrl3"] = "Ctrl+3: Ôn tập Spaced Repetition (SM-2 & FSRS)";
+        vi["Help_Shortcut_Ctrl4"] = "Ctrl+4: Đấu trường Luyện tập & Thi thử (Practice Arena)";
+        vi["Help_Shortcut_Ctrl5"] = "Ctrl+5: Ngữ pháp, Hội thoại & Mẹo ghi nhớ";
+        vi["Help_Shortcut_Ctrl6"] = "Ctrl+6: Lộ trình học & Thống kê (Roadmap & Analytics)";
+        vi["Help_Shortcut_CtrlShiftD"] = "Ctrl+Shift+D: Mở Phòng Luyện nghe (Listening Lab)";
+        vi["Help_Shortcut_Delete"] = "Delete: Xóa mục đang chọn / Xóa hàng loạt";
         vi["Help_Shortcut_CtrlK"] = "Ctrl+K: Tìm kiếm thông minh toàn cục";
         vi["Help_Shortcut_CtrlN"] = "Ctrl+N: Thêm từ vựng mới";
         vi["Help_Shortcut_F1"] = "F1: Mở Trung tâm Hướng dẫn";
@@ -259,15 +258,14 @@ public partial class LocalizationService
         en["Help_Action_GoSettings"] = "Open Settings";
 
         // Localized Shortcut Descriptions
-        en["Help_Shortcut_Ctrl1"] = "Ctrl+1: Dashboard Mission Control";
-        en["Help_Shortcut_Ctrl2"] = "Ctrl+2: Vocabulary Hub";
-        en["Help_Shortcut_Ctrl3"] = "Ctrl+3: Homophones & Listening Lab";
-        en["Help_Shortcut_Ctrl4"] = "Ctrl+4: Knowledge Graph Network";
-        en["Help_Shortcut_Ctrl5"] = "Ctrl+5: Grammar Patterns & Rules";
-        en["Help_Shortcut_Ctrl6"] = "Ctrl+6: Spaced Repetition Review";
-        en["Help_Shortcut_Ctrl7"] = "Ctrl+7: Test & CAT Exam Hub";
-        en["Help_Shortcut_Ctrl8"] = "Ctrl+8: Learning Storage & Notebooks";
-        en["Help_Shortcut_Ctrl9"] = "Ctrl+9: Adaptive Learning Roadmap";
+        en["Help_Shortcut_Ctrl1"] = "Ctrl+1: Command Center (Dashboard)";
+        en["Help_Shortcut_Ctrl2"] = "Ctrl+2: Lexicon Workspace (Dictionary, Topics, Homophones, Storage, Graph)";
+        en["Help_Shortcut_Ctrl3"] = "Ctrl+3: Spaced Repetition Review (SM-2 & FSRS)";
+        en["Help_Shortcut_Ctrl4"] = "Ctrl+4: Practice Arena & Mock Tests";
+        en["Help_Shortcut_Ctrl5"] = "Ctrl+5: Grammar, Phrases & Memory Tips";
+        en["Help_Shortcut_Ctrl6"] = "Ctrl+6: Adaptive Roadmap & Analytics";
+        en["Help_Shortcut_CtrlShiftD"] = "Ctrl+Shift+D: Open Listening Lab";
+        en["Help_Shortcut_Delete"] = "Delete: Delete Selected Item(s)";
         en["Help_Shortcut_CtrlK"] = "Ctrl+K: Smart Global Search";
         en["Help_Shortcut_CtrlN"] = "Ctrl+N: Add New Word";
         en["Help_Shortcut_F1"] = "F1: Open Help & Guide Hub";

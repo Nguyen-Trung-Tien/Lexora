@@ -33,6 +33,7 @@ public sealed partial class DictionarySubView : UserControl
     private readonly HashSet<Guid> _selectedWordIds = new();
     private bool _isSelectionMode;
     private DispatcherTimer? _searchDebounceTimer;
+    private DebouncedAction? _resizeDebounce;
     private bool _isInitializingFilters;
     private bool _isCompactShowingDetail;
 
@@ -52,7 +53,13 @@ public sealed partial class DictionarySubView : UserControl
         _searchDebounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
         _searchDebounceTimer.Tick += SearchDebounceTimer_Tick;
 
-        SizeChanged += (_, e) => UpdateCompactPaneState(e.NewSize.Width);
+        _resizeDebounce = new DebouncedAction(
+            DispatcherQueue,
+            TimeSpan.FromMilliseconds(60),
+            () => UpdateCompactPaneState(ActualWidth));
+
+        SizeChanged += OnSubViewSizeChanged;
+        Unloaded += OnSubViewUnloaded;
         Loaded += async (_, _) =>
         {
             PopulateFilterCombos();
@@ -65,8 +72,20 @@ public sealed partial class DictionarySubView : UserControl
         };
     }
 
+    private void OnSubViewSizeChanged(object sender, SizeChangedEventArgs e)
+        => _resizeDebounce?.Trigger();
+
+    private void OnSubViewUnloaded(object sender, RoutedEventArgs e)
+        => Cleanup();
+
     public void Cleanup()
     {
+        SizeChanged -= OnSubViewSizeChanged;
+        Unloaded -= OnSubViewUnloaded;
+        _resizeDebounce?.Cancel();
+        _resizeDebounce?.Dispose();
+        _resizeDebounce = null;
+
         if (_searchDebounceTimer != null)
         {
             _searchDebounceTimer.Stop();
@@ -110,20 +129,65 @@ public sealed partial class DictionarySubView : UserControl
         _isInitializingFilters = true;
         try
         {
-            CefrFilterCombo.ItemsSource = Enum.GetValues<CefrLevel>().ToList();
-            CefrFilterCombo.SelectedItem = ViewModel.SelectedLevel ?? CefrLevel.None;
+            var cefrAllLabel = $"{Loc.GetString("Vocab_HeaderLevel")}: {Loc.GetString("Filter_All")}";
+            var cefrItems = new List<CefrFilterOption> { new(CefrLevel.None, cefrAllLabel) };
+            foreach (var lvl in Enum.GetValues<CefrLevel>().Where(l => l != CefrLevel.None))
+            {
+                cefrItems.Add(new(lvl, lvl.ToString()));
+            }
+            CefrFilterCombo.ItemsSource = cefrItems;
+            CefrFilterCombo.DisplayMemberPath = nameof(CefrFilterOption.Label);
+            CefrFilterCombo.SelectedItem = cefrItems.FirstOrDefault(x => x.Value == (ViewModel.SelectedLevel ?? CefrLevel.None)) ?? cefrItems[0];
 
-            var posItems = new List<object> { Loc.GetString("Filter_All") };
+            var posAllLabel = $"{Loc.GetString("Vocab_HeaderPos")}: {Loc.GetString("Filter_All")}";
+            var posItems = new List<PosFilterOption> { new(null, posAllLabel) };
             foreach (var p in Enum.GetValues<PartOfSpeech>())
             {
-                posItems.Add(p);
+                posItems.Add(new(p, p.ToString()));
             }
             PosFilterCombo.ItemsSource = posItems;
-            PosFilterCombo.SelectedIndex = ViewModel.SelectedPartOfSpeech.HasValue
-                ? posItems.IndexOf(ViewModel.SelectedPartOfSpeech.Value)
-                : 0;
+            PosFilterCombo.DisplayMemberPath = nameof(PosFilterOption.Label);
+            PosFilterCombo.SelectedItem = posItems.FirstOrDefault(x => x.Value == ViewModel.SelectedPartOfSpeech) ?? posItems[0];
 
-            ExamTagFilterCombo.ItemsSource = ViewModel.AvailableExamTags;
+            var examAllLabel = $"{Loc.GetString("Vocab_HeaderExamTag")}: {Loc.GetString("Filter_All")}";
+            var examItems = new List<ExamFilterOption> { new(null, examAllLabel) };
+            foreach (var et in Enum.GetValues<ExamType>())
+            {
+                examItems.Add(new(et, et.ToString()));
+            }
+            ExamTagFilterCombo.ItemsSource = examItems;
+            ExamTagFilterCombo.DisplayMemberPath = nameof(ExamFilterOption.Label);
+            ExamTagFilterCombo.SelectedItem = examItems.FirstOrDefault(x => x.Value == ViewModel.SelectedExamType) ?? examItems[0];
+
+            var topicAllLabel = $"{Loc.GetString("Lexicon_TabTopics")}: {Loc.GetString("Filter_All")}";
+            var topicItems = new List<TopicFilterOption> { new(null, topicAllLabel) };
+            foreach (var t in ViewModel.AvailableTopics)
+            {
+                topicItems.Add(new(t.Id, t.Name));
+            }
+            TopicFilterCombo.ItemsSource = topicItems;
+            TopicFilterCombo.DisplayMemberPath = nameof(TopicFilterOption.Label);
+            TopicFilterCombo.SelectedItem = topicItems.FirstOrDefault(x => x.Id == ViewModel.SelectedTopicId) ?? topicItems[0];
+
+            var sortItems = new List<SortFilterOption>
+            {
+                new("term", Loc.GetString("Vocab_SortTermAsc")),
+                new("term_desc", Loc.GetString("Vocab_SortTermDesc")),
+                new("level", Loc.GetString("Vocab_SortLevelAsc")),
+                new("level_desc", Loc.GetString("Vocab_SortLevelDesc")),
+                new("recent", Loc.GetString("Vocab_SortDateNewest")),
+                new("oldest", Loc.GetString("Vocab_SortDateOldest")),
+                new("pos", Loc.GetString("Vocab_SortPosAsc")),
+                new("multipos", Loc.GetString("Vocab_SortMultiPos")),
+                new("relevance", Loc.GetString("Vocab_SortRelevance"))
+            };
+            SortCombo.ItemsSource = sortItems;
+            SortCombo.DisplayMemberPath = nameof(SortFilterOption.Label);
+            SortCombo.SelectedItem = sortItems.FirstOrDefault(x => x.Key == ViewModel.SortBy) ?? sortItems[0];
+
+            var pageSizes = new[] { 25, 50, 100, 200 };
+            PageSizeCombo.ItemsSource = pageSizes;
+            PageSizeCombo.SelectedItem = pageSizes.Contains(ViewModel.PageSize) ? ViewModel.PageSize : 50;
         }
         finally
         {
@@ -164,11 +228,58 @@ public sealed partial class DictionarySubView : UserControl
         UpdateCompactPaneState(ActualWidth);
     }
 
-    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    private sealed record CefrFilterOption(CefrLevel Value, string Label);
+    private sealed record PosFilterOption(PartOfSpeech? Value, string Label);
+    private sealed record ExamFilterOption(ExamType? Value, string Label);
+    private sealed record TopicFilterOption(Guid? Id, string Label);
+    private sealed record SortFilterOption(string Key, string Label);
+
+    private void SearchBox_TextChanged(AutoSuggestBox sender, AutoSuggestBoxTextChangedEventArgs args)
     {
-        if (_searchDebounceTimer == null) return;
-        _searchDebounceTimer.Stop();
-        _searchDebounceTimer.Start();
+        if (args.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
+        {
+            _searchDebounceTimer?.Stop();
+            _searchDebounceTimer?.Start();
+            _ = UpdateSearchSuggestionsAsync(sender.Text);
+        }
+    }
+
+    private async Task UpdateSearchSuggestionsAsync(string query)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            SearchBox.ItemsSource = null;
+            return;
+        }
+        var suggestions = await ViewModel.SearchWordSuggestionsAsync(query);
+        if (string.Equals(SearchBox.Text, query, StringComparison.Ordinal))
+        {
+            SearchBox.ItemsSource = suggestions;
+        }
+    }
+
+    private async void SearchBox_SuggestionChosen(AutoSuggestBox sender, AutoSuggestBoxSuggestionChosenEventArgs args)
+    {
+        if (args.SelectedItem is WordDto word)
+        {
+            sender.Text = word.Term;
+            await ViewModel.ApplySearchTermAsync(word.Term);
+            ViewModel.SelectedWord = ViewModel.Words.FirstOrDefault(w => w.Id == word.Id) ?? ViewModel.SelectedWord;
+        }
+    }
+
+    private async void SearchBox_QuerySubmitted(AutoSuggestBox sender, AutoSuggestBoxQuerySubmittedEventArgs args)
+    {
+        _searchDebounceTimer?.Stop();
+        if (args.ChosenSuggestion is WordDto word)
+        {
+            await ViewModel.ApplySearchTermAsync(word.Term);
+            ViewModel.SelectedWord = ViewModel.Words.FirstOrDefault(w => w.Id == word.Id) ?? ViewModel.SelectedWord;
+        }
+        else
+        {
+            await ViewModel.ApplySearchTermAsync(args.QueryText ?? string.Empty);
+        }
     }
 
     private async void SearchDebounceTimer_Tick(object? sender, object e)
@@ -188,22 +299,49 @@ public sealed partial class DictionarySubView : UserControl
     private async void CefrFilterCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_isInitializingFilters) return;
-        ViewModel.SelectedLevel = CefrFilterCombo.SelectedItem is CefrLevel lvl && lvl != CefrLevel.None ? lvl : null;
+        ViewModel.SelectedLevel = CefrFilterCombo.SelectedItem is CefrFilterOption opt && opt.Value != CefrLevel.None ? opt.Value : null;
         await ViewModel.LoadWordsAsync();
     }
 
     private async void PosFilterCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_isInitializingFilters) return;
-        ViewModel.SelectedPartOfSpeech = PosFilterCombo.SelectedItem is PartOfSpeech pos ? pos : null;
+        ViewModel.SelectedPartOfSpeech = PosFilterCombo.SelectedItem is PosFilterOption opt ? opt.Value : null;
         await ViewModel.LoadWordsAsync();
     }
 
     private async void ExamTagFilterCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_isInitializingFilters) return;
-        // ExamTag filter is applied via ExamType if mapped, or triggers refresh
+        ViewModel.SelectedExamType = ExamTagFilterCombo.SelectedItem is ExamFilterOption opt ? opt.Value : null;
         await ViewModel.LoadWordsAsync();
+    }
+
+    private async void TopicFilterCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializingFilters) return;
+        ViewModel.SelectedTopicId = TopicFilterCombo.SelectedItem is TopicFilterOption opt ? opt.Id : null;
+        SyncTopicFilterBanner();
+        await ViewModel.LoadWordsAsync();
+    }
+
+    private async void SortCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializingFilters) return;
+        if (SortCombo.SelectedItem is SortFilterOption opt && ViewModel.SortBy != opt.Key)
+        {
+            ViewModel.SortBy = opt.Key;
+            await ViewModel.LoadWordsAsync();
+        }
+    }
+
+    private async void PageSizeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializingFilters) return;
+        if (PageSizeCombo.SelectedItem is int newSize)
+        {
+            await ViewModel.ChangePageSizeAsync(newSize);
+        }
     }
 
     private void WordsCollectionView_SelectionChanged(object sender, SelectionChangedEventArgs e)

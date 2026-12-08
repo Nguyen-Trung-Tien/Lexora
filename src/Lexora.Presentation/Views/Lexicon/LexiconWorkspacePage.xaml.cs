@@ -8,7 +8,7 @@ using Microsoft.UI.Xaml.Navigation;
 
 namespace Lexora.Presentation.Views.Lexicon;
 
-public sealed partial class LexiconWorkspacePage : Page, ILocalizableView, IThemeAwareView, IScopedPage
+public sealed partial class LexiconWorkspacePage : Page, ILocalizableView, IThemeAwareView, IScopedPage, IHubNavigable
 {
     public VocabularyViewModel VocabularyVm { get; }
     public object? ScopedViewModel => VocabularyVm;
@@ -34,13 +34,54 @@ public sealed partial class LexiconWorkspacePage : Page, ILocalizableView, IThem
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
-        if (e.Parameter is string tabTag)
+        if (e.Parameter is HubNavigationParameter hubParam)
+        {
+            ApplyHubNavigation(hubParam);
+        }
+        else if (e.Parameter is string tabTag)
         {
             SelectTabByTag(tabTag);
         }
         else if (SubViewHost.Content == null)
         {
-            ShowSubView("Dictionary");
+            ShowSubView(LexiconSubTabs.Dictionary);
+        }
+    }
+
+    public void ApplyHubNavigation(HubNavigationParameter parameter)
+    {
+        var targetTab = string.IsNullOrWhiteSpace(parameter.SubTab) ? LexiconSubTabs.Dictionary : parameter.SubTab;
+        SelectTabByTag(targetTab);
+
+        if (parameter.Payload != null)
+        {
+            ApplyPayloadToActiveSubView(targetTab, parameter.Payload);
+        }
+    }
+
+    private void ApplyPayloadToActiveSubView(string tabTag, object payload)
+    {
+        switch (tabTag)
+        {
+            case LexiconSubTabs.Dictionary when payload is string searchTerm && !string.IsNullOrWhiteSpace(searchTerm):
+                _ = VocabularyVm.ApplySearchTermAsync(searchTerm);
+                break;
+            case LexiconSubTabs.Dictionary when payload is Guid targetWordId && targetWordId != Guid.Empty:
+                _ = SelectDictionaryWordByIdAsync(targetWordId);
+                break;
+            case LexiconSubTabs.Homophones when payload is string homophoneTerm && !string.IsNullOrWhiteSpace(homophoneTerm):
+                if (_homophonesSubView != null)
+                {
+                    _homophonesSubView.ViewModel.SearchQuery = homophoneTerm;
+                    _ = _homophonesSubView.ViewModel.LoadGroupsAsync();
+                }
+                break;
+            case LexiconSubTabs.KnowledgeGraph when payload is Guid wordId && wordId != Guid.Empty:
+                if (_knowledgeGraphSubView != null)
+                {
+                    _ = _knowledgeGraphSubView.ViewModel.LoadGraphAsync(wordId);
+                }
+                break;
         }
     }
 
@@ -99,6 +140,19 @@ public sealed partial class LexiconWorkspacePage : Page, ILocalizableView, IThem
         }
     }
 
+    private async Task SelectDictionaryWordByIdAsync(Guid wordId)
+    {
+        if (VocabularyVm.Words.Count == 0)
+        {
+            await VocabularyVm.InitializeAsync();
+        }
+        var match = VocabularyVm.Words.FirstOrDefault(w => w.Id == wordId);
+        if (match != null)
+        {
+            VocabularyVm.SelectedWord = match;
+        }
+    }
+
     private TopicsSubView GetOrCreateTopicsSubView()
     {
         if (_topicsSubView == null)
@@ -134,6 +188,7 @@ public sealed partial class LexiconWorkspacePage : Page, ILocalizableView, IThem
 
     public void OnThemeChanged()
     {
+        _knowledgeGraphSubView?.OnThemeChanged();
         Bindings.Update();
     }
 }

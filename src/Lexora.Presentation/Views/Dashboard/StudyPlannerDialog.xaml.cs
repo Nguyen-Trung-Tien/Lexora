@@ -156,26 +156,26 @@ public sealed partial class StudyPlannerDialog : ContentDialog, INotifyPropertyC
                     }
                     break;
                 case "Vocabulary":
-                    _navService.Navigate(typeof(VocabularyPage));
+                    _navService.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.Dictionary);
                     break;
                 case "Grammar":
                     if (!string.IsNullOrWhiteSpace(Curriculum?.RecommendedGrammarTitle))
                     {
-                        _navService.Navigate(typeof(GrammarPage), Curriculum.RecommendedGrammarTitle);
+                        _navService.NavigateTo(HubRoutes.Grammar, GrammarSubTabs.Grammar, Curriculum.RecommendedGrammarTitle);
                     }
                     else
                     {
-                        _navService.Navigate(typeof(GrammarPage));
+                        _navService.NavigateTo(HubRoutes.Grammar, GrammarSubTabs.Grammar);
                     }
                     break;
                 case "Test":
                     if (task?.Type == CurriculumTaskType.TakeAdaptiveQuiz)
                     {
-                        _navService.Navigate(typeof(TestPage), "Adaptive");
+                        _navService.NavigateTo(HubRoutes.Practice, PracticeSubTabs.Test, "Adaptive");
                     }
                     else
                     {
-                        _navService.Navigate(typeof(TestPage));
+                        _navService.NavigateTo(HubRoutes.Practice, PracticeSubTabs.Test);
                     }
                     break;
             }

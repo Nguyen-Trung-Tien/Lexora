@@ -58,8 +58,8 @@ public partial class LocalizationService
         vi["Hub_Lexicon_Tooltip"] = "Từ điển, Chủ đề, Từ đồng âm, Kho lưu trữ & Đồ thị tri thức (Ctrl+2)";
         vi["Hub_Review"] = "Ôn tập SRS";
         vi["Hub_Review_Tooltip"] = "Ôn tập ngắt quãng SM-2 / FSRS (Ctrl+3)";
-        vi["Hub_Practice"] = "Luyện thi";
-        vi["Hub_Practice_Tooltip"] = "Phòng luyện tập, Thi thử CAT & Luyện nghe (Ctrl+4)";
+        vi["Hub_Practice"] = "Ôn tập & Luyện thi";
+        vi["Hub_Practice_Tooltip"] = "Ôn tập ngắt quãng (Ctrl+3), Thi thử CAT & Luyện nghe (Ctrl+4)";
         vi["Hub_Grammar"] = "Ngữ pháp & Giao tiếp";
         vi["Hub_Grammar_Tooltip"] = "Ngữ pháp, Cụm từ giao tiếp & Mẹo ghi nhớ (Ctrl+5)";
         vi["Hub_RoadmapSystem"] = "Lộ trình";
@@ -121,8 +121,8 @@ public partial class LocalizationService
         en["Hub_Lexicon_Tooltip"] = "Dictionary, Topics, Homophones, Storage & Knowledge Graph (Ctrl+2)";
         en["Hub_Review"] = "Review";
         en["Hub_Review_Tooltip"] = "Spaced Repetition Review SM-2 / FSRS (Ctrl+3)";
-        en["Hub_Practice"] = "Practice";
-        en["Hub_Practice_Tooltip"] = "Practice Arena, Adaptive CAT Tests & Listening Lab (Ctrl+4)";
+        en["Hub_Practice"] = "Review & Practice";
+        en["Hub_Practice_Tooltip"] = "Spaced Repetition Review (Ctrl+3), Adaptive CAT Tests & Listening Lab (Ctrl+4)";
         en["Hub_Grammar"] = "Grammar";
         en["Hub_Grammar_Tooltip"] = "Grammar Rules, Conversation Phrases & Memory Tips (Ctrl+5)";
         en["Hub_RoadmapSystem"] = "Roadmap";

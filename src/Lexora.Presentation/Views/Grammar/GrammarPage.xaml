@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <Page
     x:Class="Lexora.Presentation.Views.Grammar.GrammarPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -30,10 +30,8 @@
         <!-- ======================================================== -->
         <StackPanel Grid.Row="0" Spacing="12"
                     Visibility="{x:Bind ViewModel.IsMainMode, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-            <common:PageHeaderControl Title="{x:Bind Loc.GetString('Nav_Grammar')}"
-                                      IconGlyph="&#xE8D2;">
-                <common:PageHeaderControl.ActionsContent>
-                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <!-- Compact Action Strip (Zero empty card bar) -->
+            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Left" VerticalAlignment="Center">
                         <!-- Add Rule Primary Button -->
                         <Button Click="AddRuleButton_Click" ToolTipService.ToolTip="{x:Bind Loc.GetString('Grammar_TooltipAdd')}"
                                 Style="{ThemeResource AccentButtonStyle}" Padding="12,7" CornerRadius="{ThemeResource ControlCornerRadius}">
@@ -112,9 +110,7 @@
                                 ToolTipService.ToolTip="{x:Bind Loc.GetString('Nav_Help')}">
                             <FontIcon Glyph="&#xE9CE;" FontSize="15" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                         </Button>
-                    </StackPanel>
-                </common:PageHeaderControl.ActionsContent>
-            </common:PageHeaderControl>
+            </StackPanel>
 
             <!-- Unified Search + Filter Bar (Shared SearchFilterToolbarControl) -->
             <common:SearchFilterToolbarControl
@@ -125,7 +121,7 @@
                 SearchQueryChanged="GrammarSearchBox_SearchQueryChanged"
                 SearchSubmitted="GrammarSearchBox_SearchSubmitted">
                 <common:SearchFilterToolbarControl.FilterContent>
-                    <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                    <ScrollViewer HorizontalScrollBarVisibility="Hidden"
                                   VerticalScrollBarVisibility="Disabled"
                                   HorizontalScrollMode="Enabled"
                                   VerticalScrollMode="Disabled">
@@ -225,13 +221,26 @@
               Visibility="{x:Bind ViewModel.IsMainMode, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
             <VisualStateManager.VisualStateGroups>
                 <VisualStateGroup>
-                    <VisualState x:Name="GrammarWideLayout">
+                    <VisualState x:Name="GrammarExpandedLayout">
                         <VisualState.StateTriggers>
-                            <AdaptiveTrigger MinWindowWidth="1040" />
+                            <AdaptiveTrigger MinWindowWidth="1280" />
                         </VisualState.StateTriggers>
                         <VisualState.Setters>
-                            <Setter Target="GrammarMasterColumn.Width" Value="360" />
-                            <Setter Target="GrammarDetailColumn.Width" Value="*" />
+                            <Setter Target="GrammarMasterColumn.Width" Value="38*" />
+                            <Setter Target="GrammarDetailColumn.Width" Value="62*" />
+                            <Setter Target="GrammarMasterRow.Height" Value="*" />
+                            <Setter Target="GrammarDetailRow.Height" Value="0" />
+                            <Setter Target="GrammarDetailPaneBorder.(Grid.Column)" Value="1" />
+                            <Setter Target="GrammarDetailPaneBorder.(Grid.Row)" Value="0" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="GrammarMediumLayout">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="900" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Target="GrammarMasterColumn.Width" Value="38*" />
+                            <Setter Target="GrammarDetailColumn.Width" Value="62*" />
                             <Setter Target="GrammarMasterRow.Height" Value="*" />
                             <Setter Target="GrammarDetailRow.Height" Value="0" />
                             <Setter Target="GrammarDetailPaneBorder.(Grid.Column)" Value="1" />
@@ -254,8 +263,8 @@
                 </VisualStateGroup>
             </VisualStateManager.VisualStateGroups>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="GrammarMasterColumn" Width="360" />
-                <ColumnDefinition x:Name="GrammarDetailColumn" Width="*" />
+                <ColumnDefinition x:Name="GrammarMasterColumn" Width="38*" />
+                <ColumnDefinition x:Name="GrammarDetailColumn" Width="62*" />
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition x:Name="GrammarMasterRow" Height="*" />
@@ -353,7 +362,7 @@
                                   Padding="6">
                             <ListView.ItemTemplate>
                                 <DataTemplate x:DataType="dto:GrammarRuleDto">
-                                    <Grid Padding="8,10" ColumnDefinitions="*,Auto">
+                                    <Grid Padding="8,10" ColumnDefinitions="*,Auto" Background="Transparent" RightTapped="GrammarRule_RightTapped">
                                         <StackPanel Spacing="3" Margin="0,0,8,0">
                                             <TextBlock Text="{x:Bind Title}" FontWeight="Bold" FontSize="14" TextTrimming="CharacterEllipsis" />
                                             <TextBlock Text="{x:Bind Structure}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
@@ -584,7 +593,8 @@
                                               SelectionMode="None"
                                               IsItemClickEnabled="True"
                                               ItemClick="GrammarSuggestionsListView_ItemClick"
-                                              Padding="0" MaxHeight="300">
+                                              ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                              Padding="0">
                                         <ListView.ItemTemplate>
                                             <DataTemplate x:DataType="dto:GrammarSuggestionItemDto">
                                                 <Grid Margin="0,3" Padding="12,10"

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <Page
     UseLayoutRounding="True"
     x:Class="Lexora.Presentation.Views.Help.HelpPage"
@@ -48,10 +48,15 @@
                 <!-- Search & Reset Bar -->
                 <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="10,6">
+                        BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="12,8"
+                        HorizontalAlignment="Left">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                         <TextBox x:Name="SearchBox"
+                                 MinWidth="260"
+                                 MaxWidth="440"
+                                 HorizontalAlignment="Stretch"
                                  PlaceholderText="{x:Bind Loc.GetString('Help_SearchPlaceholder')}"
+                                 ToolTipService.ToolTip="{x:Bind Loc.GetString('Help_SearchPlaceholder')}"
                                  Text="{x:Bind ViewModel.SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  CornerRadius="{ThemeResource ControlCornerRadius}" />
                         <Button Grid.Column="1" Click="ResetFilterButton_Click"

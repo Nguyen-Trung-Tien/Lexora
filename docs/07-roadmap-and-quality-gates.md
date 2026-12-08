@@ -24,4 +24,4 @@
    - `.agents/skills/clean-architecture-lint/scripts/lint_architecture.ps1`
    - `.agents/skills/winui3-fluent-audit/scripts/audit_fluent_ui.ps1`
    - `.agents/skills/i18n-localization-sync/scripts/sync_localization.ps1`
-4. **Packaging Gate**: `powershell -ExecutionPolicy Bypass -File ./build-installer.ps1 -Version "2.0.0"`.
+4. **Packaging Gate**: `powershell -ExecutionPolicy Bypass -File ./build-installer.ps1 -Version "2.1.0"`.

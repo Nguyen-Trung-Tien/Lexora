@@ -369,14 +369,14 @@ public partial class RoadmapViewModel : ObservableObject, IDisposable
 
                 case RoadmapNodeType.GrammarPoint:
                     string grammarQuery = context?.GrammarQuery ?? target.ReferenceName ?? target.Title;
-                    _navService.Navigate(typeof(GrammarPage), grammarQuery);
+                    _navService.NavigateTo(HubRoutes.Grammar, GrammarSubTabs.Grammar, grammarQuery);
                     break;
 
                 case RoadmapNodeType.MockTest:
                 case RoadmapNodeType.Checkpoint:
                     if (context != null)
                     {
-                        _navService.Navigate(typeof(TestPage), context);
+                        _navService.NavigateTo(HubRoutes.Practice, PracticeSubTabs.Test, context);
                     }
                     else
                     {
@@ -387,7 +387,7 @@ public partial class RoadmapViewModel : ObservableObject, IDisposable
                             ExamTarget.Vstep => ExamType.Vstep,
                             _ => (ExamType?)null
                         };
-                        _navService.Navigate(typeof(TestPage), new RoadmapNodeActionContextDto(
+                        _navService.NavigateTo(HubRoutes.Practice, PracticeSubTabs.Test, new RoadmapNodeActionContextDto(
                             target.Id,
                             target.Title,
                             target.Type,
@@ -403,7 +403,7 @@ public partial class RoadmapViewModel : ObservableObject, IDisposable
                     break;
 
                 default:
-                    _navService.Navigate(typeof(VocabularyPage));
+                    _navService.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.Dictionary);
                     break;
             }
         }
@@ -421,7 +421,7 @@ public partial class RoadmapViewModel : ObservableObject, IDisposable
 
         var context = await _roadmapService.GetNodeActionContextAsync(target.Id);
         string query = context?.TopicName ?? target.ReferenceName ?? target.Title;
-        _navService.Navigate(typeof(VocabularyPage), query);
+        _navService.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.Dictionary, query);
     }
 
     [RelayCommand]

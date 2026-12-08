@@ -102,6 +102,30 @@ public sealed partial class GrammarPage
         }
     }
 
+    private void GrammarRule_RightTapped(object sender, Microsoft.UI.Xaml.Input.RightTappedRoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: GrammarRuleDto rule } anchor) return;
+
+        var flyout = new MenuFlyout();
+        Helpers.ThemeSyncHelper.SetSyncTheme(flyout, true);
+        var editItem = new MenuFlyoutItem { Text = Loc.GetString("Action_Edit"), Tag = rule, Icon = new FontIcon { Glyph = "\uE70F" } };
+        editItem.Click += (_, _) =>
+        {
+            ViewModel.SelectedRule = rule;
+            EditRuleButton_Click(this, new RoutedEventArgs());
+        };
+        var deleteItem = new MenuFlyoutItem { Text = Loc.GetString("Action_Delete"), Tag = rule, Icon = new FontIcon { Glyph = "\uE74D" } };
+        deleteItem.Click += (_, _) =>
+        {
+            ViewModel.SelectedRule = rule;
+            DeleteRuleButton_Click(this, new RoutedEventArgs());
+        };
+        flyout.Items.Add(editItem);
+        flyout.Items.Add(new MenuFlyoutSeparator());
+        flyout.Items.Add(deleteItem);
+        flyout.ShowAt(anchor, e.GetPosition(anchor));
+    }
+
     private async void DeleteRuleButton_Click(object sender, RoutedEventArgs e)
     {
         var ruleToDelete = ViewModel.SelectedRule;
@@ -111,20 +135,17 @@ public sealed partial class GrammarPage
 
         try
         {
-            var activeTheme = (this.XamlRoot?.Content as FrameworkElement)?.ActualTheme == ElementTheme.Dark ? ElementTheme.Dark : ElementTheme.Light;
-            var confirmDialog = new ContentDialog
-            {
-                Title = Loc.GetString("Grammar_DeleteTitle"),
-                Content = string.Format(Loc.GetString("Grammar_DeleteConfirm"), ruleTitle),
-                PrimaryButtonText = Loc.GetString("Action_Delete"),
-                CloseButtonText = Loc.GetString("Action_Cancel"),
-                DefaultButton = ContentDialogButton.Close,
-                XamlRoot = XamlRoot,
-                RequestedTheme = activeTheme
-            };
+            var confirmService = App.Current.Services.GetRequiredService<Controls.Shared.IConfirmDialogService>();
+            var xamlRoot = Helpers.DialogHelper.ResolveXamlRoot(this.XamlRoot) ?? this.XamlRoot;
+            bool confirmed = await confirmService.ShowConfirmAsync(
+                xamlRoot,
+                Loc.GetString("Grammar_DeleteTitle"),
+                string.Format(Loc.GetString("Grammar_DeleteConfirm"), ruleTitle),
+                Loc.GetString("Action_Delete"),
+                Loc.GetString("Action_Cancel"),
+                isDanger: true);
 
-            var result = await confirmDialog.ShowAsyncSafe();
-            if (result == ContentDialogResult.Primary)
+            if (confirmed)
             {
                 try
                 {

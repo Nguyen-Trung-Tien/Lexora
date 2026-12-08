@@ -19,8 +19,8 @@ namespace Lexora.Presentation.Views;
 /// </summary>
 public sealed partial class SplashWindow : Window
 {
-    private const int LogicalWidth = 480;
-    private const int LogicalHeight = 300;
+    private const int LogicalWidth = 500;
+    private const int LogicalHeight = 310;
     private TaskCompletionSource<bool>? _retryTcs;
 
     public SplashWindow()
@@ -30,15 +30,35 @@ public sealed partial class SplashWindow : Window
         var (themeSetting, langSetting) = ReadPreBootSettings();
         bool isDark = ApplyPreBootTheme(themeSetting);
         ApplyInitialLocalizedText(langSetting);
+        SplashVersionBadge.Text = ResolveVersionBadge();
         ConfigureBorderlessPresenterAndCenter(isDark);
 
         RootGrid.Loaded += OnRootGridLoaded;
+        Closed += OnSplashClosed;
     }
 
     private void OnRootGridLoaded(object sender, RoutedEventArgs e)
     {
         RootGrid.Loaded -= OnRootGridLoaded;
-        CompositionMotion.AnimateSplashLogoEntrance(LogoContainer);
+        CompositionMotion.AnimateSplashStaggeredEntrance(
+            LogoBadge,
+            LogoPulseRing,
+            BrandTitleRow,
+            TaglineText,
+            StatusFooter);
+    }
+
+    private void OnSplashClosed(object sender, WindowEventArgs args)
+    {
+        Closed -= OnSplashClosed;
+        RootGrid.Loaded -= OnRootGridLoaded;
+        CompositionMotion.StopSplashPulse(LogoPulseRing);
+    }
+
+    private static string ResolveVersionBadge()
+    {
+        var ver = (System.Reflection.Assembly.GetEntryAssembly() ?? typeof(SplashWindow).Assembly).GetName().Version;
+        return ver != null && ver.Major > 0 ? $"{ver.Major}.{ver.Minor}" : "1.0";
     }
 
     public void ReportProgress(BootProgress progress)
@@ -76,6 +96,7 @@ public sealed partial class SplashWindow : Window
 
     public async Task PlayExitTransitionAsync()
     {
+        CompositionMotion.StopSplashPulse(LogoPulseRing);
         CompositionMotion.AnimateSplashExit(RootGrid);
         if (MotionTokens.IsAnimationsEnabled)
         {

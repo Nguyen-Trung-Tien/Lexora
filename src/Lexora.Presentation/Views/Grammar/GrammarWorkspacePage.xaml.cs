@@ -10,7 +10,7 @@ using Microsoft.UI.Xaml.Navigation;
 
 namespace Lexora.Presentation.Views.Grammar;
 
-public sealed partial class GrammarWorkspacePage : Page, ILocalizableView, IThemeAwareView
+public sealed partial class GrammarWorkspacePage : Page, ILocalizableView, IThemeAwareView, IHubNavigable
 {
     private readonly ILocalizationService _localizationService;
     private string _activeTab = "Grammar";
@@ -28,6 +28,12 @@ public sealed partial class GrammarWorkspacePage : Page, ILocalizableView, IThem
     {
         base.OnNavigatedTo(e);
 
+        if (e.Parameter is HubNavigationParameter hubParam)
+        {
+            ApplyHubNavigation(hubParam);
+            return;
+        }
+
         if (e.Parameter is string tabTag && !string.IsNullOrWhiteSpace(tabTag))
         {
             SelectTab(tabTag);
@@ -36,18 +42,24 @@ public sealed partial class GrammarWorkspacePage : Page, ILocalizableView, IThem
 
         if (e.Parameter != null)
         {
-            SelectTab("Grammar", e.Parameter);
+            SelectTab(GrammarSubTabs.Grammar, e.Parameter);
             return;
         }
 
         if (GrammarContentFrame.Content == null)
         {
-            SelectTab("Grammar");
+            SelectTab(GrammarSubTabs.Grammar);
         }
         else if (GrammarContentFrame.CurrentSourcePageType is { } activePageType)
         {
             App.Current.Services.GetService<IShortcutManager>()?.SetCurrentPage(activePageType);
         }
+    }
+
+    public void ApplyHubNavigation(HubNavigationParameter parameter)
+    {
+        var tab = string.IsNullOrWhiteSpace(parameter.SubTab) ? GrammarSubTabs.Grammar : parameter.SubTab;
+        SelectTab(tab, parameter.Payload);
     }
 
     public void SelectTab(string tabTag, object? parameter = null)

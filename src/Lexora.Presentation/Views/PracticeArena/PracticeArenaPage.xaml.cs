@@ -10,10 +10,10 @@ using Microsoft.UI.Xaml.Navigation;
 
 namespace Lexora.Presentation.Views.PracticeArena;
 
-public sealed partial class PracticeArenaPage : Page, ILocalizableView, IThemeAwareView
+public sealed partial class PracticeArenaPage : Page, ILocalizableView, IThemeAwareView, IHubNavigable
 {
     private readonly ILocalizationService _localizationService;
-    private string _activeTab = "Review";
+    private string _activeTab = PracticeSubTabs.Review;
     private int _previousTabIndex = 0;
     private object? _pendingParam;
 
@@ -28,6 +28,12 @@ public sealed partial class PracticeArenaPage : Page, ILocalizableView, IThemeAw
     {
         base.OnNavigatedTo(e);
 
+        if (e.Parameter is HubNavigationParameter hubParam)
+        {
+            ApplyHubNavigation(hubParam);
+            return;
+        }
+
         if (e.Parameter is string tabTag && !string.IsNullOrWhiteSpace(tabTag))
         {
             SelectTab(tabTag);
@@ -36,13 +42,13 @@ public sealed partial class PracticeArenaPage : Page, ILocalizableView, IThemeAw
 
         if (e.Parameter != null)
         {
-            SelectTab("Review", e.Parameter);
+            SelectTab(PracticeSubTabs.Test, e.Parameter);
             return;
         }
 
         if (ArenaContentFrame.Content == null)
         {
-            SelectTab("Review");
+            SelectTab(PracticeSubTabs.Review);
         }
         else if (ArenaContentFrame.CurrentSourcePageType is { } activePageType)
         {
@@ -50,22 +56,29 @@ public sealed partial class PracticeArenaPage : Page, ILocalizableView, IThemeAw
         }
     }
 
+    public void ApplyHubNavigation(HubNavigationParameter parameter)
+    {
+        var tab = string.IsNullOrWhiteSpace(parameter.SubTab) ? PracticeSubTabs.Review : parameter.SubTab;
+        SelectTab(tab, parameter.Payload);
+    }
+
     public void SelectTab(string tabTag, object? parameter = null)
     {
-        _activeTab = tabTag;
+        var normalized = string.Equals(tabTag, PracticeSubTabs.Test, StringComparison.OrdinalIgnoreCase)
+            ? PracticeSubTabs.Test
+            : PracticeSubTabs.Review;
+
+        _activeTab = normalized;
         _pendingParam = parameter;
 
-        var targetItem = string.Equals(tabTag, "Test", StringComparison.OrdinalIgnoreCase)
-            ? TabTest
-            : TabReview;
-
+        var targetItem = normalized == PracticeSubTabs.Review ? TabReview : TabTest;
         if (!ReferenceEquals(ArenaSelectorBar.SelectedItem, targetItem))
         {
             ArenaSelectorBar.SelectedItem = targetItem;
         }
         else
         {
-            NavigateToTab(tabTag, parameter);
+            NavigateToTab(normalized, parameter);
         }
     }
 
@@ -82,9 +95,9 @@ public sealed partial class PracticeArenaPage : Page, ILocalizableView, IThemeAw
 
     private void NavigateToTab(string tag, object? parameter)
     {
-        bool isTest = string.Equals(tag, "Test", StringComparison.OrdinalIgnoreCase);
-        Type targetPage = isTest ? typeof(TestPage) : typeof(ReviewPage);
-        int newIndex = isTest ? 1 : 0;
+        bool isReview = string.Equals(tag, PracticeSubTabs.Review, StringComparison.OrdinalIgnoreCase);
+        Type targetPage = isReview ? typeof(ReviewPage) : typeof(TestPage);
+        int newIndex = isReview ? 0 : 1;
 
         if (ArenaContentFrame.CurrentSourcePageType == targetPage && parameter == null)
         {

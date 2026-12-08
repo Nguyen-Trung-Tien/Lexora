@@ -340,66 +340,6 @@
                     </Border>
                 </Grid>
 
-                <!-- 3. Hero Banner: Up Next Lesson (When Available) -->
-                <Border
-                    Padding="20,16"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
-                    BorderThickness="1"
-                    CornerRadius="{ThemeResource OverlayCornerRadius}"
-                    Visibility="{x:Bind ViewModel.HasNextActiveNode, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <Grid ColumnSpacing="16">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <Border
-                            Width="44"
-                            Height="44"
-                            CornerRadius="22"
-                            Background="{ThemeResource AccentFillColorDefaultBrush}">
-                            <FontIcon
-                                HorizontalAlignment="Center"
-                                VerticalAlignment="Center"
-                                FontSize="18"
-                                Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
-                                Glyph="&#xE768;" />
-                        </Border>
-
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                            <TextBlock
-                                FontSize="12"
-                                FontWeight="SemiBold"
-                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                Text="{x:Bind Loc.GetString('Roadmap_UpNextTitle')}" />
-                            <TextBlock
-                                Style="{ThemeResource BodyStrongTextBlockStyle}"
-                                Text="{x:Bind ViewModel.NextActiveNode.Title, Mode=OneWay, FallbackValue=''}" />
-                            <TextBlock
-                                FontSize="12"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Text="{x:Bind ViewModel.NextActiveNode.ReferenceDisplay, Mode=OneWay, FallbackValue=''}" />
-                        </StackPanel>
-
-                        <Button
-                            Grid.Column="2"
-                            VerticalAlignment="Center"
-                            CornerRadius="{ThemeResource ControlCornerRadius}"
-                            Padding="16,8"
-                            ToolTipService.ToolTip="{x:Bind Loc.GetString('Roadmap_ActionLearn')}"
-                            Command="{x:Bind ViewModel.StartLearningNodeCommand}"
-                            CommandParameter="{x:Bind ViewModel.NextActiveNode, Mode=OneWay}"
-                            Style="{ThemeResource AccentButtonStyle}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE768;" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
-                                <TextBlock Text="{x:Bind Loc.GetString('Roadmap_ActionLearn')}" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" FontWeight="SemiBold" />
-                            </StackPanel>
-                        </Button>
-                    </Grid>
-                </Border>
-
                 <!-- 4. Modern View Mode Selector Pills (Pathway Track / Timeline / Management) & Zoom Controls -->
                 <Grid
                     HorizontalAlignment="Stretch"
@@ -730,7 +670,7 @@
                                 VerticalScrollBarVisibility="Auto">
                                 <Canvas
                                     x:Name="RoadmapCanvas"
-                                    UseLayoutRounding="False"
+                                    UseLayoutRounding="True"
                                     MinWidth="760"
                                     MinHeight="440"
                                     HorizontalAlignment="Center">

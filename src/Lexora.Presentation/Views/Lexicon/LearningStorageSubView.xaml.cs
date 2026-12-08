@@ -1,4 +1,6 @@
 using Lexora.Application.DTOs;
+using Lexora.Application.Interfaces;
+using Lexora.Domain.Enums;
 using Lexora.Presentation.Controls.Shared;
 using Lexora.Presentation.Helpers;
 using Lexora.Presentation.Services;
@@ -128,6 +130,34 @@ public sealed partial class LearningStorageSubView : UserControl
         }
     }
 
+    private async void StorageTab_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string tagStr } && int.TryParse(tagStr, out int tabIndex))
+        {
+            await ViewModel.SwitchTabAsync(tabIndex);
+            SyncCollectionState();
+            Bindings.Update();
+        }
+    }
+
+    private async void MarkSelectedWeak_Click(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.SelectedItem != null)
+        {
+            await ViewModel.UpdateStatusAsync((ViewModel.SelectedItem.Id, StorageLearningStatus.Weak));
+            SyncCollectionState();
+        }
+    }
+
+    private async void MarkSelectedLearning_Click(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.SelectedItem != null)
+        {
+            await ViewModel.UpdateStatusAsync((ViewModel.SelectedItem.Id, StorageLearningStatus.Learning));
+            SyncCollectionState();
+        }
+    }
+
     private async void MarkSelectedMastered_Click(object sender, RoutedEventArgs e)
     {
         if (ViewModel.SelectedItem != null)
@@ -150,16 +180,40 @@ public sealed partial class LearningStorageSubView : UserControl
         ThemeSyncHelper.SetSyncTheme(flyout, true);
         var playItem = new MenuFlyoutItem { Text = Loc.GetString("Vocab_PlayUsPronunciation"), Tag = item, Icon = new FontIcon { Glyph = "\uE767" } };
         playItem.Click += ContextPlayAudio_Click;
-        var masteredItem = new MenuFlyoutItem { Text = Loc.GetString("Filter_Mastered"), Tag = item, Icon = new FontIcon { Glyph = "\uE73E" } };
+        var weakItem = new MenuFlyoutItem { Text = Loc.GetString("Storage_FilterWeak"), Tag = item, Icon = new FontIcon { Glyph = "\uE7BA" } };
+        weakItem.Click += ContextMarkWeak_Click;
+        var learningItem = new MenuFlyoutItem { Text = Loc.GetString("Storage_FilterLearning"), Tag = item, Icon = new FontIcon { Glyph = "\uE823" } };
+        learningItem.Click += ContextMarkLearning_Click;
+        var masteredItem = new MenuFlyoutItem { Text = Loc.GetString("Storage_FilterMastered"), Tag = item, Icon = new FontIcon { Glyph = "\uE73E" } };
         masteredItem.Click += ContextMarkMastered_Click;
         var removeItem = new MenuFlyoutItem { Text = Loc.GetString("Action_Delete"), Tag = item, Icon = new FontIcon { Glyph = "\uE74D" } };
         removeItem.Click += ContextRemove_Click;
 
         flyout.Items.Add(playItem);
+        flyout.Items.Add(weakItem);
+        flyout.Items.Add(learningItem);
         flyout.Items.Add(masteredItem);
         flyout.Items.Add(new MenuFlyoutSeparator());
         flyout.Items.Add(removeItem);
         flyout.ShowAt(anchor, e.GetPosition(anchor));
+    }
+
+    private async void ContextMarkWeak_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: LearningStorageItemDto item })
+        {
+            await ViewModel.UpdateStatusAsync((item.Id, StorageLearningStatus.Weak));
+            SyncCollectionState();
+        }
+    }
+
+    private async void ContextMarkLearning_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: LearningStorageItemDto item })
+        {
+            await ViewModel.UpdateStatusAsync((item.Id, StorageLearningStatus.Learning));
+            SyncCollectionState();
+        }
     }
 
     private void SelectModeToggle_Click(object sender, RoutedEventArgs e)
@@ -320,40 +374,80 @@ public sealed partial class LearningStorageSubView : UserControl
         SyncCollectionState();
     }
 
-    private async void AddWordToStorage_Click(object sender, RoutedEventArgs e)
+    private async void AddToStorage_Click(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.IsGrammarTabSelected)
+        {
+            await ShowAddGrammarsDialogAsync();
+        }
+        else
+        {
+            await ShowAddWordsDialogAsync();
+        }
+    }
+
+    private async Task ShowAddWordsDialogAsync()
     {
         try
         {
-            var vocabService = App.GetScopeProviderFor(ViewModel).GetService<Lexora.Application.Interfaces.IVocabularyService>();
-            if (vocabService == null) return;
+            var scopeProvider = App.GetScopeProviderFor(ViewModel);
+            var vocabService = scopeProvider.GetService<IVocabularyService>();
+            var storageService = scopeProvider.GetService<ILearningStorageService>();
+            if (vocabService == null || storageService == null) return;
 
-            var allWords = await vocabService.SearchWordsAsync(pageSize: 50);
+            var storedIds = (await storageService.GetStoredWordIdsAsync()).ToHashSet();
+            var allWords = (await vocabService.SearchWordsAsync(pageSize: 300))
+                .Where(w => !storedIds.Contains(w.Id))
+                .ToList();
+
             if (allWords.Count == 0)
             {
-                _toastService.ShowWarning(Loc.GetString("Vocab_EmptyTitle"));
+                _toastService.ShowWarning(Loc.GetString("Storage_Dialog_AllItemsAlreadyAdded"));
                 return;
             }
 
-            var combo = new ComboBox
+            var searchBox = new TextBox { PlaceholderText = Loc.GetString("Storage_Dialog_AddVocabPlaceholder") };
+            var listView = new ListView
             {
                 ItemsSource = allWords,
                 DisplayMemberPath = "Term",
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-                SelectedIndex = 0
+                SelectionMode = ListViewSelectionMode.Multiple,
+                MaxHeight = 280
             };
+            searchBox.TextChanged += (_, _) =>
+            {
+                var q = searchBox.Text?.Trim() ?? string.Empty;
+                listView.ItemsSource = string.IsNullOrEmpty(q)
+                    ? allWords
+                    : allWords.Where(w => w.Term.Contains(q, StringComparison.OrdinalIgnoreCase)
+                        || w.PrimaryDefinition.Contains(q, StringComparison.OrdinalIgnoreCase)).ToList();
+            };
+
+            var selectAllBtn = new Button { Content = Loc.GetString("Storage_Dialog_SelectAll"), Style = (Style)Microsoft.UI.Xaml.Application.Current.Resources["LexoraCompactButtonStyle"] };
+            selectAllBtn.Click += (_, _) => listView.SelectAll();
+            var clearBtn = new Button { Content = Loc.GetString("Storage_Dialog_DeselectAll"), Style = (Style)Microsoft.UI.Xaml.Application.Current.Resources["LexoraCompactButtonStyle"] };
+            clearBtn.Click += (_, _) => listView.SelectedItems.Clear();
+
+            var bar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+            bar.Children.Add(selectAllBtn);
+            bar.Children.Add(clearBtn);
+
             var noteBox = new TextBox
             {
                 PlaceholderText = Loc.GetString("Storage_Dialog_AddNotePlaceholder"),
                 AcceptsReturn = true,
-                MinHeight = 64
+                MinHeight = 56
             };
-            var panel = new StackPanel { Spacing = 10 };
-            panel.Children.Add(combo);
+
+            var panel = new StackPanel { Spacing = 10, MinWidth = 400 };
+            panel.Children.Add(searchBox);
+            panel.Children.Add(bar);
+            panel.Children.Add(listView);
             panel.Children.Add(noteBox);
 
             var dialog = new ContentDialog
             {
-                Title = Loc.GetString("Storage_AddWord"),
+                Title = Loc.GetString("Storage_Dialog_AddMultipleVocabTitle"),
                 Content = panel,
                 PrimaryButtonText = Loc.GetString("Action_Save"),
                 CloseButtonText = Loc.GetString("Action_Cancel"),
@@ -361,15 +455,204 @@ public sealed partial class LearningStorageSubView : UserControl
             };
 
             var res = await DialogHelper.ShowDialogAsync(dialog, XamlRoot);
-            if (res == ContentDialogResult.Primary && combo.SelectedItem is WordDto selectedWord)
+            if (res == ContentDialogResult.Primary)
             {
-                await ViewModel.AddWordsToStorageAsync((Guid[])[selectedWord.Id], noteBox.Text);
-                SyncCollectionState();
-                _toastService.ShowSuccess(Loc.GetString("Storage_Toast_Added"));
+                var selectedIds = listView.SelectedItems.OfType<WordDto>().Select(w => w.Id).ToArray();
+                if (selectedIds.Length > 0)
+                {
+                    int added = await ViewModel.AddWordsToStorageAsync(selectedIds, noteBox.Text);
+                    SyncCollectionState();
+                    _toastService.ShowSuccess(string.Format(Loc.GetString("Storage_Toast_BulkAddedVocab"), added));
+                }
             }
         }
         catch (Exception ex)
         {
+            _toastService.ShowError(ex.Message);
+        }
+    }
+
+    private async Task ShowAddGrammarsDialogAsync()
+    {
+        try
+        {
+            var scopeProvider = App.GetScopeProviderFor(ViewModel);
+            var grammarService = scopeProvider.GetService<IGrammarService>();
+            var storageService = scopeProvider.GetService<ILearningStorageService>();
+            if (grammarService == null || storageService == null) return;
+
+            var storedIds = (await storageService.GetStoredGrammarRuleIdsAsync()).ToHashSet();
+            var allRules = (await grammarService.GetAllRulesAsync())
+                .Where(g => !storedIds.Contains(g.Id))
+                .ToList();
+
+            if (allRules.Count == 0)
+            {
+                _toastService.ShowWarning(Loc.GetString("Storage_Dialog_AllItemsAlreadyAdded"));
+                return;
+            }
+
+            var searchBox = new TextBox { PlaceholderText = Loc.GetString("Storage_Dialog_AddGrammarPlaceholder") };
+            var listView = new ListView
+            {
+                ItemsSource = allRules,
+                DisplayMemberPath = "Title",
+                SelectionMode = ListViewSelectionMode.Multiple,
+                MaxHeight = 280
+            };
+            searchBox.TextChanged += (_, _) =>
+            {
+                var q = searchBox.Text?.Trim() ?? string.Empty;
+                listView.ItemsSource = string.IsNullOrEmpty(q)
+                    ? allRules
+                    : allRules.Where(g => g.Title.Contains(q, StringComparison.OrdinalIgnoreCase)
+                        || (g.Structure?.Contains(q, StringComparison.OrdinalIgnoreCase) ?? false)).ToList();
+            };
+
+            var selectAllBtn = new Button { Content = Loc.GetString("Storage_Dialog_SelectAll"), Style = (Style)Microsoft.UI.Xaml.Application.Current.Resources["LexoraCompactButtonStyle"] };
+            selectAllBtn.Click += (_, _) => listView.SelectAll();
+            var clearBtn = new Button { Content = Loc.GetString("Storage_Dialog_DeselectAll"), Style = (Style)Microsoft.UI.Xaml.Application.Current.Resources["LexoraCompactButtonStyle"] };
+            clearBtn.Click += (_, _) => listView.SelectedItems.Clear();
+
+            var bar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+            bar.Children.Add(selectAllBtn);
+            bar.Children.Add(clearBtn);
+
+            var noteBox = new TextBox
+            {
+                PlaceholderText = Loc.GetString("Storage_Dialog_AddNotePlaceholder"),
+                AcceptsReturn = true,
+                MinHeight = 56
+            };
+
+            var panel = new StackPanel { Spacing = 10, MinWidth = 400 };
+            panel.Children.Add(searchBox);
+            panel.Children.Add(bar);
+            panel.Children.Add(listView);
+            panel.Children.Add(noteBox);
+
+            var dialog = new ContentDialog
+            {
+                Title = Loc.GetString("Storage_Dialog_AddMultipleGrammarTitle"),
+                Content = panel,
+                PrimaryButtonText = Loc.GetString("Action_Save"),
+                CloseButtonText = Loc.GetString("Action_Cancel"),
+                DefaultButton = ContentDialogButton.Primary
+            };
+
+            var res = await DialogHelper.ShowDialogAsync(dialog, XamlRoot);
+            if (res == ContentDialogResult.Primary)
+            {
+                var selectedIds = listView.SelectedItems.OfType<GrammarRuleDto>().Select(g => g.Id).ToArray();
+                if (selectedIds.Length > 0)
+                {
+                    int added = await ViewModel.AddGrammarsToStorageAsync(selectedIds, noteBox.Text);
+                    SyncCollectionState();
+                    _toastService.ShowSuccess(string.Format(Loc.GetString("Storage_Toast_BulkAddedGrammar"), added));
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _toastService.ShowError(ex.Message);
+        }
+    }
+
+    private async void StartPractice_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            await ViewModel.StartPracticeAsync();
+            if (!ViewModel.IsPracticeActive || ViewModel.CurrentQuestion == null)
+            {
+                _toastService.ShowWarning(Loc.GetString("Storage_Practice_NoQuestions"));
+                return;
+            }
+
+            while (ViewModel.IsPracticeActive && !ViewModel.IsPracticeCompleted && ViewModel.CurrentQuestion != null)
+            {
+                var q = ViewModel.CurrentQuestion;
+                var panel = new StackPanel { Spacing = 12, MinWidth = 420 };
+                panel.Children.Add(new TextBlock
+                {
+                    Text = ViewModel.PracticeProgressText,
+                    Style = (Style)Microsoft.UI.Xaml.Application.Current.Resources["LexoraCaptionTextStyle"]
+                });
+                panel.Children.Add(new TextBlock
+                {
+                    Text = q.Prompt,
+                    FontSize = 18,
+                    FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+                    TextWrapping = TextWrapping.Wrap
+                });
+                if (!string.IsNullOrWhiteSpace(q.SubPrompt))
+                {
+                    panel.Children.Add(new TextBlock
+                    {
+                        Text = q.SubPrompt,
+                        Style = (Style)Microsoft.UI.Xaml.Application.Current.Resources["LexoraCaptionTextStyle"],
+                        TextWrapping = TextWrapping.Wrap
+                    });
+                }
+
+                var optionsList = new RadioButtons();
+                foreach (var opt in q.Options)
+                {
+                    optionsList.Items.Add(opt);
+                }
+                optionsList.SelectionChanged += (_, _) =>
+                {
+                    if (optionsList.SelectedItem is string ans)
+                    {
+                        ViewModel.SelectPracticeAnswer(ans);
+                    }
+                };
+                panel.Children.Add(optionsList);
+
+                var dialog = new ContentDialog
+                {
+                    Title = Loc.GetString("Storage_Practice_Title"),
+                    Content = panel,
+                    PrimaryButtonText = Loc.GetString("Storage_Practice_Submit"),
+                    CloseButtonText = Loc.GetString("Action_Cancel"),
+                    DefaultButton = ContentDialogButton.Primary
+                };
+
+                var res = await DialogHelper.ShowDialogAsync(dialog, XamlRoot);
+                if (res != ContentDialogResult.Primary)
+                {
+                    ViewModel.ClosePractice();
+                    return;
+                }
+
+                if (!ViewModel.HasSelectedPracticeAnswer)
+                {
+                    continue;
+                }
+
+                ViewModel.SubmitPracticeAnswer();
+                if (ViewModel.IsCurrentAnswerCorrect)
+                {
+                    _toastService.ShowSuccess(Loc.GetString("Common_Success"));
+                }
+                else
+                {
+                    _toastService.ShowWarning(q.CorrectAnswer);
+                }
+
+                await ViewModel.NextPracticeQuestionAsync();
+            }
+
+            if (ViewModel.IsPracticeCompleted)
+            {
+                _toastService.ShowSuccess(ViewModel.PracticeResultSummaryText, Loc.GetString("Storage_Practice_ResultTitle"));
+                ViewModel.ClosePractice();
+                SyncCollectionState();
+            }
+        }
+        catch (Exception ex)
+        {
+            ViewModel.ClosePractice();
             _toastService.ShowError(ex.Message);
         }
     }

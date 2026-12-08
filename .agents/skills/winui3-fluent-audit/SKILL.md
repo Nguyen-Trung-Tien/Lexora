@@ -12,9 +12,10 @@ This skill inspects WinUI 3 views, user controls, data templates, and code-behin
 
 ### Key Invariants Enforced:
 1. **Zero Hardcoded Colors**: UI controls must never specify literal hex colors (`#FFFFFF`, `#123456`). Always use `{ThemeResource ...}` brushes.
-2. **Responsive Layouts**: No rigid fixed widths (`Width="680"`, etc.) that cause viewport clipping on 1366x768 or window resizing. Use `MaxWidth` with `HorizontalAlignment="Stretch"`.
-3. **Modal & Dialog Safety**: Every `ContentDialog` must assign `XamlRoot` and precede sequential modal transitions with `await Task.Yield()`.
-4. **Theme Brush Reference**: Consult the [Fluent Brushes Cheatsheet](./references/fluent_brushes_cheatsheet.md) for approved resource keys.
+2. **Responsive 3-Breakpoint Layouts**: Synchronize `VisualStateManager` to `Compact (< 900px, from MinWidth 720px)`, `Medium (900–1279px)`, and `Expanded (>= 1280px)` using star-sizing (`38*`/`62*`, `7*`/`5*`) and `MinWidth`/`MaxWidth` instead of rigid fixed pixel widths. Debounce heavy `SizeChanged` handlers (`50–100ms`) via `DebouncedAction`.
+3. **Modal & Multi-DPI Dialog Safety**: Route all `ContentDialog` calls through `DialogHelper.ShowDialogAsync` / `SafeDialogExtensions.ShowAsyncSafe` (`SemaphoreSlim(1, 1)` queue guard), enforcing concrete `RequestedTheme`, `ScrollViewer` wrapping, and `MaxHeight` relative to `XamlRoot.Size.Height`.
+4. **Zero-Leak Lifecycle & Shutdown**: Unsubscribe named `SizeChanged`, `ActualThemeChanged`, `Pointer*`, `PropertyChanged`, and dispose `DispatcherQueueTimer` / `DebouncedAction` / `CancellationTokenSource` in `Unloaded` / `OnNavigatedFrom`. In `App`-level `Window.Closed` subscribers, check `if (!args.Handled)` before tearing down DI scopes.
+5. **Theme Brush Reference**: Consult the [Fluent Brushes Cheatsheet](./references/fluent_brushes_cheatsheet.md) for approved resource keys.
 
 ---
 

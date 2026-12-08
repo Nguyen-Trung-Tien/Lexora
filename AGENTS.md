@@ -1,6 +1,6 @@
 # 🏛️ AGENTS.md — Developer & AI Agent Guidelines for Lexora
 
-> **Lexora** is a high-performance, offline-first English learning and vocabulary management desktop application designed for TOEIC, IELTS, and VSTEP exam preparation. Built with **.NET 10**, **WinUI 3 / Windows App SDK (v1.6+)**, and **Entity Framework Core 10 (SQLite)** following strict **Clean Architecture** patterns. Current Version: **v2.0.0**.
+> **Lexora** is a high-performance, offline-first English learning and vocabulary management desktop application designed for TOEIC, IELTS, and VSTEP exam preparation. Built with **.NET 10**, **WinUI 3 / Windows App SDK (v1.6+)**, and **Entity Framework Core 10 (SQLite)** following strict **Clean Architecture** patterns. Current Version: **v2.1.0**.
 
 Any developer or AI agent contributing to this repository **MUST** strictly adhere to the architectural, design, code quality, and verification invariants outlined below.
 
@@ -264,7 +264,7 @@ dotnet build Lexora.slnx -v q /clp:ErrorsOnly
 dotnet test Lexora.slnx --no-build
 
 # 3. Packaging & Installer Verification (When modifying deployment scripts)
-powershell -ExecutionPolicy Bypass -File ./build-installer.ps1 -Version "2.0.0"
+powershell -ExecutionPolicy Bypass -File ./build-installer.ps1 -Version "2.1.0"
 ```
 
 ### Current Quality Gate Benchmark

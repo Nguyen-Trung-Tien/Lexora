@@ -143,7 +143,7 @@ public partial class HelpViewModel : ObservableObject, IDisposable
             {
                 "Help_Shortcut_Ctrl2",
                 "Help_Shortcut_CtrlN",
-                "Help_Shortcut_Ctrl5"
+                "Help_Shortcut_Delete"
             }
         ));
 
@@ -169,7 +169,7 @@ public partial class HelpViewModel : ObservableObject, IDisposable
             },
             ShortcutKeysKeys: new[]
             {
-                "Help_Shortcut_Ctrl6",
+                "Help_Shortcut_Ctrl3",
                 "Help_Shortcut_SpaceFlip",
                 "Help_Shortcut_RatingAgain",
                 "Help_Shortcut_RatingHard",
@@ -200,7 +200,7 @@ public partial class HelpViewModel : ObservableObject, IDisposable
             },
             ShortcutKeysKeys: new[]
             {
-                "Help_Shortcut_Ctrl9",
+                "Help_Shortcut_Ctrl6",
                 "Help_Shortcut_RoadmapInspect"
             }
         ));
@@ -226,7 +226,7 @@ public partial class HelpViewModel : ObservableObject, IDisposable
             },
             ShortcutKeysKeys: new[]
             {
-                "Help_Shortcut_Ctrl4",
+                "Help_Shortcut_Ctrl2",
                 "Help_Shortcut_GraphInspect",
                 "Help_Shortcut_GraphPivot"
             }
@@ -253,7 +253,8 @@ public partial class HelpViewModel : ObservableObject, IDisposable
             },
             ShortcutKeysKeys: new[]
             {
-                "Help_Shortcut_Ctrl5"
+                "Help_Shortcut_Ctrl5",
+                "Help_Shortcut_Delete"
             }
         ));
 
@@ -278,7 +279,8 @@ public partial class HelpViewModel : ObservableObject, IDisposable
             },
             ShortcutKeysKeys: new[]
             {
-                "Help_Shortcut_Ctrl8"
+                "Help_Shortcut_Ctrl2",
+                "Help_Shortcut_Delete"
             }
         ));
 
@@ -303,7 +305,8 @@ public partial class HelpViewModel : ObservableObject, IDisposable
             },
             ShortcutKeysKeys: new[]
             {
-                "Help_Shortcut_Ctrl3",
+                "Help_Shortcut_Ctrl2",
+                "Help_Shortcut_CtrlShiftD",
                 "Help_Shortcut_AltU",
                 "Help_Shortcut_AltA"
             }
@@ -330,7 +333,7 @@ public partial class HelpViewModel : ObservableObject, IDisposable
             },
             ShortcutKeysKeys: new[]
             {
-                "Help_Shortcut_Ctrl7",
+                "Help_Shortcut_Ctrl4",
                 "Help_Shortcut_TestKeys",
                 "Help_Shortcut_TestEnter"
             }
@@ -422,24 +425,47 @@ public partial class HelpViewModel : ObservableObject, IDisposable
     {
         if (string.IsNullOrWhiteSpace(targetTag)) return;
 
-        Type? targetType = targetTag switch
+        switch (targetTag)
         {
-            "Dashboard" => typeof(DashboardPage),
-            "Vocabulary" => typeof(VocabularyPage),
-            "Homophones" => typeof(HomophonesPage),
-            "KnowledgeGraph" => typeof(KnowledgeGraphPage),
-            "Roadmap" => typeof(RoadmapPage),
-            "Review" => typeof(ReviewPage),
-            "Test" => typeof(TestPage),
-            "Grammar" => typeof(GrammarPage),
-            "LearningStorage" => typeof(LearningStoragePage),
-            "Settings" => typeof(SettingsPage),
-            _ => null
-        };
-
-        if (targetType != null)
-        {
-            _navigationService.Navigate(targetType);
+            case "Dashboard" or HubRoutes.CommandCenter:
+                _navigationService.NavigateTo(HubRoutes.CommandCenter);
+                break;
+            case "Vocabulary" or "Dictionary":
+                _navigationService.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.Dictionary);
+                break;
+            case "Topics":
+                _navigationService.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.Topics);
+                break;
+            case "Homophones":
+                _navigationService.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.Homophones);
+                break;
+            case "LearningStorage":
+                _navigationService.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.LearningStorage);
+                break;
+            case "KnowledgeGraph":
+                _navigationService.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.KnowledgeGraph);
+                break;
+            case "Review":
+                _navigationService.NavigateTo(HubRoutes.Review);
+                break;
+            case "Test" or "Practice":
+                _navigationService.NavigateTo(HubRoutes.Practice, PracticeSubTabs.Test);
+                break;
+            case "Grammar":
+                _navigationService.NavigateTo(HubRoutes.Grammar, GrammarSubTabs.Grammar);
+                break;
+            case "Phrases":
+                _navigationService.NavigateTo(HubRoutes.Grammar, GrammarSubTabs.Phrases);
+                break;
+            case "MemoryTips":
+                _navigationService.NavigateTo(HubRoutes.Grammar, GrammarSubTabs.MemoryTips);
+                break;
+            case "Roadmap" or HubRoutes.RoadmapSystem:
+                _navigationService.NavigateTo(HubRoutes.RoadmapSystem);
+                break;
+            case "Settings":
+                _navigationService.NavigateTo(HubRoutes.Settings);
+                break;
         }
     }
 

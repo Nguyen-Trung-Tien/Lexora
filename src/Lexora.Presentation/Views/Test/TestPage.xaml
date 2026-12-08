@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <Page
     UseLayoutRounding="True"
     x:Class="Lexora.Presentation.Views.Test.TestPage"
@@ -73,30 +73,6 @@
             <!-- ========================================== -->
             <StackPanel Grid.Row="1" Spacing="20"
                         Visibility="{x:Bind ViewModel.IsSetupMode, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                
-                <!-- Unified Page Header -->
-                <common:PageHeaderControl Title="{x:Bind Loc.GetString('Test_Title')}"
-                                          Subtitle="{x:Bind Loc.GetString('Test_Subtitle')}"
-                                          IconGlyph="&#xE9D9;">
-                    <common:PageHeaderControl.ActionsContent>
-                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <Button Style="{StaticResource LexoraStandardButtonStyle}"
-                                    Click="OpenListeningLab_Click"
-                                    ToolTipService.ToolTip="{x:Bind Loc.GetString('ListeningLab_Subtitle')}">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <FontIcon Glyph="&#xE767;" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                                    <TextBlock Text="{x:Bind Loc.GetString('ListeningLab_Title')}" FontWeight="SemiBold" FontSize="12.5" />
-                                </StackPanel>
-                            </Button>
-                            <Button x:Name="TestHelpButton" Click="TestHelpButton_Click"
-                                    Style="{ThemeResource SubtleButtonStyle}"
-                                    CornerRadius="{ThemeResource ControlCornerRadius}" Padding="7"
-                                    ToolTipService.ToolTip="{x:Bind Loc.GetString('Test_Help_Title')}">
-                                <FontIcon Glyph="&#xE9CE;" FontSize="15" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            </Button>
-                        </StackPanel>
-                    </common:PageHeaderControl.ActionsContent>
-                </common:PageHeaderControl>
 
                 <TeachingTip x:Name="TestHelpTeachingTip"
                              helpers:ThemeSyncHelper.SyncTheme="True"
@@ -136,7 +112,7 @@
                         <VisualStateGroup x:Name="TestSetupLayoutStates">
                             <VisualState x:Name="TestSetupWide">
                                 <VisualState.StateTriggers>
-                                    <AdaptiveTrigger MinWindowWidth="920" />
+                                    <AdaptiveTrigger MinWindowWidth="900" />
                                 </VisualState.StateTriggers>
                                 <VisualState.Setters>
                                     <Setter Target="TestFormatBorder.(Grid.ColumnSpan)" Value="1" />
@@ -309,10 +285,19 @@
                             BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="20"
                             VerticalAlignment="Stretch">
                         <StackPanel Spacing="16">
-                            <StackPanel Spacing="2">
-                                <TextBlock Text="{x:Bind Loc.GetString('Test_Configuration')}" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="Bold" FontSize="16" />
-                                <TextBlock Text="{x:Bind Loc.GetString('Test_ConfigDesc')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" />
-                            </StackPanel>
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <StackPanel Grid.Column="0" Spacing="2">
+                                    <TextBlock Text="{x:Bind Loc.GetString('Test_Configuration')}" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="Bold" FontSize="16" />
+                                    <TextBlock Text="{x:Bind Loc.GetString('Test_ConfigDesc')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" />
+                                </StackPanel>
+                                <Button x:Name="TestHelpButton" Grid.Column="1" Click="TestHelpButton_Click"
+                                        Style="{ThemeResource SubtleButtonStyle}"
+                                        VerticalAlignment="Top"
+                                        CornerRadius="{ThemeResource ControlCornerRadius}" Padding="7"
+                                        ToolTipService.ToolTip="{x:Bind Loc.GetString('Test_Help_Title')}">
+                                    <FontIcon Glyph="&#xE9CE;" FontSize="15" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </Button>
+                            </Grid>
 
                             <!-- Question Count Pills -->
                             <StackPanel Spacing="6">
@@ -582,7 +567,8 @@
                                             Click="OptionButton_Click" Tag="{x:Bind Text}">
                                         <Grid ColumnDefinitions="Auto,*">
                                             <Border Background="{x:Bind State, Mode=OneWay, Converter={StaticResource OptionStateToBrushConverter}, ConverterParameter=Background}"
-                                                    CornerRadius="{ThemeResource ControlCornerRadius}" Width="26" Height="26" Margin="0,0,12,0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    CornerRadius="{ThemeResource ControlCornerRadius}" Width="28" Height="28" Margin="0,0,12,0"
+                                                    UseLayoutRounding="True" HorizontalAlignment="Center" VerticalAlignment="Center">
                                                 <FontIcon Glyph="{x:Bind Glyph, Mode=OneWay}" FontSize="12"
                                                           Foreground="{x:Bind State, Mode=OneWay, Converter={StaticResource OptionStateToBrushConverter}, ConverterParameter=Foreground}" />
                                             </Border>
@@ -634,10 +620,12 @@
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="24">
                         <!-- Score Circle -->
                         <Border Width="96" Height="96" CornerRadius="48"
+                                UseLayoutRounding="True"
                                 Background="{x:Bind ViewModel.ResultScoreTier, Mode=OneWay, Converter={StaticResource ScoreTierToBrushConverter}}"
                                 HorizontalAlignment="Center" VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <TextBlock Text="{x:Bind ViewModel.ScorePercentage, Mode=OneWay}"
+                                           Typography.NumeralAlignment="Tabular"
                                            Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
                                            FontSize="32" FontWeight="Bold" />
                                 <TextBlock Text="%"
@@ -659,39 +647,71 @@
                 </Border>
 
                 <!-- Statistics Metrics Grid (Streamlined, responsive without horizontal scroll) -->
-                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
-                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                <Grid x:Name="ResultStatsGrid" ColumnSpacing="10" RowSpacing="10">
+                    <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroup>
+                            <VisualState x:Name="ResultStatsWide">
+                                <VisualState.StateTriggers>
+                                    <AdaptiveTrigger MinWindowWidth="900" />
+                                </VisualState.StateTriggers>
+                            </VisualState>
+                            <VisualState x:Name="ResultStatsCompact">
+                                <VisualState.StateTriggers>
+                                    <AdaptiveTrigger MinWindowWidth="0" />
+                                </VisualState.StateTriggers>
+                                <VisualState.Setters>
+                                    <Setter Target="ResultStatsCol2.Width" Value="0" />
+                                    <Setter Target="ResultStatsCol3.Width" Value="0" />
+                                    <Setter Target="ResultAccuracyCard.(Grid.Row)" Value="1" />
+                                    <Setter Target="ResultAccuracyCard.(Grid.Column)" Value="0" />
+                                    <Setter Target="ResultTimeCard.(Grid.Row)" Value="1" />
+                                    <Setter Target="ResultTimeCard.(Grid.Column)" Value="1" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                    </VisualStateManager.VisualStateGroups>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition x:Name="ResultStatsCol2" Width="*" />
+                        <ColumnDefinition x:Name="ResultStatsCol3" Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Row="0" Grid.Column="0" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="14,10">
                         <StackPanel Spacing="3">
-                            <TextBlock Text="{x:Bind Loc.GetString('Test_Correct')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="11.5" />
-                            <TextBlock Text="{x:Bind ViewModel.CorrectCount, Mode=OneWay}" FontSize="22" FontWeight="Bold" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
+                            <TextBlock Text="{x:Bind Loc.GetString('Test_Correct')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{x:Bind ViewModel.CorrectCount, Mode=OneWay}" Style="{StaticResource LexoraTabularMetricNumberStyle}" FontSize="22" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
                         </StackPanel>
                     </Border>
 
-                    <Border Grid.Column="1" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    <Border Grid.Row="0" Grid.Column="1" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="14,10">
                         <StackPanel Spacing="3">
-                            <TextBlock Text="{x:Bind Loc.GetString('Test_Incorrect')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="11.5" />
-                            <TextBlock Text="{x:Bind ViewModel.IncorrectCount, Mode=OneWay}" FontSize="22" FontWeight="Bold" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                            <TextBlock Text="{x:Bind Loc.GetString('Test_Incorrect')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{x:Bind ViewModel.IncorrectCount, Mode=OneWay}" Style="{StaticResource LexoraTabularMetricNumberStyle}" FontSize="22" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
                         </StackPanel>
                     </Border>
 
-                    <Border Grid.Column="2" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    <Border x:Name="ResultAccuracyCard" Grid.Row="0" Grid.Column="2" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="14,10">
                         <StackPanel Spacing="3">
-                            <TextBlock Text="{x:Bind Loc.GetString('Test_Accuracy')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="11.5" />
+                            <TextBlock Text="{x:Bind Loc.GetString('Test_Accuracy')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="11.5" TextTrimming="CharacterEllipsis" />
                             <StackPanel Orientation="Horizontal" Spacing="2">
-                                <TextBlock Text="{x:Bind ViewModel.ScorePercentage, Mode=OneWay}" FontSize="22" FontWeight="Bold" />
+                                <TextBlock Text="{x:Bind ViewModel.ScorePercentage, Mode=OneWay}" Style="{StaticResource LexoraTabularMetricNumberStyle}" FontSize="22" />
                                 <TextBlock Text="%" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" Margin="1,2,0,0" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
 
-                    <Border Grid.Column="3" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    <Border x:Name="ResultTimeCard" Grid.Row="0" Grid.Column="3" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="14,10">
                         <StackPanel Spacing="3">
-                            <TextBlock Text="{x:Bind Loc.GetString('Test_TimeTaken')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="11.5" />
-                            <TextBlock Text="{x:Bind ViewModel.TimeTakenText, Mode=OneWay}" FontSize="22" FontWeight="Bold" />
+                            <TextBlock Text="{x:Bind Loc.GetString('Test_TimeTaken')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{x:Bind ViewModel.TimeTakenText, Mode=OneWay}" Style="{StaticResource LexoraTabularMetricNumberStyle}" FontSize="22" />
                         </StackPanel>
                     </Border>
                 </Grid>
@@ -726,8 +746,8 @@
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="14,12">
                                 <StackPanel Spacing="4">
-                                    <TextBlock Text="{x:Bind Loc.GetString('AdaptiveQuiz_ToeicEstimated')}" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                    <TextBlock Text="{x:Bind ViewModel.EstimatedToeicDisplay, Mode=OneWay}" FontSize="16" FontWeight="Bold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                    <TextBlock Text="{x:Bind Loc.GetString('AdaptiveQuiz_ToeicEstimated')}" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{x:Bind ViewModel.EstimatedToeicDisplay, Mode=OneWay}" Style="{StaticResource LexoraTabularTextStyle}" FontSize="16" FontWeight="Bold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                                 </StackPanel>
                             </Border>
 
@@ -735,8 +755,8 @@
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="14,12">
                                 <StackPanel Spacing="4">
-                                    <TextBlock Text="{x:Bind Loc.GetString('AdaptiveQuiz_IeltsEstimated')}" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                    <TextBlock Text="{x:Bind ViewModel.EstimatedIeltsDisplay, Mode=OneWay}" FontSize="16" FontWeight="Bold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                    <TextBlock Text="{x:Bind Loc.GetString('AdaptiveQuiz_IeltsEstimated')}" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{x:Bind ViewModel.EstimatedIeltsDisplay, Mode=OneWay}" Style="{StaticResource LexoraTabularTextStyle}" FontSize="16" FontWeight="Bold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                                 </StackPanel>
                             </Border>
 
@@ -744,8 +764,8 @@
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="14,12">
                                 <StackPanel Spacing="4">
-                                    <TextBlock Text="{x:Bind Loc.GetString('AdaptiveQuiz_VstepEstimated')}" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                    <TextBlock Text="{x:Bind ViewModel.EstimatedVstepDisplay, Mode=OneWay}" FontSize="16" FontWeight="Bold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                    <TextBlock Text="{x:Bind Loc.GetString('AdaptiveQuiz_VstepEstimated')}" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{x:Bind ViewModel.EstimatedVstepDisplay, Mode=OneWay}" Style="{StaticResource LexoraTabularTextStyle}" FontSize="16" FontWeight="Bold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                                 </StackPanel>
                             </Border>
                         </Grid>

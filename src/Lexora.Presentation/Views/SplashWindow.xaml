@@ -13,7 +13,6 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="2" />
         </Grid.RowDefinitions>
 
         <!-- Center Brand Mark -->
@@ -21,39 +20,60 @@
                     Grid.Row="0"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
-                    Spacing="14">
-            <Border Width="64"
-                    Height="64"
-                    CornerRadius="16"
-                    Background="{ThemeResource LexoraAccentSubtleBgBrush}"
-                    BorderBrush="{ThemeResource LexoraHairlineBorderBrush}"
-                    BorderThickness="1"
-                    HorizontalAlignment="Center">
-                <!-- Vector Lexora Emblem -->
-                <PathIcon Width="32"
-                          Height="32"
-                          Foreground="{ThemeResource LexoraAccentBrush}"
-                          HorizontalAlignment="Center"
-                          VerticalAlignment="Center"
-                          Data="M 6,4 L 11,4 L 11,22 L 22,22 L 22,26 L 6,26 Z M 15,4 L 26,4 L 26,8 L 19,8 L 19,13 L 24,13 L 24,17 L 19,17 L 19,19 L 15,19 Z" />
-            </Border>
+                    Spacing="12">
+            <Grid HorizontalAlignment="Center" Width="84" Height="84">
+                <Border x:Name="LogoPulseRing"
+                        Width="84"
+                        Height="84"
+                        CornerRadius="22"
+                        Background="{ThemeResource LexoraAccentSubtleBgBrush}"
+                        BorderBrush="{ThemeResource LexoraAccentBrush}"
+                        BorderThickness="1"
+                        Opacity="0.22"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center" />
+                <Border x:Name="LogoBadge"
+                        Width="64"
+                        Height="64"
+                        CornerRadius="16"
+                        Background="{ThemeResource LexoraAccentSubtleBgBrush}"
+                        BorderBrush="{ThemeResource LexoraHairlineBorderBrush}"
+                        BorderThickness="1"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+                    <!-- Lexora Brand Logo -->
+                    <Image Width="40"
+                           Height="40"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center">
+                        <Image.Source>
+                            <BitmapImage UriSource="ms-appx:///Assets/brand/lexora-icon-only.png"
+                                         DecodePixelWidth="80"
+                                         DecodePixelHeight="80"
+                                         DecodePixelType="Logical" />
+                        </Image.Source>
+                    </Image>
+                </Border>
+            </Grid>
 
-            <StackPanel Orientation="Horizontal"
+            <StackPanel x:Name="BrandTitleRow"
+                        Orientation="Horizontal"
                         HorizontalAlignment="Center"
                         Spacing="8">
                 <TextBlock Text="Lexora"
                            FontFamily="Segoe UI Variable Display"
-                           FontSize="24"
+                           FontSize="25"
                            FontWeight="SemiBold"
                            Foreground="{ThemeResource LexoraTextPrimaryBrush}"
                            VerticalAlignment="Center" />
                 <Border Background="{ThemeResource LexoraAccentSubtleBgBrush}"
                         CornerRadius="6"
-                        Padding="6,2"
+                        Padding="7,2"
                         MinHeight="20"
                         UseLayoutRounding="True"
                         VerticalAlignment="Center">
-                    <TextBlock Text="2.0"
+                    <TextBlock x:Name="SplashVersionBadge"
+                               Text=""
                                Typography.NumeralAlignment="Tabular"
                                FontSize="11"
                                FontWeight="SemiBold"
@@ -68,24 +88,36 @@
                        HorizontalAlignment="Center" />
         </StackPanel>
 
-        <!-- Status & Error Bar -->
-        <Grid Grid.Row="1" Padding="24,0,24,14">
-            <Grid x:Name="StatusPanel" ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                <TextBlock x:Name="StatusText"
-                           Grid.Column="0"
-                           FontSize="12"
-                           Foreground="{ThemeResource LexoraTextSecondaryBrush}"
-                           TextTrimming="CharacterEllipsis"
-                           VerticalAlignment="Center" />
-                <TextBlock x:Name="PercentText"
-                           Grid.Column="1"
-                           Text="0%"
-                           Typography.NumeralAlignment="Tabular"
-                           FontSize="12"
-                           FontWeight="SemiBold"
-                           Foreground="{ThemeResource LexoraAccentBrush}"
-                           VerticalAlignment="Center" />
-            </Grid>
+        <!-- Status, Rounded Progress Bar & Error Bar -->
+        <Grid x:Name="StatusFooter" Grid.Row="1" Padding="24,0,24,20" RowSpacing="8">
+            <StackPanel x:Name="StatusPanel" Spacing="8">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBlock x:Name="StatusText"
+                               Grid.Column="0"
+                               FontSize="12"
+                               Foreground="{ThemeResource LexoraTextSecondaryBrush}"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" />
+                    <TextBlock x:Name="PercentText"
+                               Grid.Column="1"
+                               Text="0%"
+                               Typography.NumeralAlignment="Tabular"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Foreground="{ThemeResource LexoraAccentBrush}"
+                               VerticalAlignment="Center" />
+                </Grid>
+
+                <ProgressBar x:Name="BootProgressBar"
+                             Height="4"
+                             MinHeight="4"
+                             CornerRadius="2"
+                             Minimum="0"
+                             Maximum="100"
+                             Value="12"
+                             Foreground="{ThemeResource LexoraAccentBrush}"
+                             Background="{ThemeResource LexoraHairlineBorderBrush}" />
+            </StackPanel>
 
             <StackPanel x:Name="ErrorPanel"
                         Visibility="Collapsed"
@@ -108,16 +140,5 @@
                 </StackPanel>
             </StackPanel>
         </Grid>
-
-        <!-- 2px Bottom Progress Bar -->
-        <ProgressBar x:Name="BootProgressBar"
-                     Grid.Row="2"
-                     Height="2"
-                     MinHeight="2"
-                     Minimum="0"
-                     Maximum="100"
-                     Value="12"
-                     Foreground="{ThemeResource LexoraAccentBrush}"
-                     Background="Transparent" />
     </Grid>
 </Window>

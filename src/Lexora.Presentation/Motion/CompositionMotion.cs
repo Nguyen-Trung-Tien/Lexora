@@ -526,6 +526,113 @@ public static class CompositionMotion
         visual.StartAnimation("Translation", slide);
     }
 
+    public static void AnimateSplashStaggeredEntrance(
+        FrameworkElement? logoBadge,
+        FrameworkElement? pulseRing,
+        FrameworkElement? titleRow,
+        FrameworkElement? tagline,
+        FrameworkElement? statusContainer)
+    {
+        AnimateSplashElement(logoBadge, 0, fromScale: 0.90f, slideY: 8f);
+        AnimateSplashElement(titleRow, 65, fromScale: 0.96f, slideY: 8f);
+        AnimateSplashElement(tagline, 115, fromScale: 1.0f, slideY: 6f);
+        AnimateSplashElement(statusContainer, 155, fromScale: 1.0f, slideY: 6f);
+
+        if (pulseRing == null) return;
+        var ringVisual = ElementCompositionPreview.GetElementVisual(pulseRing);
+        if (!MotionTokens.IsAnimationsEnabled)
+        {
+            ringVisual.Opacity = 0.25f;
+            return;
+        }
+
+        var compositor = ringVisual.Compositor;
+        ringVisual.CenterPoint = new Vector3((float)(pulseRing.Width / 2.0), (float)(pulseRing.Height / 2.0), 0f);
+        if (ringVisual.CenterPoint == Vector3.Zero)
+        {
+            ringVisual.CenterPoint = new Vector3(42f, 42f, 0f);
+        }
+
+        var pulseOpacity = compositor.CreateScalarKeyFrameAnimation();
+        pulseOpacity.InsertKeyFrame(0f, 0.12f);
+        pulseOpacity.InsertKeyFrame(0.5f, 0.42f);
+        pulseOpacity.InsertKeyFrame(1f, 0.12f);
+        pulseOpacity.Duration = TimeSpan.FromMilliseconds(1800);
+        pulseOpacity.IterationBehavior = Microsoft.UI.Composition.AnimationIterationBehavior.Forever;
+
+        var pulseScale = compositor.CreateVector3KeyFrameAnimation();
+        pulseScale.InsertKeyFrame(0f, new Vector3(0.94f, 0.94f, 1f));
+        pulseScale.InsertKeyFrame(0.5f, new Vector3(1.06f, 1.06f, 1f));
+        pulseScale.InsertKeyFrame(1f, new Vector3(0.94f, 0.94f, 1f));
+        pulseScale.Duration = TimeSpan.FromMilliseconds(1800);
+        pulseScale.IterationBehavior = Microsoft.UI.Composition.AnimationIterationBehavior.Forever;
+
+        ringVisual.StartAnimation(nameof(ringVisual.Opacity), pulseOpacity);
+        ringVisual.StartAnimation(nameof(ringVisual.Scale), pulseScale);
+    }
+
+    public static void StopSplashPulse(FrameworkElement? pulseRing)
+    {
+        if (pulseRing == null) return;
+        var visual = ElementCompositionPreview.GetElementVisual(pulseRing);
+        visual.StopAnimation(nameof(visual.Opacity));
+        visual.StopAnimation(nameof(visual.Scale));
+    }
+
+    private static void AnimateSplashElement(FrameworkElement? element, int delayMs, float fromScale, float slideY)
+    {
+        if (element == null) return;
+        var visual = ElementCompositionPreview.GetElementVisual(element);
+        ElementCompositionPreview.SetIsTranslationEnabled(element, true);
+
+        if (!MotionTokens.IsAnimationsEnabled)
+        {
+            visual.Opacity = 1f;
+            visual.Scale = Vector3.One;
+            visual.Properties.InsertVector3("Translation", Vector3.Zero);
+            return;
+        }
+
+        var compositor = visual.Compositor;
+        var easing = compositor.CreateCubicBezierEasingFunction(MotionTokens.EaseOutControl1, MotionTokens.EaseOutControl2);
+        var duration = TimeSpan.FromMilliseconds(MotionTokens.SplashLogoMs);
+        var delay = TimeSpan.FromMilliseconds(delayMs);
+
+        if (element.ActualWidth > 0 && element.ActualHeight > 0)
+        {
+            visual.CenterPoint = new Vector3((float)(element.ActualWidth / 2.0), (float)(element.ActualHeight / 2.0), 0f);
+        }
+
+        visual.Opacity = 0f;
+        visual.Scale = new Vector3(fromScale, fromScale, 1f);
+        visual.Properties.InsertVector3("Translation", new Vector3(0f, slideY, 0f));
+
+        var fade = compositor.CreateScalarKeyFrameAnimation();
+        fade.InsertKeyFrame(0f, 0f);
+        fade.InsertKeyFrame(1f, 1f, easing);
+        fade.Duration = duration;
+        fade.DelayTime = delay;
+
+        var slide = compositor.CreateVector3KeyFrameAnimation();
+        slide.InsertKeyFrame(0f, new Vector3(0f, slideY, 0f));
+        slide.InsertKeyFrame(1f, Vector3.Zero, easing);
+        slide.Duration = duration;
+        slide.DelayTime = delay;
+
+        visual.StartAnimation(nameof(visual.Opacity), fade);
+        visual.StartAnimation("Translation", slide);
+
+        if (Math.Abs(fromScale - 1f) > 0.001f)
+        {
+            var scale = compositor.CreateVector3KeyFrameAnimation();
+            scale.InsertKeyFrame(0f, new Vector3(fromScale, fromScale, 1f));
+            scale.InsertKeyFrame(1f, Vector3.One, easing);
+            scale.Duration = duration;
+            scale.DelayTime = delay;
+            visual.StartAnimation(nameof(visual.Scale), scale);
+        }
+    }
+
     public static void AnimateSplashExit(FrameworkElement? element)
     {
         if (element == null) return;
@@ -541,11 +648,22 @@ public static class CompositionMotion
         var easing = compositor.CreateCubicBezierEasingFunction(MotionTokens.EaseOutControl1, MotionTokens.EaseOutControl2);
         var duration = TimeSpan.FromMilliseconds(MotionTokens.NormalMs);
 
+        if (element.ActualWidth > 0 && element.ActualHeight > 0)
+        {
+            visual.CenterPoint = new Vector3((float)(element.ActualWidth / 2.0), (float)(element.ActualHeight / 2.0), 0f);
+        }
+
         var fade = compositor.CreateScalarKeyFrameAnimation();
         fade.InsertKeyFrame(1f, 0f, easing);
         fade.Duration = duration;
 
+        var scale = compositor.CreateVector3KeyFrameAnimation();
+        scale.InsertKeyFrame(0f, Vector3.One);
+        scale.InsertKeyFrame(1f, new Vector3(1.03f, 1.03f, 1f), easing);
+        scale.Duration = duration;
+
         visual.StartAnimation(nameof(visual.Opacity), fade);
+        visual.StartAnimation(nameof(visual.Scale), scale);
     }
 
     public static void StartShimmerSweep(FrameworkElement? shimmerBar, double containerWidth)

@@ -153,7 +153,8 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
     public ObservableCollection<PosDistributionDto> PosDistributionList { get; } = new();
     public ObservableCollection<TopicProgressDto> TopicProgressList { get; } = new();
     public ObservableCollection<StudyHistoryDayDto> StudyHeatmapList { get; } = new();
-    public ObservableCollection<StudyHistoryDayDto> YearHeatmapList { get; } = new();
+    [ObservableProperty]
+    public partial IReadOnlyList<StudyHistoryDayDto> YearHeatmapList { get; set; } = Array.Empty<StudyHistoryDayDto>();
     public ObservableCollection<StudySessionDto> RecentSessionsList { get; } = new();
     public ObservableCollection<AtRiskItemDto> AtRiskItems { get; } = new();
     public ObservableCollection<CurriculumTaskDto> CurriculumTasks { get; } = new();

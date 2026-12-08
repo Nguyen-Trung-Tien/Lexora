@@ -20,8 +20,8 @@
         <KeyboardAccelerator Key="F5" Invoked="RefreshAccelerator_Invoked" />
     </Page.KeyboardAccelerators>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="24">
-        <StackPanel Spacing="18" HorizontalAlignment="Stretch">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="20,12">
+        <StackPanel Spacing="10" HorizontalAlignment="Stretch">
             <VisualStateManager.VisualStateGroups>
                 <VisualStateGroup x:Name="DashboardLayoutStates">
                     <VisualState x:Name="ExpandedState">
@@ -141,8 +141,8 @@
 
             <!-- 4. Populated State: Asymmetric 7:5 Bento Grid -->
             <Grid x:Name="BentoMainGrid"
-                  ColumnSpacing="16"
-                  RowSpacing="16"
+                  ColumnSpacing="12"
+                  RowSpacing="10"
                   Visibility="{x:Bind ViewModel.IsPopulated, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition x:Name="BentoLeftCol" Width="7*" />
@@ -154,7 +154,7 @@
                 </Grid.RowDefinitions>
 
                 <!-- LEFT COLUMN (7*): Daily Action Hero + 365-Day Heatmap + CEFR Distribution -->
-                <StackPanel Grid.Column="0" Grid.Row="0" Spacing="16">
+                <StackPanel Grid.Column="0" Grid.Row="0" Spacing="10">
 
                     <!-- Top-Left: Daily Action Hero -->
                     <ui:BentoCard Title="{x:Bind Loc.GetString('Dashboard_HeroTitle')}"
@@ -166,9 +166,9 @@
                                             Tone="Accent" />
                         </ui:BentoCard.HeaderAction>
 
-                        <StackPanel Spacing="16">
+                        <StackPanel Spacing="10">
                             <!-- 4 KPI Metrics (tabular-nums) -->
-                            <Grid x:Name="HeroMetricsGrid" ColumnSpacing="12" RowSpacing="12">
+                            <Grid x:Name="HeroMetricsGrid" ColumnSpacing="10" RowSpacing="10">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
@@ -257,41 +257,44 @@
                     <ui:BentoCard Title="{x:Bind Loc.GetString('Dashboard_Heatmap365Title')}"
                                   Subtitle="{x:Bind Loc.GetString('Dashboard_HeatmapSubtitle')}"
                                   IconGlyph="&#xE787;">
-                        <StackPanel Spacing="10">
-                            <ScrollViewer HorizontalScrollBarVisibility="Auto"
-                                          VerticalScrollBarVisibility="Disabled"
-                                          Padding="0,0,0,4">
-                                <ItemsRepeater ItemsSource="{x:Bind ViewModel.YearHeatmapList, Mode=OneWay}">
-                                    <ItemsRepeater.Layout>
-                                        <UniformGridLayout Orientation="Vertical"
-                                                           MaximumRowsOrColumns="7"
-                                                           MinItemWidth="11"
-                                                           MinItemHeight="11"
-                                                           MinColumnSpacing="3"
-                                                           MinRowSpacing="3" />
-                                    </ItemsRepeater.Layout>
-                                    <ItemsRepeater.ItemTemplate>
-                                        <DataTemplate x:DataType="dto:StudyHistoryDayDto">
-                                            <Border Width="11" Height="11"
-                                                    CornerRadius="2"
-                                                    Background="{x:Bind HeatmapLevel, Converter={StaticResource HeatmapLevelToBrushConverter}}"
-                                                    ToolTipService.ToolTip="{x:Bind TooltipText}" />
-                                        </DataTemplate>
-                                    </ItemsRepeater.ItemTemplate>
-                                </ItemsRepeater>
-                            </ScrollViewer>
-                            <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <ui:BentoCard.HeaderAction>
+                            <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
                                 <TextBlock Text="{x:Bind Loc.GetString('Dashboard_HeatmapLess')}"
                                            Style="{StaticResource LexoraCaptionTextStyle}" VerticalAlignment="Center" />
-                                <Border Width="10" Height="10" CornerRadius="2" Background="{ThemeResource HeatmapLevel0Brush}" />
-                                <Border Width="10" Height="10" CornerRadius="2" Background="{ThemeResource HeatmapLevel1Brush}" />
-                                <Border Width="10" Height="10" CornerRadius="2" Background="{ThemeResource HeatmapLevel2Brush}" />
-                                <Border Width="10" Height="10" CornerRadius="2" Background="{ThemeResource HeatmapLevel3Brush}" />
-                                <Border Width="10" Height="10" CornerRadius="2" Background="{ThemeResource HeatmapLevel4Brush}" />
+                                <Border Width="10" Height="10" CornerRadius="2" UseLayoutRounding="True" Background="{ThemeResource HeatmapLevel0Brush}" />
+                                <Border Width="10" Height="10" CornerRadius="2" UseLayoutRounding="True" Background="{ThemeResource HeatmapLevel1Brush}" />
+                                <Border Width="10" Height="10" CornerRadius="2" UseLayoutRounding="True" Background="{ThemeResource HeatmapLevel2Brush}" />
+                                <Border Width="10" Height="10" CornerRadius="2" UseLayoutRounding="True" Background="{ThemeResource HeatmapLevel3Brush}" />
+                                <Border Width="10" Height="10" CornerRadius="2" UseLayoutRounding="True" Background="{ThemeResource HeatmapLevel4Brush}" />
                                 <TextBlock Text="{x:Bind Loc.GetString('Dashboard_HeatmapMore')}"
                                            Style="{StaticResource LexoraCaptionTextStyle}" VerticalAlignment="Center" />
                             </StackPanel>
-                        </StackPanel>
+                        </ui:BentoCard.HeaderAction>
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Disabled"
+                                      HorizontalScrollMode="Enabled"
+                                      VerticalScrollMode="Disabled">
+                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.YearHeatmapList, Mode=OneWay}"
+                                           HorizontalAlignment="Center">
+                                <ItemsRepeater.Layout>
+                                    <UniformGridLayout Orientation="Vertical"
+                                                       MaximumRowsOrColumns="7"
+                                                       MinItemWidth="12"
+                                                       MinItemHeight="12"
+                                                       MinColumnSpacing="4"
+                                                       MinRowSpacing="4" />
+                                </ItemsRepeater.Layout>
+                                <ItemsRepeater.ItemTemplate>
+                                    <DataTemplate x:DataType="dto:StudyHistoryDayDto">
+                                        <Border Width="12" Height="12"
+                                                CornerRadius="2"
+                                                UseLayoutRounding="True"
+                                                Background="{x:Bind HeatmapLevel, Converter={StaticResource HeatmapLevelToBrushConverter}}"
+                                                ToolTipService.ToolTip="{x:Bind TooltipText}" />
+                                    </DataTemplate>
+                                </ItemsRepeater.ItemTemplate>
+                            </ItemsRepeater>
+                        </ScrollViewer>
                     </ui:BentoCard>
 
                     <!-- Bottom-Left 2: CEFR Distribution -->
@@ -299,22 +302,32 @@
                                   IconGlyph="&#xE9D2;">
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.CefrDistributionList, Mode=OneWay}">
                             <ItemsRepeater.Layout>
-                                <StackLayout Spacing="10" />
+                                <StackLayout Spacing="4" />
                             </ItemsRepeater.Layout>
                             <ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="dto:CefrLevelDistributionDto">
-                                    <Grid ColumnDefinitions="56,*,64" ColumnSpacing="12">
-                                        <TextBlock Grid.Column="0"
-                                                   Text="{x:Bind Level}"
-                                                   FontWeight="SemiBold"
-                                                   VerticalAlignment="Center" />
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                        <Border Grid.Column="0"
+                                                MinWidth="44"
+                                                UseLayoutRounding="True"
+                                                Style="{StaticResource LexoraPillBadgeStyle}"
+                                                HorizontalAlignment="Left"
+                                                VerticalAlignment="Center">
+                                            <TextBlock Text="{x:Bind Level}"
+                                                       Style="{StaticResource LexoraTabularTextStyle}"
+                                                       FontSize="12"
+                                                       FontWeight="SemiBold"
+                                                       HorizontalAlignment="Center" />
+                                        </Border>
                                         <ProgressBar Grid.Column="1"
                                                      Value="{x:Bind Percentage}"
                                                      Maximum="100"
                                                      VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="2"
+                                                   MinWidth="48"
                                                    Text="{x:Bind Count}"
                                                    Style="{StaticResource LexoraTabularTextStyle}"
+                                                   FontWeight="SemiBold"
                                                    HorizontalAlignment="Right"
                                                    VerticalAlignment="Center" />
                                     </Grid>
@@ -325,7 +338,7 @@
                 </StackPanel>
 
                 <!-- RIGHT COLUMN (5*): At-Risk Words + Daily Study Planner Checklist -->
-                <StackPanel x:Name="BentoRightStack" Grid.Column="1" Grid.Row="0" Spacing="16">
+                <StackPanel x:Name="BentoRightStack" Grid.Column="1" Grid.Row="0" Spacing="10">
 
                     <!-- At-Risk Words Panel (Closed-Loop Learning) -->
                     <ui:BentoCard Title="{x:Bind Loc.GetString('Dashboard_AtRiskTitle')}"
@@ -336,28 +349,31 @@
                                             Tone="Caution" />
                         </ui:BentoCard.HeaderAction>
 
-                        <StackPanel Spacing="10">
+                        <StackPanel Spacing="8">
                             <TextBlock Text="{x:Bind Loc.GetString('Dashboard_AtRiskEmpty')}"
                                        Style="{StaticResource LexoraCaptionTextStyle}"
                                        Visibility="{x:Bind ViewModel.HasAtRiskItems, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
 
-                            <ScrollViewer MaxHeight="260"
+                            <ScrollViewer MaxHeight="265"
                                           VerticalScrollBarVisibility="Auto"
                                           HorizontalScrollBarVisibility="Disabled"
                                           Visibility="{x:Bind ViewModel.HasAtRiskItems, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.AtRiskItems, Mode=OneWay}">
                                     <ItemsRepeater.Layout>
-                                        <StackLayout Spacing="8" />
+                                        <StackLayout Spacing="6" />
                                     </ItemsRepeater.Layout>
                                     <ItemsRepeater.ItemTemplate>
                                         <DataTemplate x:DataType="learningDto:AtRiskItemDto">
-                                            <Border Style="{StaticResource LexoraSubtleCardStyle}" Padding="10,8">
-                                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
-                                                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
-                                                        <TextBlock Text="{x:Bind Term}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                                        <TextBlock Text="{x:Bind Phonetic}"
-                                                                   Style="{StaticResource LexoraCaptionTextStyle}"
-                                                                   Visibility="{x:Bind Phonetic, Converter={StaticResource NullToVisibilityConverter}}" />
+                                            <Border Style="{StaticResource LexoraSubtleCardStyle}" Padding="10,6">
+                                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="1">
+                                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                                            <TextBlock Text="{x:Bind Term}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Text="{x:Bind Phonetic}"
+                                                                       Style="{StaticResource LexoraCaptionTextStyle}"
+                                                                       VerticalAlignment="Center"
+                                                                       Visibility="{x:Bind Phonetic, Converter={StaticResource NullToVisibilityConverter}}" />
+                                                        </StackPanel>
                                                         <TextBlock Text="{x:Bind PrimaryMeaning}"
                                                                    Style="{StaticResource LexoraCaptionTextStyle}"
                                                                    Foreground="{ThemeResource TextFillColorPrimaryBrush}"
@@ -399,22 +415,22 @@
                             </Button>
                         </ui:BentoCard.HeaderAction>
 
-                        <StackPanel Spacing="10">
+                        <StackPanel Spacing="8">
                             <TextBlock Text="{x:Bind Loc.GetString('Dashboard_PlannerEmpty')}"
                                        Style="{StaticResource LexoraCaptionTextStyle}"
                                        Visibility="{x:Bind ViewModel.HasCurriculumTasks, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
 
-                            <ScrollViewer MaxHeight="340"
+                            <ScrollViewer MaxHeight="295"
                                           VerticalScrollBarVisibility="Auto"
                                           HorizontalScrollBarVisibility="Disabled"
                                           Visibility="{x:Bind ViewModel.HasCurriculumTasks, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.CurriculumTasks, Mode=OneWay}">
                                     <ItemsRepeater.Layout>
-                                        <StackLayout Spacing="8" />
+                                        <StackLayout Spacing="6" />
                                     </ItemsRepeater.Layout>
                                     <ItemsRepeater.ItemTemplate>
                                         <DataTemplate x:DataType="dto:CurriculumTaskDto">
-                                            <Border Style="{StaticResource LexoraSubtleCardStyle}" Padding="10,8">
+                                            <Border Style="{StaticResource LexoraSubtleCardStyle}" Padding="10,6">
                                                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
                                                     <FontIcon Grid.Column="0"
                                                               Glyph="{x:Bind StatusGlyph}"

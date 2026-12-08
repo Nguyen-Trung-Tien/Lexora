@@ -107,6 +107,7 @@ public partial class VocabularyViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(IsFilterLearningSelected))]
     [NotifyPropertyChangedFor(nameof(IsFilterMasteredSelected))]
     [NotifyPropertyChangedFor(nameof(IsFilterNewSelected))]
+    [NotifyPropertyChangedFor(nameof(IsFilterLeechSelected))]
     public partial string SelectedQuickFilter { get; set; } = "All";
 
     public bool IsFilterAllSelected => SelectedQuickFilter == "All";
@@ -115,6 +116,7 @@ public partial class VocabularyViewModel : ObservableObject, IDisposable
     public bool IsFilterLearningSelected => SelectedQuickFilter == "Learning";
     public bool IsFilterMasteredSelected => SelectedQuickFilter == "Mastered";
     public bool IsFilterNewSelected => SelectedQuickFilter == "New";
+    public bool IsFilterLeechSelected => SelectedQuickFilter == "Leech";
 
     [ObservableProperty]
     public partial string SortBy { get; set; } = "term";

@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.Input;
 using Lexora.Application.DTOs;
 using Lexora.Domain.Enums;
+using Lexora.Presentation.Services;
 using Lexora.Presentation.Views;
 
 namespace Lexora.Presentation.ViewModels;
@@ -233,11 +234,11 @@ public partial class KnowledgeGraphViewModel
         var targetId = wordId ?? SelectedNode?.Id ?? ActiveGraph.CenterNode.Id;
         if (targetId != Guid.Empty)
         {
-            _navigationService.Navigate(typeof(VocabularyPage), targetId);
+            _navigationService.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.Dictionary, targetId);
         }
         else
         {
-            _navigationService.Navigate(typeof(VocabularyPage));
+            _navigationService.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.Dictionary);
         }
     }
 
@@ -247,11 +248,11 @@ public partial class KnowledgeGraphViewModel
         var targetId = wordId ?? SelectedNode?.Id ?? ActiveGraph.CenterNode.Id;
         if (targetId != Guid.Empty)
         {
-            _navigationService.Navigate(typeof(TestPage), targetId);
+            _navigationService.NavigateTo(HubRoutes.Practice, PracticeSubTabs.Test, targetId);
         }
         else
         {
-            _navigationService.Navigate(typeof(TestPage));
+            _navigationService.NavigateTo(HubRoutes.Practice, PracticeSubTabs.Test);
         }
     }
 
@@ -270,7 +271,8 @@ public partial class KnowledgeGraphViewModel
             "Antonym" => ActiveGraph.ConnectedNodes.Where(n => n.NodeType == KnowledgeGraphNodeType.Antonym),
             "WordFamily" => ActiveGraph.ConnectedNodes.Where(n => n.NodeType == KnowledgeGraphNodeType.WordFamily),
             "Collocation" => ActiveGraph.ConnectedNodes.Where(n => n.NodeType == KnowledgeGraphNodeType.Collocation),
-            "TopicCluster" => ActiveGraph.ConnectedNodes.Where(n => n.NodeType == KnowledgeGraphNodeType.TopicCluster),
+            "Topic" or "TopicCluster" => ActiveGraph.ConnectedNodes.Where(n => n.NodeType == KnowledgeGraphNodeType.TopicCluster),
+            "SameCefr" => ActiveGraph.ConnectedNodes.Where(n => n.Level == ActiveGraph.CenterNode.Level),
             _ => ActiveGraph.ConnectedNodes.AsEnumerable()
         };
 

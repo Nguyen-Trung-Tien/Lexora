@@ -203,6 +203,8 @@ public partial class LocalizationService
         vi["Vocab_ExportAnki"] = "Xuất Anki (.tsv)";
         vi["Vocab_BulkDeleteConfirmMessage"] = "Bạn có chắc chắn muốn xóa {0} từ vựng đã chọn?";
         vi["Filter_All"] = "Tất cả";
+        vi["Filter_New"] = "Từ mới";
+        vi["Filter_Leech"] = "Hay quên";
         vi["Filter_DueToday"] = "Đến hạn";
         vi["Filter_Weak"] = "Từ yếu";
         vi["Filter_Learning"] = "Đang học";
@@ -442,6 +444,8 @@ public partial class LocalizationService
         en["Vocab_ExportAnki"] = "Export Anki (.tsv)";
         en["Vocab_BulkDeleteConfirmMessage"] = "Are you sure you want to delete {0} selected words?";
         en["Filter_All"] = "All";
+        en["Filter_New"] = "New";
+        en["Filter_Leech"] = "Leech";
         en["Filter_DueToday"] = "Due Today";
         en["Filter_Weak"] = "Weak";
         en["Filter_Learning"] = "Learning";

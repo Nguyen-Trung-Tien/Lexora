@@ -67,7 +67,7 @@
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     MaxWidth="360"
-                    MinWidth="220"
+                    MinWidth="150"
                     Height="28"
                     Padding="10,0"
                     CornerRadius="{StaticResource LexoraChipCornerRadius}"

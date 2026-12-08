@@ -1,3 +1,11 @@
+using Lexora.Presentation.Views.Dashboard;
+using Lexora.Presentation.Views.Grammar;
+using Lexora.Presentation.Views.Help;
+using Lexora.Presentation.Views.Lexicon;
+using Lexora.Presentation.Views.PracticeArena;
+using Lexora.Presentation.Views.Review;
+using Lexora.Presentation.Views.Roadmap;
+using Lexora.Presentation.Views.Settings;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Animation;
 
@@ -115,6 +123,13 @@ public class NavigationService : INavigationService
             return false;
         }
 
+        // If already on target Hub page and we have a HubNavigationParameter, apply it in-place without recreating the Page
+        if (!force && CurrentPageType == pageType && parameter is HubNavigationParameter hubParam && _frame.Content is IHubNavigable hubNavigable)
+        {
+            hubNavigable.ApplyHubNavigation(hubParam);
+            return true;
+        }
+
         // If a navigation is currently in-flight, coalesce/queue this request instead of re-entering Frame.Navigate
         if (_isNavigating)
         {
@@ -146,6 +161,46 @@ public class NavigationService : INavigationService
             return false;
         }
     }
+
+    public bool NavigateTo(string hubRoute, string? subTab = null, object? parameter = null, NavigationTransitionInfo? transitionInfo = null, bool force = false)
+    {
+        var pageType = ResolveHubPageType(hubRoute);
+        if (pageType == null)
+        {
+            System.Diagnostics.Debug.WriteLine($"[NavigationService] Unknown hub route: {hubRoute}");
+            return false;
+        }
+
+        if (string.Equals(hubRoute, HubRoutes.Review, StringComparison.OrdinalIgnoreCase) && string.IsNullOrWhiteSpace(subTab))
+        {
+            subTab = PracticeSubTabs.Review;
+        }
+
+        object? navParam = (!string.IsNullOrWhiteSpace(subTab) || parameter != null)
+            ? new HubNavigationParameter(subTab, parameter)
+            : null;
+
+        // If navigating to a single-page Hub with a direct payload (no subTab), pass payload directly when page doesn't implement IHubNavigable
+        if (string.IsNullOrWhiteSpace(subTab) && parameter != null && !typeof(IHubNavigable).IsAssignableFrom(pageType))
+        {
+            navParam = parameter;
+        }
+
+        return Navigate(pageType, navParam, transitionInfo, force);
+    }
+
+    private static Type? ResolveHubPageType(string hubRoute) => hubRoute switch
+    {
+        HubRoutes.CommandCenter or "Dashboard" => typeof(DashboardPage),
+        HubRoutes.Lexicon or "KnowledgeStudio" => typeof(LexiconWorkspacePage),
+        HubRoutes.Review => typeof(PracticeArenaPage),
+        HubRoutes.Practice or "PracticeArena" => typeof(PracticeArenaPage),
+        HubRoutes.Grammar => typeof(GrammarWorkspacePage),
+        HubRoutes.RoadmapSystem or "Roadmap" => typeof(RoadmapPage),
+        HubRoutes.Settings => typeof(SettingsPage),
+        HubRoutes.Help => typeof(HelpPage),
+        _ => null
+    };
 
     private void ProcessPendingNavigation()
     {

@@ -3,6 +3,7 @@ using Lexora.Application.DTOs;
 using Lexora.Application.DTOs.Learning;
 using Lexora.Domain.Common;
 using Lexora.Domain.Enums;
+using Lexora.Presentation.Services;
 using Lexora.Presentation.Views;
 using Lexora.Presentation.Views.Lexicon;
 
@@ -10,12 +11,17 @@ namespace Lexora.Presentation.ViewModels;
 
 public partial class DashboardViewModel
 {
+    private bool _hasLoadedOnce;
+
     [RelayCommand]
     public async Task LoadDashboardAsync(CancellationToken cancellationToken = default)
     {
         if (_isLoadingDashboard) return;
         _isLoadingDashboard = true;
-        IsLoading = true;
+        if (!_hasLoadedOnce)
+        {
+            IsLoading = true;
+        }
         LoadError = null;
 
         _loadCts?.Cancel();
@@ -73,8 +79,7 @@ public partial class DashboardViewModel
             }
 
             var yearHeatmap = await _statsService.GetActivityHeatmapAsync(365, token);
-            YearHeatmapList.Clear();
-            foreach (var day in yearHeatmap) YearHeatmapList.Add(day);
+            YearHeatmapList = yearHeatmap as IReadOnlyList<StudyHistoryDayDto> ?? yearHeatmap.ToList();
 
             if (_closedLoopService != null)
             {
@@ -120,6 +125,10 @@ public partial class DashboardViewModel
         {
             _isLoadingDashboard = false;
             IsLoading = false;
+            if (LoadError == null)
+            {
+                _hasLoadedOnce = true;
+            }
         }
     }
 
@@ -187,14 +196,14 @@ public partial class DashboardViewModel
 
                 case RoadmapNodeType.GrammarPoint:
                     string grammarQuery = context?.GrammarQuery ?? targetNode.ReferenceName ?? targetNode.Title;
-                    _navService.Navigate(typeof(GrammarPage), grammarQuery);
+                    _navService.NavigateTo(HubRoutes.Grammar, GrammarSubTabs.Grammar, grammarQuery);
                     break;
 
                 case RoadmapNodeType.MockTest:
                 case RoadmapNodeType.Checkpoint:
                     if (context != null)
                     {
-                        _navService.Navigate(typeof(TestPage), context);
+                        _navService.NavigateTo(HubRoutes.Practice, PracticeSubTabs.Test, context);
                     }
                     else
                     {
@@ -205,7 +214,7 @@ public partial class DashboardViewModel
                             ExamTarget.Vstep => ExamType.Vstep,
                             _ => (ExamType?)null
                         };
-                        _navService.Navigate(typeof(TestPage), new RoadmapNodeActionContextDto(
+                        _navService.NavigateTo(HubRoutes.Practice, PracticeSubTabs.Test, new RoadmapNodeActionContextDto(
                             targetNode.Id,
                             targetNode.Title,
                             targetNode.Type,
@@ -221,7 +230,7 @@ public partial class DashboardViewModel
                     break;
 
                 default:
-                    _navService.Navigate(typeof(RoadmapPage));
+                    _navService.NavigateTo(HubRoutes.RoadmapSystem);
                     break;
             }
         }
@@ -247,16 +256,16 @@ public partial class DashboardViewModel
         switch (DailyAdvice.RecommendedAction)
         {
             case StudyAdviceActionType.UrgentReview:
-                _navService.Navigate(typeof(ReviewPage));
+                _navService.NavigateTo(HubRoutes.Review);
                 break;
             case StudyAdviceActionType.WeakWordsQuiz:
-                _navService.Navigate(typeof(TestPage), true);
+                _navService.NavigateTo(HubRoutes.Practice, PracticeSubTabs.Test, true);
                 break;
             case StudyAdviceActionType.MilestonePractice:
-                _navService.Navigate(typeof(TestPage));
+                _navService.NavigateTo(HubRoutes.Practice, PracticeSubTabs.Test);
                 break;
             default:
-                _navService.Navigate(typeof(LexiconWorkspacePage));
+                _navService.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.Dictionary);
                 break;
         }
     }
@@ -264,19 +273,19 @@ public partial class DashboardViewModel
     [RelayCommand]
     public void StartReviewSession()
     {
-        _navService.Navigate(typeof(ReviewPage));
+        _navService.NavigateTo(HubRoutes.Review);
     }
 
     [RelayCommand]
     public void StartPracticeTest()
     {
-        _navService.Navigate(typeof(TestPage));
+        _navService.NavigateTo(HubRoutes.Practice, PracticeSubTabs.Test);
     }
 
     [RelayCommand]
     public void OpenVocabulary()
     {
-        _navService.Navigate(typeof(LexiconWorkspacePage));
+        _navService.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.Dictionary);
     }
 
     [RelayCommand]

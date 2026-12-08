@@ -1,6 +1,7 @@
 using Lexora.Application.DTOs;
 using Lexora.Application.Interfaces;
 using Lexora.Domain.Enums;
+using Lexora.Presentation.Helpers;
 using Lexora.Presentation.Services;
 using Lexora.Presentation.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
@@ -19,6 +20,7 @@ public sealed partial class ReviewPage : Page, ILocalizableView, IThemeAwareView
 
     private readonly IUserPreferencesService _preferencesService;
     private readonly INavigationService _navigationService;
+    private DebouncedAction? _resizeDebounce;
 
     public ReviewPage()
     {
@@ -31,26 +33,49 @@ public sealed partial class ReviewPage : Page, ILocalizableView, IThemeAwareView
         InitializeComponent();
 
         IsTabStop = true;
-        Loaded += (s, e) =>
-        {
-            ViewModel.PropertyChanged -= ViewModel_PropertyChanged;
-            ViewModel.PropertyChanged += ViewModel_PropertyChanged;
-            RegisterShortcuts();
-            UpdateSpeedFlyoutLabels();
-            UpdateResponsiveLayout(ActualWidth);
-            Focus(FocusState.Programmatic);
-        };
+        Loaded += OnPageLoaded;
+        Unloaded += OnPageUnloaded;
+    }
 
-        SizeChanged += (s, e) => UpdateResponsiveLayout(e.NewSize.Width);
-        ActualThemeChanged += (s, e) => OnThemeChanged();
+    private void OnPageLoaded(object sender, RoutedEventArgs e)
+    {
+        ViewModel.PropertyChanged -= ViewModel_PropertyChanged;
+        ViewModel.PropertyChanged += ViewModel_PropertyChanged;
 
-        Unloaded += (s, e) =>
-        {
-            ViewModel.PropertyChanged -= ViewModel_PropertyChanged;
-            ViewModel.StopAudio();
-            var sm = App.Current.Services.GetService<IShortcutManager>();
-            sm?.UnregisterPageShortcuts(typeof(ReviewPage));
-        };
+        _resizeDebounce ??= new DebouncedAction(
+            DispatcherQueue,
+            TimeSpan.FromMilliseconds(60),
+            () => UpdateResponsiveLayout(ActualWidth));
+
+        SizeChanged -= OnPageSizeChanged;
+        SizeChanged += OnPageSizeChanged;
+        ActualThemeChanged -= OnPageActualThemeChanged;
+        ActualThemeChanged += OnPageActualThemeChanged;
+
+        RegisterShortcuts();
+        UpdateSpeedFlyoutLabels();
+        UpdateResponsiveLayout(ActualWidth);
+        Focus(FocusState.Programmatic);
+    }
+
+    private void OnPageSizeChanged(object sender, SizeChangedEventArgs e)
+        => _resizeDebounce?.Trigger();
+
+    private void OnPageActualThemeChanged(FrameworkElement sender, object args)
+        => OnThemeChanged();
+
+    private void OnPageUnloaded(object sender, RoutedEventArgs e)
+    {
+        SizeChanged -= OnPageSizeChanged;
+        ActualThemeChanged -= OnPageActualThemeChanged;
+        _resizeDebounce?.Cancel();
+        _resizeDebounce?.Dispose();
+        _resizeDebounce = null;
+
+        ViewModel.PropertyChanged -= ViewModel_PropertyChanged;
+        ViewModel.StopAudio();
+        var sm = App.Current.Services.GetService<IShortcutManager>();
+        sm?.UnregisterPageShortcuts(typeof(ReviewPage));
     }
 
     private void ViewModel_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -137,7 +162,7 @@ public sealed partial class ReviewPage : Page, ILocalizableView, IThemeAwareView
         FlashcardMainBorder.MaxWidth = double.PositiveInfinity;
         FlashcardMainBorder.HorizontalAlignment = HorizontalAlignment.Stretch;
 
-        if (width < 1080)
+        if (width > 0 && width < ResponsiveBreakpoints.MediumMinWidth)
         {
             if (FlashcardWorkspaceGrid.ColumnDefinitions.Count > 1)
             {

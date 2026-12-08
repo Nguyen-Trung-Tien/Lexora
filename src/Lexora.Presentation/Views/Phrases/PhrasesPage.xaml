@@ -7,7 +7,13 @@
     xmlns:helpers="using:Lexora.Presentation.Helpers"
     xmlns:services="using:Lexora.Presentation.Services"
     Background="Transparent"
-    NavigationCacheMode="Required" UseLayoutRounding="True">
+    NavigationCacheMode="Required"
+    KeyboardAcceleratorPlacementMode="Hidden"
+    UseLayoutRounding="True">
+
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Key="Delete" Invoked="DeletePhraseAccelerator_Invoked" />
+    </Page.KeyboardAccelerators>
 
     <Grid
         Padding="24"
@@ -22,13 +28,26 @@
 
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup>
-                <VisualState x:Name="WideLayout">
+                <VisualState x:Name="ExpandedLayout">
                     <VisualState.StateTriggers>
-                        <AdaptiveTrigger MinWindowWidth="960" />
+                        <AdaptiveTrigger MinWindowWidth="1280" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="MasterColumn.Width" Value="340" />
-                        <Setter Target="DetailColumn.Width" Value="*" />
+                        <Setter Target="MasterColumn.Width" Value="38*" />
+                        <Setter Target="DetailColumn.Width" Value="62*" />
+                        <Setter Target="MasterRow.Height" Value="*" />
+                        <Setter Target="DetailRow.Height" Value="0" />
+                        <Setter Target="DetailPaneContainer.(Grid.Column)" Value="1" />
+                        <Setter Target="DetailPaneContainer.(Grid.Row)" Value="0" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="MediumLayout">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="900" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="MasterColumn.Width" Value="38*" />
+                        <Setter Target="DetailColumn.Width" Value="62*" />
                         <Setter Target="MasterRow.Height" Value="*" />
                         <Setter Target="DetailRow.Height" Value="0" />
                         <Setter Target="DetailPaneContainer.(Grid.Column)" Value="1" />
@@ -52,20 +71,15 @@
         </VisualStateManager.VisualStateGroups>
 
         <!-- ========================================================================= -->
-        <!-- Row 0: Top Header & Primary Command Actions (Hidden in Roleplay Mode)     -->
+        <!-- Row 0: Compact Action Strip (Zero empty card bar)                         -->
         <!-- ========================================================================= -->
-        <common:PageHeaderControl
+        <StackPanel
             Grid.Row="0"
-            IconGlyph="&#xE8BD;"
-            Title="{x:Bind Loc.GetString('Phrases_HeaderTitle')}"
-            Subtitle="{x:Bind Loc.GetString('Phrases_HeaderSubtitle')}"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Center"
+            Orientation="Horizontal"
+            Spacing="8"
             Visibility="{x:Bind ViewModel.IsRoleplayMode, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}">
-            <common:PageHeaderControl.ActionsContent>
-                <!-- Top Action Controls: Roleplay, Add, Import/Export, Audio Settings -->
-                <StackPanel
-                    VerticalAlignment="Center"
-                    Orientation="Horizontal"
-                    Spacing="8">
                 <!-- Roleplay Practice Button -->
                 <Button
                     Click="OnStartRoleplayClick"
@@ -192,8 +206,6 @@
                     </DropDownButton.Flyout>
                 </DropDownButton>
             </StackPanel>
-            </common:PageHeaderControl.ActionsContent>
-        </common:PageHeaderControl>
 
         <!-- ========================================================================= -->
         <!-- Row 1: Unified Filter Bar with Interactive Pills (Hidden in Roleplay)    -->
@@ -212,7 +224,7 @@
                     <!-- Segmented Interactive Filter Chips (Horizontal Scroll Safety) -->
                     <ScrollViewer
                         Grid.Column="0"
-                        HorizontalScrollBarVisibility="Auto"
+                        HorizontalScrollBarVisibility="Hidden"
                         VerticalScrollBarVisibility="Disabled"
                         HorizontalScrollMode="Enabled"
                         VerticalScrollMode="Disabled">
@@ -274,8 +286,12 @@
                     <!-- Search Box with Clear Button -->
                     <TextBox
                         Grid.Column="1"
+                        MinWidth="260"
+                        MaxWidth="440"
+                        HorizontalAlignment="Left"
                         CornerRadius="8"
                         PlaceholderText="{x:Bind Loc.GetString('Phrases_SearchPlaceholder')}"
+                        ToolTipService.ToolTip="{x:Bind Loc.GetString('Phrases_SearchPlaceholder')}"
                         Text="{x:Bind ViewModel.SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                 </Grid>
 
@@ -286,16 +302,20 @@
                         Grid.Column="0"
                         MinWidth="170"
                         CornerRadius="8"
-                        Header="{x:Bind Loc.GetString('Phrases_CategoryLabel')}"
+                        VerticalAlignment="Center"
+                        PlaceholderText="{x:Bind Loc.GetString('Phrases_CategoryLabel')}"
+                        ToolTipService.ToolTip="{x:Bind Loc.GetString('Phrases_CategoryLabel')}"
                         ItemsSource="{x:Bind ViewModel.FilterCategories}"
                         SelectedItem="{x:Bind ViewModel.SelectedCategory, Mode=TwoWay}" />
 
                     <!-- CEFR Level ComboBox -->
                     <ComboBox
                         Grid.Column="1"
-                        MinWidth="90"
+                        MinWidth="100"
                         CornerRadius="8"
-                        Header="{x:Bind Loc.GetString('Phrases_CefrLabel')}"
+                        VerticalAlignment="Center"
+                        PlaceholderText="{x:Bind Loc.GetString('Phrases_CefrLabel')}"
+                        ToolTipService.ToolTip="{x:Bind Loc.GetString('Phrases_CefrLabel')}"
                         SelectedIndex="{x:Bind ViewModel.SelectedCefrIndex, Mode=TwoWay}">
                         <ComboBoxItem Content="CEFR" />
                         <ComboBoxItem Content="A1" />
@@ -309,7 +329,7 @@
                     <!-- Formality Register & Exam Focus (Compact Dropdown Flyout) -->
                     <DropDownButton
                         Grid.Column="2"
-                        VerticalAlignment="Bottom"
+                        VerticalAlignment="Center"
                         CornerRadius="{ThemeResource ControlCornerRadius}"
                         Padding="10,6">
                         <StackPanel Orientation="Horizontal" Spacing="6">
@@ -477,7 +497,8 @@
                                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                     BorderThickness="1"
-                                    CornerRadius="{ThemeResource OverlayCornerRadius}">
+                                    CornerRadius="{ThemeResource OverlayCornerRadius}"
+                                    RightTapped="PhraseItem_RightTapped">
                                     <StackPanel Spacing="5">
                                         <!-- Card Top: CEFR + Category + Due Badge + Favorite Star -->
                                         <Grid ColumnDefinitions="*,Auto">
@@ -787,7 +808,8 @@
                                         BackgroundSizing="InnerBorderEdge"
                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                         BorderThickness="1"
-                                        CornerRadius="{ThemeResource OverlayCornerRadius}">
+                                        CornerRadius="{ThemeResource OverlayCornerRadius}"
+                                    RightTapped="PhraseItem_RightTapped">
                                         <StackPanel Spacing="8">
                                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                                 <Grid Grid.Column="0" ColumnDefinitions="Auto,*" ColumnSpacing="6" VerticalAlignment="Center">
@@ -857,7 +879,8 @@
                                         BackgroundSizing="InnerBorderEdge"
                                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                         BorderThickness="1"
-                                        CornerRadius="{ThemeResource OverlayCornerRadius}">
+                                        CornerRadius="{ThemeResource OverlayCornerRadius}"
+                                    RightTapped="PhraseItem_RightTapped">
                                         <StackPanel Spacing="8">
                                             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                                 <Grid Grid.Column="0" ColumnDefinitions="Auto,*" ColumnSpacing="6" VerticalAlignment="Center">

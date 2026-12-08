@@ -5,7 +5,6 @@ using Lexora.Presentation.Services;
 using Lexora.Presentation.Views.Dashboard;
 using Lexora.Presentation.Views.Grammar;
 using Lexora.Presentation.Views.Help;
-using Lexora.Presentation.Views.LearningStorage;
 using Lexora.Presentation.Views.Lexicon;
 using Lexora.Presentation.Views.PracticeArena;
 using Lexora.Presentation.Views.Review;
@@ -255,31 +254,31 @@ public sealed partial class CommandPaletteDialog : UserControl
         }
         if (string.Equals(route, "Action_SmartImport", StringComparison.OrdinalIgnoreCase))
         {
-            nav.Navigate(typeof(LexiconWorkspacePage), "Dictionary");
+            nav.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.Dictionary);
             return;
         }
         if (string.Equals(route, "Action_CreateBackup", StringComparison.OrdinalIgnoreCase)
             || string.Equals(route, "Action_CheckUpdates", StringComparison.OrdinalIgnoreCase))
         {
-            nav.Navigate(typeof(SettingsPage));
+            nav.NavigateTo(HubRoutes.Settings);
             return;
         }
 
-        if (route.Contains("Dashboard", StringComparison.OrdinalIgnoreCase)) nav.Navigate(typeof(DashboardPage));
-        else if (route.Contains("Topics", StringComparison.OrdinalIgnoreCase)) nav.Navigate(typeof(LexiconWorkspacePage), "Topics");
-        else if (route.Contains("Homophone", StringComparison.OrdinalIgnoreCase)) nav.Navigate(typeof(LexiconWorkspacePage), "Homophones");
-        else if (route.Contains("KnowledgeGraph", StringComparison.OrdinalIgnoreCase)) nav.Navigate(typeof(LexiconWorkspacePage), "KnowledgeGraph");
-        else if (route.Contains("Storage", StringComparison.OrdinalIgnoreCase)) nav.Navigate(typeof(LexiconWorkspacePage), "LearningStorage");
-        else if (route.Contains("KnowledgeStudio", StringComparison.OrdinalIgnoreCase) || route.Contains("Vocabulary", StringComparison.OrdinalIgnoreCase) || route.Contains("Lexicon", StringComparison.OrdinalIgnoreCase)) nav.Navigate(typeof(LexiconWorkspacePage), "Dictionary");
-        else if (route.Contains("Review", StringComparison.OrdinalIgnoreCase)) nav.Navigate(typeof(ReviewPage));
-        else if (route.Contains("Practice", StringComparison.OrdinalIgnoreCase) || route.Contains("Test", StringComparison.OrdinalIgnoreCase)) nav.Navigate(typeof(PracticeArenaPage));
-        else if (route.Contains("Phrases", StringComparison.OrdinalIgnoreCase) || route.StartsWith("phrase:", StringComparison.OrdinalIgnoreCase) || entry.Category == CommandSearchCategory.Phrase) nav.Navigate(typeof(GrammarWorkspacePage), "Phrases");
-        else if (route.Contains("MemoryTips", StringComparison.OrdinalIgnoreCase)) nav.Navigate(typeof(GrammarWorkspacePage), "MemoryTips");
-        else if (route.Contains("Grammar", StringComparison.OrdinalIgnoreCase) || entry.Category == CommandSearchCategory.Grammar) nav.Navigate(typeof(GrammarWorkspacePage), "Grammar");
-        else if (route.Contains("Roadmap", StringComparison.OrdinalIgnoreCase)) nav.Navigate(typeof(RoadmapPage));
-        else if (route.Contains("Help", StringComparison.OrdinalIgnoreCase)) nav.Navigate(typeof(HelpPage));
-        else if (route.Contains("Settings", StringComparison.OrdinalIgnoreCase)) nav.Navigate(typeof(SettingsPage));
-        else if (entry.Category == CommandSearchCategory.Vocabulary) nav.Navigate(typeof(LexiconWorkspacePage), "Dictionary");
+        if (route.Contains("Dashboard", StringComparison.OrdinalIgnoreCase)) nav.NavigateTo(HubRoutes.CommandCenter);
+        else if (route.Contains("Topics", StringComparison.OrdinalIgnoreCase)) nav.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.Topics);
+        else if (route.Contains("Homophone", StringComparison.OrdinalIgnoreCase)) nav.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.Homophones);
+        else if (route.Contains("KnowledgeGraph", StringComparison.OrdinalIgnoreCase)) nav.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.KnowledgeGraph);
+        else if (route.Contains("Storage", StringComparison.OrdinalIgnoreCase)) nav.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.LearningStorage);
+        else if (route.Contains("KnowledgeStudio", StringComparison.OrdinalIgnoreCase) || route.Contains("Vocabulary", StringComparison.OrdinalIgnoreCase) || route.Contains("Lexicon", StringComparison.OrdinalIgnoreCase)) nav.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.Dictionary);
+        else if (route.Contains("Review", StringComparison.OrdinalIgnoreCase)) nav.NavigateTo(HubRoutes.Review);
+        else if (route.Contains("Practice", StringComparison.OrdinalIgnoreCase) || route.Contains("Test", StringComparison.OrdinalIgnoreCase)) nav.NavigateTo(HubRoutes.Practice, PracticeSubTabs.Test);
+        else if (route.Contains("Phrases", StringComparison.OrdinalIgnoreCase) || route.StartsWith("phrase:", StringComparison.OrdinalIgnoreCase) || entry.Category == CommandSearchCategory.Phrase) nav.NavigateTo(HubRoutes.Grammar, GrammarSubTabs.Phrases);
+        else if (route.Contains("MemoryTips", StringComparison.OrdinalIgnoreCase)) nav.NavigateTo(HubRoutes.Grammar, GrammarSubTabs.MemoryTips);
+        else if (route.Contains("Grammar", StringComparison.OrdinalIgnoreCase) || entry.Category == CommandSearchCategory.Grammar) nav.NavigateTo(HubRoutes.Grammar, GrammarSubTabs.Grammar);
+        else if (route.Contains("Roadmap", StringComparison.OrdinalIgnoreCase)) nav.NavigateTo(HubRoutes.RoadmapSystem);
+        else if (route.Contains("Help", StringComparison.OrdinalIgnoreCase)) nav.NavigateTo(HubRoutes.Help);
+        else if (route.Contains("Settings", StringComparison.OrdinalIgnoreCase)) nav.NavigateTo(HubRoutes.Settings);
+        else if (entry.Category == CommandSearchCategory.Vocabulary) nav.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.Dictionary, entry.Title);
     }
 
     private void RootOverlay_Tapped(object sender, TappedRoutedEventArgs e)

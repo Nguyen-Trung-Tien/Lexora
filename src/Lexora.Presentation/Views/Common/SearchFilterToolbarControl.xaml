@@ -42,12 +42,14 @@
             <AutoSuggestBox x:Name="SearchInput"
                             Grid.Row="0"
                             Grid.Column="0"
+                            MinWidth="220"
+                            MaxWidth="420"
                             QueryIcon="Find"
                             PlaceholderText="{x:Bind PlaceholderText, Mode=OneWay}"
                             Text="{x:Bind SearchText, Mode=TwoWay}"
                             TextChanged="SearchInput_TextChanged"
                             QuerySubmitted="SearchInput_QuerySubmitted"
-                            HorizontalAlignment="Stretch"
+                            HorizontalAlignment="Left"
                             VerticalAlignment="Center" />
 
             <ContentPresenter x:Name="FilterPresenter"

@@ -18,7 +18,7 @@
             x:Name="NavView"
             IsBackButtonVisible="Auto"
             AlwaysShowHeader="False"
-            PaneDisplayMode="Auto"
+            PaneDisplayMode="LeftCompact"
             OpenPaneLength="240"
             CompactPaneLength="48"
             IsSettingsVisible="False"
@@ -37,7 +37,7 @@
                         <FontIcon Glyph="&#xE82D;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="NavItemReview" Tag="Review">
+                <NavigationViewItem x:Name="NavItemPractice" Tag="Practice">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE895;" />
                     </NavigationViewItem.Icon>
@@ -46,11 +46,6 @@
                                    Value="{x:Bind ViewModel.DueCardsCount, Mode=OneWay}"
                                    Visibility="{x:Bind ViewModel.HasDueReviews, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                     </NavigationViewItem.InfoBadge>
-                </NavigationViewItem>
-                <NavigationViewItem x:Name="NavItemPractice" Tag="Practice">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE765;" />
-                    </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem x:Name="NavItemGrammar" Tag="Grammar">
                     <NavigationViewItem.Icon>

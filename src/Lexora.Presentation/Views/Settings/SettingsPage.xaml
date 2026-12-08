@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <Page
     UseLayoutRounding="True"
     x:Class="Lexora.Presentation.Views.Settings.SettingsPage"
@@ -124,7 +124,7 @@
                         BorderThickness="1"
                         CornerRadius="{ThemeResource OverlayCornerRadius}"
                         Padding="8,4">
-                    <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                    <ScrollViewer HorizontalScrollBarVisibility="Hidden"
                                   VerticalScrollBarVisibility="Disabled"
                                   HorizontalScrollMode="Enabled"
                                   VerticalScrollMode="Disabled">
@@ -360,7 +360,7 @@
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <Button x:Name="LangViButton" Click="LangViButton_Click" CornerRadius="{ThemeResource ControlCornerRadius}" Padding="16,8">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <TextBlock x:Name="TextLangVi" Text="Tiáº¿ng Viá»‡t (VI)" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="TextLangVi" Text="Tiếng Việt (VI)" VerticalAlignment="Center" />
                                     <FontIcon x:Name="CheckLangVi" Glyph="&#xE73E;" FontSize="12" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center" Visibility="Collapsed" />
                                 </StackPanel>
                             </Button>
@@ -505,7 +505,7 @@
                             <TextBlock Text="{x:Bind Loc.GetString('Settings_SpeechRate')}" FontWeight="SemiBold" FontSize="14" />
                             <TextBlock Text="{x:Bind Loc.GetString('Settings_SpeechRateSubtitle')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" TextWrapping="Wrap" />
                         </StackPanel>
-                        <ComboBox Grid.Column="1" x:Name="SpeechRateCombo" Width="160" VerticalAlignment="Center" HorizontalAlignment="Right" SelectionChanged="SpeechRateCombo_SelectionChanged" CornerRadius="{ThemeResource ControlCornerRadius}">
+                        <ComboBox Grid.Column="1" x:Name="SpeechRateCombo" MinWidth="140" MaxWidth="200" VerticalAlignment="Center" HorizontalAlignment="Right" SelectionChanged="SpeechRateCombo_SelectionChanged" CornerRadius="{ThemeResource ControlCornerRadius}">
                             <ComboBoxItem Content="{x:Bind Loc.GetString('Settings_Speed_Slow')}" Tag="0.75" />
                             <ComboBoxItem Content="{x:Bind Loc.GetString('Settings_Speed_Normal')}" Tag="1.0" />
                             <ComboBoxItem Content="{x:Bind Loc.GetString('Settings_Speed_Fast')}" Tag="1.25" />
@@ -948,7 +948,7 @@
                             <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*" ColumnSpacing="16" RowSpacing="10">
                                 <!-- Ctrl + 1-9 -->
                                 <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{ThemeResource ControlCornerRadius}" Padding="8,4" HorizontalAlignment="Left">
-                                    <TextBlock Text="Ctrl + 1 .. 9" FontWeight="SemiBold" FontFamily="Consolas, Cascadia Code" FontSize="12" />
+                                    <TextBlock Text="Ctrl + 1 .. 6" FontWeight="SemiBold" FontFamily="Consolas, Cascadia Code" FontSize="12" />
                                 </Border>
                                 <TextBlock Grid.Column="1" Text="{x:Bind Loc.GetString('Settings_Shortcut_Nav')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
 

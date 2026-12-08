@@ -8,6 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-08
+
+### Added
+- **6-Hub Master Consolidation & Feature Parity**: Unified all deep-link navigation via `INavigationService.NavigateTo(hubRoute, subTab, parameter)` and `IHubNavigable`, restored full Dictionary filters/sort/page-size/suggestions, Homophones type/CEFR filters & per-word actions, Learning Storage Vocab/Grammar switcher, multi-select Add dialogs, Mark Weak/Learning, and in-view Practice, plus `RightTapped` context menus & `Delete` key accelerators on Grammar, Phrases, and Memory Tips.
+- **Obsidian-Style Knowledge Graph Redesign**: Rebuilt `KnowledgeGraphSubView` with a clipped dot-grid Pan/Zoom viewport (`0.5x–2.2x`), floating filter bar & control pill, radial + collision-avoidance pill nodes (up to 24), `QuadraticBezierSegment` edges, 150ms Composition hover focus dimming, double-click pivot, and a 300px Docked Inspector.
+
+### Fixed
+- **Light/Dark Theme Modal Synchronization**: Fixed `ContentDialog` and `PopupRoot` theme mismatches when toggling themes (`Ctrl+T`) by enforcing `RequestedTheme` on dialog, content, and open popups alongside `Tokens.xaml` `ContentDialog*` surface overrides.
+- **UI Layout & i18n Polish**: Replaced horizontal-scrolling chip bars and the 365-day activity heatmap `ScrollViewer` with wrapping rows and `Viewbox` scaling, removed redundant `PageHeaderControl` titles inside tabbed workspaces, and fixed Homophones/CEFR filter localization.
+
+### Removed
+- Hard-deleted 22 obsolete v1.9 page files (`VocabularyPage.*`, `HomophonesPage.*`, `KnowledgeGraphPage.*`, `LearningStoragePage.*`, `CommandPaletteOverlayControl.*`).
+
 ## [2.0.0] - 2026-12-08
 
 ### Added

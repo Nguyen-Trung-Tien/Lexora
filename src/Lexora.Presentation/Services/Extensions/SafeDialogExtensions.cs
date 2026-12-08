@@ -115,18 +115,25 @@ public static class SafeDialogExtensions
                     }
                 }
 
-                // Ensure all dialog buttons inherit the hand pointer cursor upon rendering
+                // Ensure all dialog buttons inherit the hand pointer cursor and active PopupRoot theme upon rendering
                 dialog.Opened += Dialog_Opened_ApplyPointerCursor;
 
                 _currentlyActiveDialog = dialog;
-                var result = await dialog.ShowAsync();
-
-                if (dispatcher != null && !dispatcher.HasThreadAccess)
+                try
                 {
-                    await dispatcher.EnsureOnUIThreadAsync();
-                }
+                    var result = await dialog.ShowAsync();
 
-                return result;
+                    if (dispatcher != null && !dispatcher.HasThreadAccess)
+                    {
+                        await dispatcher.EnsureOnUIThreadAsync();
+                    }
+
+                    return result;
+                }
+                finally
+                {
+                    dialog.Opened -= Dialog_Opened_ApplyPointerCursor;
+                }
             }
             finally
             {
@@ -341,6 +348,23 @@ public static class SafeDialogExtensions
         sender.Opened -= Dialog_Opened_ApplyPointerCursor;
         try
         {
+            var actualTheme = Helpers.DialogHelper.ResolveActualTheme(sender.XamlRoot);
+            sender.RequestedTheme = actualTheme;
+            if (sender.Content is FrameworkElement contentFe)
+            {
+                contentFe.RequestedTheme = actualTheme;
+            }
+            if (sender.XamlRoot != null)
+            {
+                foreach (var popup in VisualTreeHelper.GetOpenPopupsForXamlRoot(sender.XamlRoot))
+                {
+                    popup.RequestedTheme = actualTheme;
+                    if (popup.Child is FrameworkElement childFe)
+                    {
+                        childFe.RequestedTheme = actualTheme;
+                    }
+                }
+            }
             ApplyHandCursorRecursive(sender);
         }
         catch { }

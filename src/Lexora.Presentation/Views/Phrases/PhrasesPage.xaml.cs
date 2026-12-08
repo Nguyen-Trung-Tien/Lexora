@@ -6,6 +6,7 @@ using Lexora.Presentation.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Navigation;
@@ -209,6 +210,43 @@ public sealed partial class PhrasesPage : Page, ILocalizableView, IThemeAwareVie
         finally
         {
             _isOpeningDialog = false;
+        }
+    }
+
+    private void PhraseItem_RightTapped(object sender, RightTappedRoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: ConversationPhraseDto phrase } anchor) return;
+
+        var flyout = new MenuFlyout();
+        Helpers.ThemeSyncHelper.SetSyncTheme(flyout, true);
+        var editItem = new MenuFlyoutItem { Text = Loc.GetString("Action_Edit"), Icon = new FontIcon { Glyph = "\uE70F" } };
+        editItem.Click += (_, _) =>
+        {
+            ViewModel.SelectedPhrase = phrase;
+            OnEditSelectedClick(this, new RoutedEventArgs());
+        };
+        var deleteItem = new MenuFlyoutItem { Text = Loc.GetString("Action_Delete"), Icon = new FontIcon { Glyph = "\uE74D" } };
+        deleteItem.Click += (_, _) =>
+        {
+            ViewModel.SelectedPhrase = phrase;
+            OnDeleteSelectedClick(this, new RoutedEventArgs());
+        };
+        flyout.Items.Add(editItem);
+        flyout.Items.Add(new MenuFlyoutSeparator());
+        flyout.Items.Add(deleteItem);
+        flyout.ShowAt(anchor, e.GetPosition(anchor));
+    }
+
+    private void DeletePhraseAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        if (_isSelectionMode && _selectedPhraseIds.Count > 0)
+        {
+            OnBulkDeleteClick(this, new RoutedEventArgs());
+        }
+        else if (ViewModel.SelectedPhrase != null)
+        {
+            OnDeleteSelectedClick(this, new RoutedEventArgs());
         }
     }
 

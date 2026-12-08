@@ -9,16 +9,12 @@ using Lexora.Presentation.Views.Common;
 using Lexora.Presentation.Views.Dashboard;
 using Lexora.Presentation.Views.Grammar;
 using Lexora.Presentation.Views.Help;
-using Lexora.Presentation.Views.Homophones;
-using Lexora.Presentation.Views.KnowledgeGraph;
-using Lexora.Presentation.Views.LearningStorage;
 using Lexora.Presentation.Views.MemoryTips;
 using Lexora.Presentation.Views.Phrases;
 using Lexora.Presentation.Views.Review;
 using Lexora.Presentation.Views.Roadmap;
 using Lexora.Presentation.Views.Settings;
 using Lexora.Presentation.Views.Test;
-using Lexora.Presentation.Views.Vocabulary;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -181,10 +177,10 @@ public partial class App : Microsoft.UI.Xaml.Application
 
                 var orchestrator = Services.GetRequiredService<IStartupOrchestrator>();
 
-                // 2. Run real initialization (SQLite WAL, migrations, FSRS warmup) with retry support
+                // 2. Run real initialization (SQLite WAL, migrations, FSRS warmup) off the UI thread with retry support
                 while (true)
                 {
-                    await orchestrator.InitializeAppAsync(CancellationToken.None, progress);
+                    await Task.Run(() => orchestrator.InitializeAppAsync(CancellationToken.None, progress));
                     if (orchestrator.CurrentState == StartupState.Ready)
                     {
                         break;
@@ -233,7 +229,13 @@ public partial class App : Microsoft.UI.Xaml.Application
 
                 await RunOnUIThreadAsync(() =>
                 {
-                    createdMainWindow!.Closed += (_, _) => DisposeTrackedScopes();
+                    createdMainWindow!.Closed += (_, args) =>
+                    {
+                        if (!args.Handled)
+                        {
+                            DisposeTrackedScopes();
+                        }
+                    };
                     splashWindow.Close();
                 });
                 return;
@@ -379,6 +381,27 @@ public partial class App : Microsoft.UI.Xaml.Application
     private void DisposeTrackedScopes()
     {
         _isShuttingDown = true;
+
+        // Flush SQLite WAL cleanly before tearing down DI host and scopes
+        try
+        {
+            var hostRef = _host;
+            var dbPath = hostRef?.Services.GetService<IDatabaseBackupService>()?.DatabasePath;
+            if (!string.IsNullOrWhiteSpace(dbPath) && System.IO.File.Exists(dbPath))
+            {
+                using var conn = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={dbPath};Pooling=False");
+                conn.Open();
+                using var cmd = conn.CreateCommand();
+                cmd.CommandText = "PRAGMA wal_checkpoint(TRUNCATE);";
+                cmd.ExecuteNonQuery();
+            }
+        }
+        catch { }
+        finally
+        {
+            try { Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools(); } catch { }
+        }
+
         foreach (var scope in _activeScopes.Keys.ToList())
         {
             if (_activeScopes.TryRemove(scope, out _))

@@ -1,8 +1,10 @@
 using System.IO;
 using Lexora.Application.DTOs;
 using Lexora.Application.DTOs.Common;
+using Lexora.Application.Interfaces;
 using Lexora.Application.Interfaces.Security;
 using Lexora.Domain.Common;
+using Lexora.Domain.Enums;
 using Lexora.Presentation.Controls.Shared;
 using Lexora.Presentation.Helpers;
 using Lexora.Presentation.Services;
@@ -24,10 +26,14 @@ public sealed partial class HomophonesSubView : UserControl
     public ILocalizationService Loc { get; }
     private readonly IConfirmDialogService _confirmDialogService;
     private readonly IToastNotificationService _toastService;
+    private readonly INavigationService _navigationService;
+    private readonly IVocabularyService _vocabService;
+    private readonly ILearningStorageService _storageService;
     private readonly IBackgroundTaskCoordinator? _taskCoordinator;
     private readonly IFileSystemGuard? _fileSystemGuard;
     private readonly HashSet<Guid> _selectedGroupIds = new();
     private bool _isSelectionMode;
+    private bool _isInitializingFilters;
     private DispatcherTimer? _searchDebounceTimer;
     private CancellationTokenSource? _viewCts;
 
@@ -37,6 +43,10 @@ public sealed partial class HomophonesSubView : UserControl
         Loc = App.Current.Services.GetRequiredService<ILocalizationService>();
         _confirmDialogService = App.Current.Services.GetRequiredService<IConfirmDialogService>();
         _toastService = App.Current.Services.GetRequiredService<IToastNotificationService>();
+        _navigationService = App.Current.Services.GetRequiredService<INavigationService>();
+        var scopeProvider = App.GetScopeProviderFor(viewModel);
+        _vocabService = scopeProvider.GetRequiredService<IVocabularyService>();
+        _storageService = scopeProvider.GetRequiredService<ILearningStorageService>();
         _taskCoordinator = App.Current.Services.GetService<IBackgroundTaskCoordinator>();
         _fileSystemGuard = App.Current.Services.GetService<IFileSystemGuard>();
 
@@ -46,19 +56,61 @@ public sealed partial class HomophonesSubView : UserControl
         _searchDebounceTimer.Tick += SearchDebounceTimer_Tick;
 
         ViewModel.PropertyChanged += ViewModel_PropertyChanged;
-        Loaded += async (_, _) =>
+        Loaded += OnSubViewLoaded;
+        Unloaded += OnSubViewUnloaded;
+    }
+
+    private async void OnSubViewLoaded(object sender, RoutedEventArgs e)
+    {
+        PopulateFilterCombos();
+        _viewCts?.Cancel();
+        _viewCts?.Dispose();
+        _viewCts = new CancellationTokenSource();
+        await ViewModel.LoadGroupsAsync(_viewCts.Token);
+        SyncCollectionState();
+    }
+
+    private void OnSubViewUnloaded(object sender, RoutedEventArgs e) => Cleanup();
+
+    private sealed record HomophoneTypeOption(HomophoneType? Value, string Label);
+    private sealed record HomophoneLevelOption(CefrLevel? Value, string Label);
+
+    private void PopulateFilterCombos()
+    {
+        _isInitializingFilters = true;
+        try
         {
-            _viewCts?.Cancel();
-            _viewCts?.Dispose();
-            _viewCts = new CancellationTokenSource();
-            await ViewModel.LoadGroupsAsync(_viewCts.Token);
-            SyncCollectionState();
-        };
+            var typeOptions = new List<HomophoneTypeOption>
+            {
+                new(null, Loc.GetString("Homophones_FilterAllTypes")),
+                new(HomophoneType.ExactHomophone, Loc.GetString("Homophones_TypeExact")),
+                new(HomophoneType.NearHomophone, Loc.GetString("Homophones_TypeNear")),
+                new(HomophoneType.MinimalPair, Loc.GetString("Homophones_TypePair"))
+            };
+            TypeFilterCombo.ItemsSource = typeOptions;
+            TypeFilterCombo.DisplayMemberPath = nameof(HomophoneTypeOption.Label);
+            TypeFilterCombo.SelectedItem = typeOptions.FirstOrDefault(x => x.Value == ViewModel.SelectedTypeFilter) ?? typeOptions[0];
+
+            var levelOptions = new List<HomophoneLevelOption> { new(null, Loc.GetString("Filter_All")) };
+            foreach (var lvl in Enum.GetValues<CefrLevel>().Where(l => l != CefrLevel.None))
+            {
+                levelOptions.Add(new(lvl, lvl.ToString()));
+            }
+            LevelFilterCombo.ItemsSource = levelOptions;
+            LevelFilterCombo.DisplayMemberPath = nameof(HomophoneLevelOption.Label);
+            LevelFilterCombo.SelectedItem = levelOptions.FirstOrDefault(x => x.Value == ViewModel.SelectedLevelFilter) ?? levelOptions[0];
+        }
+        finally
+        {
+            _isInitializingFilters = false;
+        }
     }
 
     public void Cleanup()
     {
         ViewModel.PropertyChanged -= ViewModel_PropertyChanged;
+        Loaded -= OnSubViewLoaded;
+        Unloaded -= OnSubViewUnloaded;
         if (_searchDebounceTimer != null)
         {
             _searchDebounceTimer.Stop();
@@ -72,6 +124,7 @@ public sealed partial class HomophonesSubView : UserControl
 
     public void OnLanguageChanged()
     {
+        PopulateFilterCombos();
         UpdateSelectionSummary();
         Bindings.Update();
     }
@@ -122,10 +175,25 @@ public sealed partial class HomophonesSubView : UserControl
         SyncCollectionState();
     }
 
+    private void TypeFilterCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializingFilters) return;
+        ViewModel.SelectedTypeFilter = TypeFilterCombo.SelectedItem is HomophoneTypeOption opt ? opt.Value : null;
+    }
+
+    private void LevelFilterCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializingFilters) return;
+        ViewModel.SelectedLevelFilter = LevelFilterCombo.SelectedItem is HomophoneLevelOption opt ? opt.Value : null;
+    }
+
     private async void HomophonesCollectionView_ResetFiltersRequested(object sender, RoutedEventArgs e)
     {
         SearchBox.Text = string.Empty;
         ViewModel.SearchQuery = string.Empty;
+        ViewModel.SelectedTypeFilter = null;
+        ViewModel.SelectedLevelFilter = null;
+        PopulateFilterCombos();
         await ViewModel.LoadGroupsAsync(_viewCts?.Token ?? CancellationToken.None);
         SyncCollectionState();
     }
@@ -138,6 +206,37 @@ public sealed partial class HomophonesSubView : UserControl
         if (sender is FrameworkElement { Tag: string term })
         {
             await ViewModel.PlayAudioAsync(term, _viewCts?.Token ?? CancellationToken.None);
+        }
+    }
+
+    private void ViewInVocab_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string term } && !string.IsNullOrWhiteSpace(term))
+        {
+            _navigationService.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.Dictionary, term);
+        }
+    }
+
+    private async void SaveToStorage_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string term } || string.IsNullOrWhiteSpace(term)) return;
+        try
+        {
+            var words = await _vocabService.SearchWordsAsync(search: term, pageSize: 5);
+            var matched = words.FirstOrDefault(w => w.Term.Equals(term, StringComparison.OrdinalIgnoreCase)) ?? words.FirstOrDefault();
+            if (matched != null)
+            {
+                await _storageService.MoveWordToStorageAsync(matched.Id, StorageAdditionReason.Manual, "Added from Homophones");
+                _toastService.ShowSuccess(string.Format(Loc.GetString("Homophones_SavedToStorageSuccess"), term), Loc.GetString("Common_Success"));
+            }
+            else
+            {
+                _toastService.ShowWarning(Loc.GetString("Vocab_EmptyTitle"), Loc.GetString("Common_Warning"));
+            }
+        }
+        catch (Exception ex)
+        {
+            _toastService.ShowError(ex.Message, Loc.GetString("Common_Error"));
         }
     }
 

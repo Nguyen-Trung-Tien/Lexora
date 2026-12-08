@@ -73,7 +73,9 @@ public class ReleaseNotesServiceTests : IDisposable
     public async Task GetCurrentVersionReleaseNoteAsync_WhenCurrentVersionMatches_ReturnsIsCurrentTrue()
     {
         // Arrange
-        await File.WriteAllTextAsync(Path.Combine(_tempDir, "v2.0.0.md"), "# Lexora v2.0.0\n> Release Date: 2026-12-08\n\n## 🌟 Highlights\nCurrent active version.");
+        var ver = typeof(ReleaseNotesService).Assembly.GetName().Version;
+        var currentVer = ver != null ? $"{ver.Major}.{ver.Minor}.{ver.Build}" : "2.1.0";
+        await File.WriteAllTextAsync(Path.Combine(_tempDir, $"v{currentVer}.md"), $"# Lexora v{currentVer}\n> Release Date: 2026-12-08\n\n## 🌟 Highlights\nCurrent active version.");
         await File.WriteAllTextAsync(Path.Combine(_tempDir, "v1.5.0.md"), "# Lexora v1.5.0\n> Release Date: 2026-11-03\n\n## 🌟 Highlights\nPast version.");
 
         var service = new ReleaseNotesService(_tempDir);
@@ -84,7 +86,7 @@ public class ReleaseNotesServiceTests : IDisposable
         // Assert
         Assert.NotNull(currentNote);
         Assert.True(currentNote.IsCurrent);
-        Assert.Equal("2.0.0", currentNote.Version);
+        Assert.Equal(currentVer, currentNote.Version);
     }
 
     [Fact]
@@ -100,7 +102,7 @@ public class ReleaseNotesServiceTests : IDisposable
         // Assert
         Assert.NotNull(result);
         Assert.NotEmpty(result);
-        Assert.Contains(result, n => n.Version == "2.0.0");
+        Assert.Contains(result, n => n.Version == "2.1.0");
     }
 }
 

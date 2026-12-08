@@ -1,13 +1,11 @@
 using Lexora.Application.DTOs.Common;
 using Lexora.Application.Interfaces;
+using Lexora.Presentation.Helpers;
 using Lexora.Presentation.Services;
 using Lexora.Presentation.ViewModels;
 using Lexora.Presentation.Views.Dashboard;
 using Lexora.Presentation.Views.Grammar;
 using Lexora.Presentation.Views.Help;
-using Lexora.Presentation.Views.Homophones;
-using Lexora.Presentation.Views.KnowledgeGraph;
-using Lexora.Presentation.Views.LearningStorage;
 using Lexora.Presentation.Views.Lexicon;
 using Lexora.Presentation.Views.MemoryTips;
 using Lexora.Presentation.Views.Phrases;
@@ -16,7 +14,6 @@ using Lexora.Presentation.Views.Review;
 using Lexora.Presentation.Views.Roadmap;
 using Lexora.Presentation.Views.Settings;
 using Lexora.Presentation.Views.Test;
-using Lexora.Presentation.Views.Vocabulary;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -226,11 +223,7 @@ public sealed partial class ShellPage : Page
                     {
                         DashboardPage => NavItemCommandCenter,
                         LexiconWorkspacePage => NavItemLexicon,
-                        VocabularyPage => NavItemLexicon,
-                        HomophonesPage => NavItemLexicon,
-                        KnowledgeGraphPage => NavItemLexicon,
-                        LearningStoragePage => NavItemLexicon,
-                        ReviewPage => NavItemReview,
+                        ReviewPage => NavItemPractice,
                         PracticeArenaPage => NavItemPractice,
                         TestPage => NavItemPractice,
                         GrammarWorkspacePage => NavItemGrammar,
@@ -320,33 +313,32 @@ public sealed partial class ShellPage : Page
     private void NavigateToItem(NavigationViewItem item)
     {
         var tag = item.Tag?.ToString();
-        var targetType = tag switch
+        switch (tag)
         {
-            "CommandCenter" or "Dashboard" => typeof(DashboardPage),
-            "Lexicon" or "KnowledgeStudio" => typeof(LexiconWorkspacePage),
-            "Review" => typeof(ReviewPage),
-            "Practice" or "PracticeArena" => typeof(PracticeArenaPage),
-            "Grammar" => typeof(GrammarWorkspacePage),
-            "RoadmapSystem" or "Roadmap" => typeof(RoadmapPage),
-            "Vocabulary" => typeof(VocabularyPage),
-            "Homophones" => typeof(HomophonesPage),
-            "KnowledgeGraph" => typeof(KnowledgeGraphPage),
-            "Test" => typeof(TestPage),
-            "Phrases" => typeof(PhrasesPage),
-            "MemoryTips" => typeof(MemoryTipsPage),
-            "LearningStorage" => typeof(LearningStoragePage),
-            "Settings" => typeof(SettingsPage),
-            "Help" => typeof(HelpPage),
-            _ => null
-        };
-
-        if (targetType != null)
-        {
-            if (_navigationService.CurrentPageType == targetType)
-            {
-                return;
-            }
-            _navigationService.Navigate(targetType);
+            case "CommandCenter" or "Dashboard":
+                _navigationService.NavigateTo(HubRoutes.CommandCenter);
+                break;
+            case "Lexicon" or "KnowledgeStudio":
+                _navigationService.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.Dictionary);
+                break;
+            case "Review":
+                _navigationService.NavigateTo(HubRoutes.Practice, PracticeSubTabs.Review);
+                break;
+            case "Practice" or "PracticeArena":
+                _navigationService.NavigateTo(HubRoutes.Practice, PracticeSubTabs.Review);
+                break;
+            case "Grammar":
+                _navigationService.NavigateTo(HubRoutes.Grammar, GrammarSubTabs.Grammar);
+                break;
+            case "RoadmapSystem" or "Roadmap":
+                _navigationService.NavigateTo(HubRoutes.RoadmapSystem);
+                break;
+            case "Settings":
+                _navigationService.NavigateTo(HubRoutes.Settings);
+                break;
+            case "Help":
+                _navigationService.NavigateTo(HubRoutes.Help);
+                break;
         }
     }
 
@@ -354,7 +346,6 @@ public sealed partial class ShellPage : Page
     {
         NavItemCommandCenter.Content = _localizationService.GetString("Hub_CommandCenter");
         NavItemLexicon.Content = _localizationService.GetString("Hub_Lexicon");
-        NavItemReview.Content = _localizationService.GetString("Hub_Review");
         NavItemPractice.Content = _localizationService.GetString("Hub_Practice");
         NavItemGrammar.Content = _localizationService.GetString("Hub_Grammar");
         NavItemRoadmapSystem.Content = _localizationService.GetString("Hub_RoadmapSystem");
@@ -363,7 +354,6 @@ public sealed partial class ShellPage : Page
 
         ToolTipService.SetToolTip(NavItemCommandCenter, _localizationService.GetString("Hub_CommandCenter_Tooltip"));
         ToolTipService.SetToolTip(NavItemLexicon, _localizationService.GetString("Hub_Lexicon_Tooltip"));
-        ToolTipService.SetToolTip(NavItemReview, _localizationService.GetString("Hub_Review_Tooltip"));
         ToolTipService.SetToolTip(NavItemPractice, _localizationService.GetString("Hub_Practice_Tooltip"));
         ToolTipService.SetToolTip(NavItemGrammar, _localizationService.GetString("Hub_Grammar_Tooltip"));
         ToolTipService.SetToolTip(NavItemRoadmapSystem, _localizationService.GetString("Hub_RoadmapSystem_Tooltip"));
@@ -632,55 +622,59 @@ public sealed partial class ShellPage : Page
                 switch (chosen.TargetPage)
                 {
                     case "Dashboard":
-                        _navigationService.Navigate(typeof(DashboardPage));
+                        _navigationService.NavigateTo(HubRoutes.CommandCenter);
                         NavView.SelectedItem = NavItemCommandCenter;
                         break;
                     case "Roadmap":
-                        _navigationService.Navigate(typeof(RoadmapPage));
+                        _navigationService.NavigateTo(HubRoutes.RoadmapSystem);
                         NavView.SelectedItem = NavItemRoadmapSystem;
                         break;
                     case "KnowledgeGraph":
-                        _navigationService.Navigate(typeof(LexiconWorkspacePage), "KnowledgeGraph");
+                        _navigationService.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.KnowledgeGraph);
                         NavView.SelectedItem = NavItemLexicon;
                         break;
                     case "Help":
-                        _navigationService.Navigate(typeof(HelpPage));
+                        _navigationService.NavigateTo(HubRoutes.Help);
                         NavView.SelectedItem = NavItemSettings;
                         break;
                     case "Vocabulary":
-                        _navigationService.Navigate(typeof(LexiconWorkspacePage), "Dictionary");
+                        _navigationService.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.Dictionary);
+                        NavView.SelectedItem = NavItemLexicon;
+                        break;
+                    case "Topics":
+                        _navigationService.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.Topics);
                         NavView.SelectedItem = NavItemLexicon;
                         break;
                     case "Homophones":
-                        _navigationService.Navigate(typeof(LexiconWorkspacePage), "Homophones");
+                        _navigationService.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.Homophones);
                         NavView.SelectedItem = NavItemLexicon;
                         break;
                     case "Review":
-                        _navigationService.Navigate(typeof(ReviewPage));
-                        NavView.SelectedItem = NavItemReview;
+                        _navigationService.NavigateTo(HubRoutes.Practice, PracticeSubTabs.Review);
+                        NavView.SelectedItem = NavItemPractice;
                         break;
                     case "Test":
-                        _navigationService.Navigate(typeof(PracticeArenaPage), "Test");
+                        _navigationService.NavigateTo(HubRoutes.Practice, PracticeSubTabs.Test);
                         NavView.SelectedItem = NavItemPractice;
                         break;
                     case "Grammar":
-                        _navigationService.Navigate(typeof(GrammarPage));
+                        _navigationService.NavigateTo(HubRoutes.Grammar, GrammarSubTabs.Grammar);
                         NavView.SelectedItem = NavItemGrammar;
                         break;
                     case "Phrases":
-                        _navigationService.Navigate(typeof(PhrasesPage));
+                        _navigationService.NavigateTo(HubRoutes.Grammar, GrammarSubTabs.Phrases);
                         NavView.SelectedItem = NavItemGrammar;
                         break;
                     case "MemoryTips":
-                        _navigationService.Navigate(typeof(MemoryTipsPage));
+                        _navigationService.NavigateTo(HubRoutes.Grammar, GrammarSubTabs.MemoryTips);
                         NavView.SelectedItem = NavItemGrammar;
                         break;
                     case "LearningStorage":
-                        _navigationService.Navigate(typeof(LearningStoragePage));
+                        _navigationService.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.LearningStorage);
                         NavView.SelectedItem = NavItemLexicon;
                         break;
                     case "Settings":
-                        _navigationService.Navigate(typeof(SettingsPage));
+                        _navigationService.NavigateTo(HubRoutes.Settings);
                         NavView.SelectedItem = NavItemSettings;
                         break;
                 }
@@ -689,21 +683,21 @@ public sealed partial class ShellPage : Page
 
             if (chosen.TargetType == "Homophone")
             {
-                _navigationService.Navigate(typeof(HomophonesPage), chosen.SearchTerm ?? chosen.Title);
+                _navigationService.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.Homophones, chosen.SearchTerm ?? chosen.Title);
                 NavView.SelectedItem = NavItemLexicon;
                 return;
             }
 
             if (chosen.TargetType == "Grammar")
             {
-                _navigationService.Navigate(typeof(GrammarPage), chosen.SearchTerm ?? chosen.Title);
+                _navigationService.NavigateTo(HubRoutes.Grammar, GrammarSubTabs.Grammar, chosen.SearchTerm ?? chosen.Title);
                 NavView.SelectedItem = NavItemGrammar;
                 return;
             }
 
             if (!string.IsNullOrEmpty(chosen.SearchTerm))
             {
-                _navigationService.Navigate(typeof(VocabularyPage), chosen.SearchTerm);
+                _navigationService.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.Dictionary, chosen.SearchTerm);
                 NavView.SelectedItem = NavItemLexicon;
                 return;
             }
@@ -712,14 +706,14 @@ public sealed partial class ShellPage : Page
         var query = args.QueryText?.Trim();
         if (!string.IsNullOrEmpty(query))
         {
-            _navigationService.Navigate(typeof(VocabularyPage), query);
+            _navigationService.NavigateTo(HubRoutes.Lexicon, LexiconSubTabs.Dictionary, query);
             NavView.SelectedItem = NavItemLexicon;
         }
     }
 
     private void ReviewNowButton_Click(object sender, RoutedEventArgs e)
     {
-        _navigationService.Navigate(typeof(ReviewPage));
-        NavView.SelectedItem = NavItemReview;
+        _navigationService.NavigateTo(HubRoutes.Practice, PracticeSubTabs.Review);
+        NavView.SelectedItem = NavItemPractice;
     }
 }

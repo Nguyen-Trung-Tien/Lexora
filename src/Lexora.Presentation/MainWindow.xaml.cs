@@ -1,6 +1,7 @@
 using System.IO;
 using System.Runtime.InteropServices;
 using Lexora.Application.Interfaces;
+using Lexora.Presentation.Helpers;
 using Lexora.Presentation.Services;
 using Lexora.Presentation.Views.Common;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,11 +22,12 @@ public sealed partial class MainWindow : Window
     private readonly ILocalizationService _localizationService;
     private readonly IUserPreferencesService _userPreferencesService;
     private CancellationTokenSource? _startupCts;
+    private DebouncedAction? _titleBarDebounce;
     private bool _isWindowInactive;
 
-    // Min window dimensions (prevents layout clipping on small screens)
-    private const int MinWindowWidth = 960;
-    private const int MinWindowHeight = 600;
+    // Min window dimensions (Compact breakpoint starts at 720px)
+    private const int MinWindowWidth = ResponsiveBreakpoints.WindowMinWidth;
+    private const int MinWindowHeight = ResponsiveBreakpoints.WindowMinHeight;
 
     public MainWindow()
     {
@@ -42,24 +44,19 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
 
+        _titleBarDebounce = new DebouncedAction(
+            DispatcherQueue,
+            TimeSpan.FromMilliseconds(75),
+            UpdateTitleBarPassthroughRegions);
+
         Activated += OnWindowActivated;
-        AppTitleBar.SizeChanged += (_, _) => UpdateTitleBarPassthroughRegions();
-        TitleBarCommandPaletteButton.SizeChanged += (_, _) => UpdateTitleBarPassthroughRegions();
+        AppTitleBar.SizeChanged += OnTitleBarElementSizeChanged;
+        TitleBarCommandPaletteButton.SizeChanged += OnTitleBarElementSizeChanged;
 
         if (Content is FrameworkElement root)
         {
-            root.Loaded += (s, e) =>
-            {
-                ThemeResourceHelper.RefreshLiveBrushes();
-                UpdateTitleBarButtons();
-                UpdateTitleBarAppearance();
-            };
-            root.ActualThemeChanged += (s, e) =>
-            {
-                ThemeResourceHelper.RefreshLiveBrushes();
-                UpdateTitleBarButtons();
-                UpdateTitleBarAppearance();
-            };
+            root.Loaded += OnRootLoaded;
+            root.ActualThemeChanged += OnRootActualThemeChanged;
 
             // Centralized keyboard shortcut router (PreviewKeyDown tunneling ensures Buttons/ListViews don't swallow Space/1-4/A-D)
             root.AddHandler(UIElement.PreviewKeyDownEvent, new KeyEventHandler((s, e) =>
@@ -80,25 +77,41 @@ public sealed partial class MainWindow : Window
         ApplyWindowPlacement();
         UpdateAppTitle();
 
-        _localizationService.LanguageChanged += (s, e) =>
-        {
-            void Update()
-            {
-                UpdateAppTitle();
-            }
-
-            if (DispatcherQueue.HasThreadAccess)
-            {
-                Update();
-            }
-            else
-            {
-                DispatcherQueue.TryEnqueue(Update);
-            }
-        };
+        _localizationService.LanguageChanged += OnLanguageChanged;
 
         // Wire up cancellation on window close
         Closed += OnWindowClosed;
+    }
+
+    private void OnTitleBarElementSizeChanged(object sender, SizeChangedEventArgs e)
+        => _titleBarDebounce?.Trigger();
+
+    private void OnRootLoaded(object sender, RoutedEventArgs e)
+    {
+        ThemeResourceHelper.RefreshLiveBrushes();
+        UpdateTitleBarButtons();
+        UpdateTitleBarAppearance();
+    }
+
+    private void OnRootActualThemeChanged(FrameworkElement sender, object args)
+    {
+        ThemeResourceHelper.RefreshLiveBrushes();
+        UpdateTitleBarButtons();
+        UpdateTitleBarAppearance();
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        void Update() => UpdateAppTitle();
+
+        if (DispatcherQueue.HasThreadAccess)
+        {
+            Update();
+        }
+        else
+        {
+            DispatcherQueue.TryEnqueue(Update);
+        }
     }
 
     public void NavigateToShellAndPrepareReveal()
@@ -294,6 +307,15 @@ public sealed partial class MainWindow : Window
         // Persist window placement for next launch before closing
         SaveWindowPlacement();
 
+        // Cancel in-flight background tasks & stop active audio immediately on close
+        try
+        {
+            App.Current.Services.GetService<IBackgroundTaskCoordinator>()?.CancelActiveTask();
+            App.Current.Services.GetService<Lexora.Application.Interfaces.Common.IBackgroundTaskRunner>()?.CancelAll();
+            App.Current.Services.GetService<IAudioPlayerService>()?.Stop();
+        }
+        catch { }
+
         var backupService = App.Current.Services.GetService<IDatabaseBackupService>();
         if (backupService != null)
         {
@@ -327,6 +349,38 @@ public sealed partial class MainWindow : Window
 
     private void CleanupOnFinalClose()
     {
+        Closed -= OnWindowClosed;
+        Activated -= OnWindowActivated;
+        AppTitleBar.SizeChanged -= OnTitleBarElementSizeChanged;
+        TitleBarCommandPaletteButton.SizeChanged -= OnTitleBarElementSizeChanged;
+        _localizationService.LanguageChanged -= OnLanguageChanged;
+
+        if (Content is FrameworkElement root)
+        {
+            root.Loaded -= OnRootLoaded;
+            root.ActualThemeChanged -= OnRootActualThemeChanged;
+        }
+
+        _titleBarDebounce?.Cancel();
+        _titleBarDebounce?.Dispose();
+        _titleBarDebounce = null;
+
+        try
+        {
+            var audioPlayer = App.Current.Services.GetService<IAudioPlayerService>();
+            audioPlayer?.Stop();
+            if (audioPlayer is IDisposable disposableAudio)
+            {
+                disposableAudio.Dispose();
+            }
+
+            if (App.Current.Services.GetService<ISoundFeedbackService>() is IDisposable disposableSound)
+            {
+                disposableSound.Dispose();
+            }
+        }
+        catch { }
+
         if (_hIconSmall != IntPtr.Zero)
         {
             DestroyIcon(_hIconSmall);

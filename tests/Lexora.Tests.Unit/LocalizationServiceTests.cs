@@ -185,8 +185,8 @@ public class LocalizationServiceTests
     [InlineData("Help_Cat_KnowledgeGraph", "Đồ thị từ & Lưu trữ", "Knowledge Graph & Storage")]
     [InlineData("Help_Guide_Roadmap_Title", "Lộ trình học thích ứng & Mục tiêu thi cử (Roadmap Hub)", "Adaptive Learning Roadmap & Exam Pathways")]
     [InlineData("Help_Guide_KnowledgeGraph_Title", "Đồ thị tri thức (Knowledge Graph) & Cụm ngữ nghĩa", "Knowledge Graph & Semantic Clusters")]
-    [InlineData("Help_Shortcut_Ctrl1", "Ctrl+1: Bảng tổng quan (Dashboard)", "Ctrl+1: Dashboard Mission Control")]
-    [InlineData("Help_Shortcut_Ctrl9", "Ctrl+9: Lộ trình học thích ứng (Roadmap)", "Ctrl+9: Adaptive Learning Roadmap")]
+    [InlineData("Help_Shortcut_Ctrl1", "Ctrl+1: Trung tâm Điều khiển (Command Center)", "Ctrl+1: Command Center (Dashboard)")]
+    [InlineData("Help_Shortcut_Ctrl6", "Ctrl+6: Lộ trình học & Thống kê (Roadmap & Analytics)", "Ctrl+6: Adaptive Roadmap & Analytics")]
     public void NewlyAddedKeys_MustReturnAccurateTranslations(string key, string expectedVi, string expectedEn)
     {
         _loc.SetLanguage("vi-VN");

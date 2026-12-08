@@ -1,10 +1,14 @@
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using Lexora.Application.DTOs.MemoryTips;
 using Lexora.Application.Interfaces.MemoryTips;
+using Lexora.Presentation.Helpers;
 using Lexora.Presentation.Services;
 using Lexora.Presentation.ViewModels.MemoryTips;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 using Windows.ApplicationModel.DataTransfer;
@@ -18,6 +22,11 @@ public sealed partial class MemoryTipsPage : Page, ILocalizableView, IThemeAware
     private readonly IMemoryTipService _tipService;
     private readonly IThemeService _themeService;
     private readonly EventHandler<ElementTheme> _themeChangedHandler;
+    private readonly ObservableCollection<MemoryTipDto> _gridCol0 = new();
+    private readonly ObservableCollection<MemoryTipDto> _gridCol1 = new();
+    private readonly ObservableCollection<MemoryTipDto> _gridCol2 = new();
+    private DebouncedAction? _gridResizeDebounce;
+    private int _activeGridColumns = -1;
 
     public MemoryTipsPage()
     {
@@ -46,10 +55,62 @@ public sealed partial class MemoryTipsPage : Page, ILocalizableView, IThemeAware
 
     private void Page_ActualThemeChanged(FrameworkElement sender, object args) => OnThemeChanged();
 
+    private void OnPageSizeChanged(object sender, SizeChangedEventArgs e)
+        => _gridResizeDebounce?.Trigger();
+
+    private void Tips_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+        => RebuildCardColumns(force: true);
+
+    private void RebuildCardColumns(bool force = false)
+    {
+        if (TipsCardMasonryGrid == null || CardsCol1 == null || CardsCol2 == null) return;
+
+        double width = ActualWidth > 0 ? ActualWidth : (XamlRoot?.Size.Width ?? 1280);
+        int colCount = ResponsiveBreakpoints.Resolve(width) switch
+        {
+            ResponsiveBreakpoint.Expanded => 3,
+            ResponsiveBreakpoint.Medium => 2,
+            _ => 1
+        };
+
+        if (!force && colCount == _activeGridColumns)
+        {
+            return;
+        }
+
+        _activeGridColumns = colCount;
+
+        CardsCol1.Width = colCount >= 2 ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        CardsCol2.Width = colCount >= 3 ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        TipsGridCol1.Visibility = colCount >= 2 ? Visibility.Visible : Visibility.Collapsed;
+        TipsGridCol2.Visibility = colCount >= 3 ? Visibility.Visible : Visibility.Collapsed;
+
+        _gridCol0.Clear();
+        _gridCol1.Clear();
+        _gridCol2.Clear();
+
+        var tips = ViewModel.Tips;
+        for (int i = 0; i < tips.Count; i++)
+        {
+            int targetCol = i % colCount;
+            switch (targetCol)
+            {
+                case 0: _gridCol0.Add(tips[i]); break;
+                case 1: _gridCol1.Add(tips[i]); break;
+                default: _gridCol2.Add(tips[i]); break;
+            }
+        }
+    }
+
     private void OnPageUnloaded(object sender, RoutedEventArgs e)
     {
         ActualThemeChanged -= Page_ActualThemeChanged;
         _themeService.ThemeChanged -= _themeChangedHandler;
+        SizeChanged -= OnPageSizeChanged;
+        ViewModel.Tips.CollectionChanged -= Tips_CollectionChanged;
+        _gridResizeDebounce?.Cancel();
+        _gridResizeDebounce?.Dispose();
+        _gridResizeDebounce = null;
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -112,9 +173,20 @@ public sealed partial class MemoryTipsPage : Page, ILocalizableView, IThemeAware
     {
         try
         {
+            _gridResizeDebounce ??= new DebouncedAction(
+                DispatcherQueue,
+                TimeSpan.FromMilliseconds(60),
+                () => RebuildCardColumns(force: false));
+
+            SizeChanged -= OnPageSizeChanged;
+            SizeChanged += OnPageSizeChanged;
+            ViewModel.Tips.CollectionChanged -= Tips_CollectionChanged;
+            ViewModel.Tips.CollectionChanged += Tips_CollectionChanged;
+
             ApplyLocalization();
             OnThemeChanged();
             await ViewModel.InitializeAsync();
+            RebuildCardColumns(force: true);
         }
         catch (Exception ex)
         {
@@ -159,8 +231,7 @@ public sealed partial class MemoryTipsPage : Page, ILocalizableView, IThemeAware
 
     private void ApplyLocalization()
     {
-        MemoryTipsHeader.Title = Loc.GetString("MemoryTips_Title");
-        MemoryTipsHeader.Subtitle = Loc.GetString("MemoryTips_Subtitle");
+        // Compact toolbar has no page title header; labels are updated via Bindings.Update().
 
         TextViewSplit.Text = Loc.GetString("MemoryTips_ViewSplit");
         TextViewGrid.Text = Loc.GetString("MemoryTips_ViewGrid");
@@ -429,6 +500,43 @@ public sealed partial class MemoryTipsPage : Page, ILocalizableView, IThemeAware
         if (ViewModel.SelectedTip != null)
         {
             await Helpers.SafeEventHelper.ExecuteSafeAsync(() => OpenEditorDialogAsync(ViewModel.SelectedTip), nameof(OnDetailEditClick));
+        }
+    }
+
+    private void TipItem_RightTapped(object sender, RightTappedRoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: MemoryTipDto tip } anchor) return;
+
+        var flyout = new MenuFlyout();
+        Helpers.ThemeSyncHelper.SetSyncTheme(flyout, true);
+        var editItem = new MenuFlyoutItem { Text = Loc.GetString("Action_Edit"), Icon = new FontIcon { Glyph = "\uE70F" } };
+        editItem.Click += (_, _) =>
+        {
+            ViewModel.SelectedTip = tip;
+            OnDetailEditClick(this, new RoutedEventArgs());
+        };
+        var deleteItem = new MenuFlyoutItem { Text = Loc.GetString("Action_Delete"), Icon = new FontIcon { Glyph = "\uE74D" } };
+        deleteItem.Click += (_, _) =>
+        {
+            ViewModel.SelectedTip = tip;
+            OnDetailDeleteClick(this, new RoutedEventArgs());
+        };
+        flyout.Items.Add(editItem);
+        flyout.Items.Add(new MenuFlyoutSeparator());
+        flyout.Items.Add(deleteItem);
+        flyout.ShowAt(anchor, e.GetPosition(anchor));
+    }
+
+    private void DeleteTipAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        if (_isSelectionMode && _selectedTipIds.Count > 0)
+        {
+            BulkDelete_Click(this, new RoutedEventArgs());
+        }
+        else if (ViewModel.SelectedTip != null)
+        {
+            OnDetailDeleteClick(this, new RoutedEventArgs());
         }
     }
 

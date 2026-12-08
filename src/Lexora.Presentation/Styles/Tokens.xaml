@@ -48,6 +48,11 @@
             <!-- Skeleton Shimmer -->
             <SolidColorBrush x:Key="LexoraSkeletonBaseBrush" Color="#E2E8F0" />
             <SolidColorBrush x:Key="LexoraSkeletonHighlightBrush" Color="#F8FAFC" />
+
+            <!-- WinUI 3 ContentDialog Surface Overrides -->
+            <SolidColorBrush x:Key="ContentDialogBackground" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="ContentDialogTopOverlay" Color="#F8FAFC" />
+            <SolidColorBrush x:Key="ContentDialogForeground" Color="#111827" />
         </ResourceDictionary>
 
         <!-- WinUI 3 'Default' represents Dark Theme -->
@@ -91,6 +96,11 @@
             <!-- Skeleton Shimmer -->
             <SolidColorBrush x:Key="LexoraSkeletonBaseBrush" Color="#2E3440" />
             <SolidColorBrush x:Key="LexoraSkeletonHighlightBrush" Color="#3B4252" />
+
+            <!-- WinUI 3 ContentDialog Surface Overrides -->
+            <SolidColorBrush x:Key="ContentDialogBackground" Color="#252A34" />
+            <SolidColorBrush x:Key="ContentDialogTopOverlay" Color="#20242C" />
+            <SolidColorBrush x:Key="ContentDialogForeground" Color="#F3F4F6" />
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="HighContrast">

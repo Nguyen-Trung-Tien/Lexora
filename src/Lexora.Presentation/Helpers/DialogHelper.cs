@@ -66,9 +66,56 @@ public static class DialogHelper
         if (stableRoot != null)
         {
             dialog.XamlRoot = stableRoot;
+
+            if (stableRoot.Size.Height > 0)
+            {
+                var maxDialogHeight = Math.Max(320.0, stableRoot.Size.Height * 0.88);
+                dialog.MaxHeight = double.IsNaN(dialog.MaxHeight) || double.IsInfinity(dialog.MaxHeight)
+                    ? maxDialogHeight
+                    : Math.Min(dialog.MaxHeight, maxDialogHeight);
+            }
+
+            if (stableRoot.Size.Width > 0)
+            {
+                var maxDialogWidth = Math.Max(320.0, stableRoot.Size.Width * 0.94);
+                dialog.MaxWidth = double.IsNaN(dialog.MaxWidth) || double.IsInfinity(dialog.MaxWidth)
+                    ? maxDialogWidth
+                    : Math.Min(dialog.MaxWidth, maxDialogWidth);
+            }
         }
 
-        dialog.RequestedTheme = ResolveActualTheme(stableRoot);
+        var actualTheme = ResolveActualTheme(stableRoot);
+        dialog.RequestedTheme = actualTheme;
+
+        if (dialog.Content is FrameworkElement contentElement)
+        {
+            contentElement.RequestedTheme = actualTheme;
+
+            var contentMaxHeight = stableRoot != null && stableRoot.Size.Height > 0
+                ? Math.Max(200.0, stableRoot.Size.Height * 0.68)
+                : 520.0;
+
+            var existingScroller = FindScrollViewer(contentElement);
+            if (existingScroller != null)
+            {
+                existingScroller.MaxHeight = double.IsNaN(existingScroller.MaxHeight) || double.IsInfinity(existingScroller.MaxHeight)
+                    ? contentMaxHeight
+                    : Math.Min(existingScroller.MaxHeight, contentMaxHeight);
+            }
+            else
+            {
+                // Detach from dialog before re-parenting into ScrollViewer to avoid WinUI parent collision
+                dialog.Content = null;
+                dialog.Content = new ScrollViewer
+                {
+                    VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                    HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                    MaxHeight = contentMaxHeight,
+                    RequestedTheme = actualTheme,
+                    Content = contentElement
+                };
+            }
+        }
 
         if (dialog.Style == null
             && Microsoft.UI.Xaml.Application.Current?.Resources.TryGetValue("LexoraContentDialogStyle", out var styleObj) == true
@@ -85,5 +132,30 @@ public static class DialogHelper
     {
         PrepareDialog(dialog, preferredRoot);
         return dialog.ShowAsyncSafe(preferredRoot);
+    }
+
+    private static ScrollViewer? FindScrollViewer(DependencyObject root)
+    {
+        if (root is ScrollViewer sv)
+        {
+            return sv;
+        }
+
+        if (root is Panel panel)
+        {
+            foreach (var child in panel.Children)
+            {
+                if (FindScrollViewer(child) is { } found)
+                {
+                    return found;
+                }
+            }
+        }
+        else if (root is Border border && border.Child != null)
+        {
+            return FindScrollViewer(border.Child);
+        }
+
+        return null;
     }
 }

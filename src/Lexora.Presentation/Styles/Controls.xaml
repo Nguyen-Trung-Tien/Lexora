@@ -87,6 +87,7 @@
     <Style x:Key="LexoraContentDialogStyle" TargetType="ContentDialog">
         <Setter Property="CornerRadius" Value="{StaticResource LexoraCardCornerRadius}" />
         <Setter Property="Background" Value="{ThemeResource LexoraSurface1Brush}" />
+        <Setter Property="Foreground" Value="{ThemeResource LexoraTextPrimaryBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource LexoraHairlineBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="DefaultButton" Value="Primary" />

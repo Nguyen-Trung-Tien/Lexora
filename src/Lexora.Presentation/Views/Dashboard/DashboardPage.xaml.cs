@@ -1,6 +1,7 @@
 using Lexora.Application.DTOs;
 using Lexora.Application.DTOs.Learning;
 using Lexora.Application.Interfaces;
+using Lexora.Presentation.Helpers;
 using Lexora.Presentation.Services;
 using Lexora.Presentation.ViewModels;
 using Lexora.Presentation.Views.Help;
@@ -22,17 +23,22 @@ public sealed partial class DashboardPage : Page, ILocalizableView, IThemeAwareV
     private readonly INavigationService _navigationService;
     private readonly SizeChangedEventHandler _sizeChangedHandler;
     private readonly Windows.Foundation.TypedEventHandler<FrameworkElement, object> _themeChangedHandler;
+    private DebouncedAction? _resizeDebounce;
     private CancellationTokenSource? _pageCts;
 
     public DashboardPage()
     {
-        NavigationCacheMode = NavigationCacheMode.Disabled;
+        NavigationCacheMode = NavigationCacheMode.Required;
         ViewModel = App.Current.Services.GetRequiredService<DashboardViewModel>();
         Loc = App.Current.Services.GetRequiredService<ILocalizationService>();
         _soundFeedback = App.Current.Services.GetRequiredService<ISoundFeedbackService>();
         _navigationService = App.Current.Services.GetRequiredService<INavigationService>();
 
-        _sizeChangedHandler = (_, e) => UpdateHeroMetricsLayout(e.NewSize.Width);
+        _resizeDebounce = new DebouncedAction(
+            DispatcherQueue,
+            TimeSpan.FromMilliseconds(60),
+            () => UpdateHeroMetricsLayout(ActualWidth));
+        _sizeChangedHandler = (_, _) => _resizeDebounce?.Trigger();
         _themeChangedHandler = (_, _) => OnThemeChanged();
 
         InitializeComponent();
@@ -58,6 +64,9 @@ public sealed partial class DashboardPage : Page, ILocalizableView, IThemeAwareV
     {
         SizeChanged -= _sizeChangedHandler;
         ActualThemeChanged -= _themeChangedHandler;
+        _resizeDebounce?.Cancel();
+        _resizeDebounce?.Dispose();
+        _resizeDebounce = null;
     }
 
     private void UpdateHeroMetricsLayout(double width)
@@ -137,11 +146,10 @@ public sealed partial class DashboardPage : Page, ILocalizableView, IThemeAwareV
         _pageCts?.Dispose();
         _pageCts = new CancellationTokenSource();
 
-        OnLanguageChanged();
-        OnThemeChanged();
-
         try
         {
+            // Yield once so ShellPage + MainWindow reveal frame completes smoothly before loading dashboard data
+            await Task.Yield();
             await ViewModel.LoadDashboardAsync(_pageCts.Token);
             PlaySessionBentoEntrance();
         }

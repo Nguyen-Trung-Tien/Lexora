@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param (
-    [string]$TargetVersion = "2.0.0",
+    [string]$TargetVersion = "2.1.0",
     [switch]$SkipTests,
     [switch]$JsonOutput
 )

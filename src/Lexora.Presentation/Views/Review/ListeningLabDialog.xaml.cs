@@ -78,7 +78,27 @@ public sealed partial class ListeningLabDialog : ContentDialog, INotifyPropertyC
 
         InitializeComponent();
         Loaded += ListeningLabDialog_Loaded;
-        ActualThemeChanged += (s, e) => SelectTab(_selectedTabIndex);
+        ActualThemeChanged += ListeningLabDialog_ActualThemeChanged;
+        Closed += ListeningLabDialog_Closed;
+        Unloaded += ListeningLabDialog_Unloaded;
+    }
+
+    private void ListeningLabDialog_ActualThemeChanged(FrameworkElement sender, object args)
+        => SelectTab(_selectedTabIndex);
+
+    private void ListeningLabDialog_Closed(ContentDialog sender, ContentDialogClosedEventArgs args)
+        => CleanupAudioAndHandlers();
+
+    private void ListeningLabDialog_Unloaded(object sender, RoutedEventArgs e)
+        => CleanupAudioAndHandlers();
+
+    private void CleanupAudioAndHandlers()
+    {
+        _audioService?.Stop();
+        Loaded -= ListeningLabDialog_Loaded;
+        ActualThemeChanged -= ListeningLabDialog_ActualThemeChanged;
+        Closed -= ListeningLabDialog_Closed;
+        Unloaded -= ListeningLabDialog_Unloaded;
     }
 
     private async void ListeningLabDialog_Loaded(object sender, RoutedEventArgs e)
