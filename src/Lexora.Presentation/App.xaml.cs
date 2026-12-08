@@ -111,6 +111,9 @@ public partial class App : Microsoft.UI.Xaml.Application
                     services.AddSingleton<INavigationService, NavigationService>();
                     services.AddSingleton<IThemeService, ThemeService>();
                     services.AddSingleton<ILocalizationService, LocalizationService>();
+                    services.AddSingleton<IErrorMessageLocalizer, ErrorMessageLocalizer>();
+                    services.AddSingleton<Lexora.Presentation.Controls.Shared.IConfirmDialogService, Lexora.Presentation.Controls.Shared.ConfirmDialogService>();
+                    services.AddSingleton<IBackgroundTaskCoordinator, BackgroundTaskCoordinator>();
                     services.AddSingleton<IVoiceProvider, WindowsVoiceProvider>();
                     services.AddSingleton<IAudioPlayerService>(sp =>
                         new WindowsAudioPlayerService(

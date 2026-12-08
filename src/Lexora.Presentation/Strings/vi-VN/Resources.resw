@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- 6-Hub Shell & Navigation -->
+  <data name="Hub_CommandCenter" xml:space="preserve"><value>Trung tâm điều khiển</value></data>
+  <data name="Hub_CommandCenter_Tooltip" xml:space="preserve"><value>Trung tâm điều khiển (Ctrl+1)</value></data>
+  <data name="Hub_Lexicon" xml:space="preserve"><value>Không gian Từ vựng</value></data>
+  <data name="Hub_Lexicon_Tooltip" xml:space="preserve"><value>Không gian Từ vựng (Ctrl+2)</value></data>
+  <data name="Hub_Review" xml:space="preserve"><value>Ôn tập SRS thông minh</value></data>
+  <data name="Hub_Review_Tooltip" xml:space="preserve"><value>Ôn tập SRS thông minh (Ctrl+3)</value></data>
+  <data name="Hub_Practice" xml:space="preserve"><value>Phòng Luyện tập</value></data>
+  <data name="Hub_Practice_Tooltip" xml:space="preserve"><value>Phòng Luyện tập (Ctrl+4)</value></data>
+  <data name="Hub_Grammar" xml:space="preserve"><value>Ngữ pháp &amp; Ngữ cảnh</value></data>
+  <data name="Hub_Grammar_Tooltip" xml:space="preserve"><value>Ngữ pháp &amp; Ngữ cảnh (Ctrl+5)</value></data>
+  <data name="Hub_RoadmapSystem" xml:space="preserve"><value>Lộ trình &amp; Hệ thống</value></data>
+  <data name="Hub_RoadmapSystem_Tooltip" xml:space="preserve"><value>Lộ trình &amp; Hệ thống (Ctrl+6)</value></data>
+  <data name="Hub_Settings" xml:space="preserve"><value>Cài đặt</value></data>
+  <data name="Hub_Settings_Tooltip" xml:space="preserve"><value>Cài đặt hệ thống</value></data>
+  <data name="TitleBar_CommandPaletteHint" xml:space="preserve"><value>Tìm nhanh lệnh, từ vựng, ngữ pháp...</value></data>
+
+  <!-- Shared Controls & Dialogs -->
+  <data name="Shared_Retry" xml:space="preserve"><value>Thử lại</value></data>
+  <data name="Shared_Copy" xml:space="preserve"><value>Sao chép</value></data>
+  <data name="Shared_Copied" xml:space="preserve"><value>Đã chép</value></data>
+  <data name="Shared_Cancel" xml:space="preserve"><value>Hủy</value></data>
+  <data name="Shared_Confirm" xml:space="preserve"><value>Xác nhận</value></data>
+  <data name="Shared_ResetFilters" xml:space="preserve"><value>Đặt lại bộ lọc</value></data>
+  <data name="Shared_ErrorCodeLabel" xml:space="preserve"><value>Mã lỗi</value></data>
+  <data name="Shared_CorrelationIdLabel" xml:space="preserve"><value>Mã truy vết</value></data>
+  <data name="Shared_EmptyDefaultTitle" xml:space="preserve"><value>Chưa có dữ liệu</value></data>
+  <data name="Shared_EmptyDefaultDesc" xml:space="preserve"><value>Thêm mục mới hoặc điều chỉnh bộ lọc để bắt đầu.</value></data>
+  <data name="Shared_FilteredEmptyTitle" xml:space="preserve"><value>Không tìm thấy kết quả phù hợp</value></data>
+  <data name="Shared_FilteredEmptyDesc" xml:space="preserve"><value>Thử thay đổi từ khóa tìm kiếm hoặc đặt lại bộ lọc.</value></data>
+  <data name="Shared_ErrorDefaultTitle" xml:space="preserve"><value>Đã xảy ra sự cố</value></data>
+
+  <!-- Background Task Banner -->
+  <data name="Progress_Running" xml:space="preserve"><value>Đang xử lý tác vụ nền...</value></data>
+  <data name="Progress_Completed" xml:space="preserve"><value>Hoàn tất</value></data>
+  <data name="Progress_Cancelled" xml:space="preserve"><value>Đã hủy tác vụ</value></data>
+  <data name="Progress_Failed" xml:space="preserve"><value>Tác vụ thất bại</value></data>
+
+  <!-- Command Palette (Ctrl+K) -->
+  <data name="Palette_Searching" xml:space="preserve"><value>Đang tìm kiếm...</value></data>
+  <data name="Palette_SearchError" xml:space="preserve"><value>Không thể thực hiện tìm kiếm lúc này.</value></data>
+  <data name="Palette_Category_Vocabulary" xml:space="preserve"><value>Từ vựng</value></data>
+  <data name="Palette_Category_Grammar" xml:space="preserve"><value>Ngữ pháp</value></data>
+  <data name="Palette_Category_Phrase" xml:space="preserve"><value>Mẫu câu</value></data>
+  <data name="Palette_Category_Navigation" xml:space="preserve"><value>Điều hướng</value></data>
+  <data name="Palette_Category_Action" xml:space="preserve"><value>Thao tác</value></data>
+
+  <!-- Standardized ErrorCodes (Phase 1 & Phase 2 - 100% Parity) -->
+  <data name="LEX_DB_LOCKED" xml:space="preserve"><value>Cơ sở dữ liệu đang bận xử lý tác vụ khác. Vui lòng thử lại sau giây lát.</value></data>
+  <data name="LEX_DB_MIGRATION_FAILED" xml:space="preserve"><value>Không thể cập nhật cấu trúc cơ sở dữ liệu. Vui lòng kiểm tra bản sao lưu gần nhất.</value></data>
+  <data name="LEX_DB_BACKUP_INVALID" xml:space="preserve"><value>Tệp sao lưu không hợp lệ hoặc không đúng định dạng SQLite của Lexora.</value></data>
+  <data name="LEX_IO_PATH_BLOCKED" xml:space="preserve"><value>Đường dẫn tệp không hợp lệ hoặc bị chặn vì lý do bảo mật.</value></data>
+  <data name="LEX_IO_IMPORT_TOO_LARGE" xml:space="preserve"><value>Tệp nhập vượt quá giới hạn dung lượng cho phép (tối đa 20 MB).</value></data>
+  <data name="LEX_IO_CONFIG_CORRUPTED" xml:space="preserve"><value>Tệp cấu hình bị hỏng và đã được khôi phục về mặc định an toàn.</value></data>
+  <data name="LEX_SRS_INVALID_RATING" xml:space="preserve"><value>Mức đánh giá ôn tập không hợp lệ (chỉ chấp nhận từ 0 đến 4).</value></data>
+  <data name="LEX_SRS_CARD_NOT_FOUND" xml:space="preserve"><value>Không tìm thấy thẻ từ vựng cần ôn tập.</value></data>
+  <data name="LEX_AUDIO_TTS_UNAVAILABLE" xml:space="preserve"><value>Trình đọc giọng nói Windows TTS hiện không khả dụng trên thiết bị này.</value></data>
+  <data name="LEX_NET_OFFLINE" xml:space="preserve"><value>Không có kết nối mạng. Lexora đang hoạt động ở chế độ ngoại tuyến.</value></data>
+
+  <data name="IO_FILE_NOT_FOUND" xml:space="preserve"><value>Không tìm thấy tệp được yêu cầu trên hệ thống.</value></data>
+  <data name="IO_FILE_LOCKED" xml:space="preserve"><value>Tệp đang được sử dụng bởi tiến trình khác. Hãy đóng tệp và thử lại.</value></data>
+  <data name="IO_PAYLOAD_TOO_LARGE" xml:space="preserve"><value>Dữ liệu đầu vào vượt quá giới hạn dung lượng cho phép (20 MB).</value></data>
+  <data name="IO_INVALID_FORMAT" xml:space="preserve"><value>Định dạng tệp không hợp lệ hoặc thiếu cột dữ liệu bắt buộc.</value></data>
+  <data name="IO_INVALID_SQLITE_HEADER" xml:space="preserve"><value>Tệp khôi phục không có chữ ký SQLite hợp lệ.</value></data>
+  <data name="IO_PATH_TRAVERSAL_BLOCKED" xml:space="preserve"><value>Đường dẫn vượt ra ngoài thư mục an toàn cho phép và đã bị chặn.</value></data>
+
+  <data name="OS_PERM_WRITE_DENIED" xml:space="preserve"><value>Không có quyền ghi vào thư mục đích. Vui lòng chọn vị trí khác.</value></data>
+  <data name="OS_PERM_DPAPI_FAILED" xml:space="preserve"><value>Không thể mã hóa hoặc giải mã dữ liệu bảo mật Windows DPAPI.</value></data>
+
+  <data name="DB_CONNECTION_FAILED" xml:space="preserve"><value>Không thể kết nối tới cơ sở dữ liệu SQLite cục bộ.</value></data>
+  <data name="DB_LOCK_TIMEOUT" xml:space="preserve"><value>Hết thời gian chờ khóa cơ sở dữ liệu. Vui lòng thử lại.</value></data>
+  <data name="DB_CONSTRAINT_VIOLATION" xml:space="preserve"><value>Dữ liệu vi phạm ràng buộc toàn vẹn của cơ sở dữ liệu.</value></data>
+  <data name="CONFLICT_VERSION_MISMATCH" xml:space="preserve"><value>Dữ liệu đã được cập nhật ở nơi khác. Vui lòng tải lại trước khi lưu.</value></data>
+
+  <data name="VALIDATION_EMPTY_INPUT" xml:space="preserve"><value>Trường thông tin bắt buộc không được để trống.</value></data>
+  <data name="VALIDATION_DUPLICATE_ENTRY" xml:space="preserve"><value>Mục này đã tồn tại trong hệ thống.</value></data>
+  <data name="VALIDATION_INVALID_FORMAT" xml:space="preserve"><value>Giá trị nhập vào không đúng định dạng quy định.</value></data>
+
+  <data name="SRS_INVALID_RATING" xml:space="preserve"><value>Điểm đánh giá ghi nhớ không hợp lệ.</value></data>
+  <data name="SRS_CARD_NOT_FOUND" xml:space="preserve"><value>Không tìm thấy thẻ ghi nhớ tương ứng.</value></data>
+
+  <data name="EXAM_NO_QUESTIONS_AVAILABLE" xml:space="preserve"><value>Chưa đủ câu hỏi hoặc từ vựng để tạo bài thi mô phỏng.</value></data>
+  <data name="EXAM_SESSION_NOT_FOUND" xml:space="preserve"><value>Không tìm thấy phiên làm bài thi đang lưu.</value></data>
+  <data name="EXAM_CHECKPOINT_CORRUPTED" xml:space="preserve"><value>Dữ liệu lưu tạm của bài thi bị lỗi và không thể khôi phục.</value></data>
+
+  <data name="AUDIO_TTS_UNAVAILABLE" xml:space="preserve"><value>Không tìm thấy gói giọng đọc tiếng Anh trên Windows.</value></data>
+  <data name="AUDIO_INVALID_LOOP_RANGE" xml:space="preserve"><value>Khoảng lặp A-B không hợp lệ (điểm A phải nhỏ hơn điểm B).</value></data>
+  <data name="AUDIO_CACHE_FAILED" xml:space="preserve"><value>Không thể lưu bộ nhớ đệm âm thanh phát âm.</value></data>
+
+  <data name="UPDATE_NETWORK_OFFLINE" xml:space="preserve"><value>Không thể kiểm tra bản cập nhật khi đang ngoại tuyến.</value></data>
+  <data name="UPDATE_CHECK_FAILED" xml:space="preserve"><value>Kiểm tra bản cập nhật thất bại. Vui lòng thử lại sau.</value></data>
+
+  <data name="INTERNAL_UNEXPECTED_ERROR" xml:space="preserve"><value>Đã xảy ra lỗi hệ thống không mong muốn. Bạn có thể sao chép mã truy vết để kiểm tra.</value></data>
+  <data name="INTERNAL_TASK_CANCELLED" xml:space="preserve"><value>Tác vụ đã bị hủy theo yêu cầu.</value></data>
+</root>

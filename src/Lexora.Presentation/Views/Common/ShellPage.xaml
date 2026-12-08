@@ -5,6 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:common="using:Lexora.Presentation.Views.Common"
+    xmlns:shared="using:Lexora.Presentation.Controls.Shared"
     xmlns:services="using:Lexora.Presentation.Services"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     Background="Transparent"
@@ -18,34 +19,25 @@
             IsBackButtonVisible="Auto"
             AlwaysShowHeader="False"
             PaneDisplayMode="Auto"
-            OpenPaneLength="260"
+            OpenPaneLength="240"
             CompactPaneLength="48"
             IsSettingsVisible="False"
             KeyboardAcceleratorPlacementMode="Hidden"
             ItemInvoked="NavView_ItemInvoked"
             Loaded="NavView_Loaded">
             <NavigationView.MenuItems>
-                <!-- 1. Today & Path -->
-                <NavigationViewItemHeader x:Name="NavHeaderOverview" Content="TỔNG QUAN" />
-                <NavigationViewItem x:Name="NavItemDashboard" Content="Dashboard" Tag="Dashboard" ToolTipService.ToolTip="Dashboard (Ctrl+1)">
+                <!-- 6 Core Hubs (Lexora v2.0 Architecture) -->
+                <NavigationViewItem x:Name="NavItemCommandCenter" Tag="CommandCenter">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE80F;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="NavItemRoadmap" Content="Roadmap" Tag="Roadmap" ToolTipService.ToolTip="Roadmap (Ctrl+9)">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE81C;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-
-                <!-- 2. Core Learning & Practice Workspaces -->
-                <NavigationViewItemHeader x:Name="NavHeaderLearning" Content="WORKSPACES" />
-                <NavigationViewItem x:Name="NavItemKnowledgeStudio" Content="Knowledge Studio" Tag="KnowledgeStudio" ToolTipService.ToolTip="Knowledge Studio (Ctrl+2)">
+                <NavigationViewItem x:Name="NavItemLexicon" Tag="Lexicon">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE82D;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="NavItemPracticeArena" Content="Practice Arena" Tag="PracticeArena" ToolTipService.ToolTip="Practice Arena (Ctrl+6)">
+                <NavigationViewItem x:Name="NavItemReview" Tag="Review">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE895;" />
                     </NavigationViewItem.Icon>
@@ -55,19 +47,27 @@
                                    Visibility="{x:Bind ViewModel.HasDueReviews, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                     </NavigationViewItem.InfoBadge>
                 </NavigationViewItem>
-
-                <!-- 3. Vault & Data -->
-                <NavigationViewItemHeader x:Name="NavHeaderArchive" Content="KHO LƯU TRỮ &amp; DỮ LIỆU" />
-                <NavigationViewItem x:Name="NavItemLearningStorage" Content="Learning Storage" Tag="LearningStorage" ToolTipService.ToolTip="Learning Storage (Ctrl+8)">
+                <NavigationViewItem x:Name="NavItemPractice" Tag="Practice">
                     <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE8F1;" />
+                        <FontIcon Glyph="&#xE765;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="NavItemGrammar" Tag="Grammar">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE8A5;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Name="NavItemRoadmapSystem" Tag="RoadmapSystem">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE81C;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.MenuItems>
+
             <NavigationView.FooterMenuItems>
-                <NavigationViewItem x:Name="NavItemSettings" Content="Settings" Tag="Settings" ToolTipService.ToolTip="Settings">
+                <NavigationViewItem x:Name="NavItemSettings" Tag="Settings">
                     <NavigationViewItem.Icon>
-                        <SymbolIcon Symbol="Setting" />
+                        <FontIcon Glyph="&#xE713;" />
                     </NavigationViewItem.Icon>
                     <NavigationViewItem.InfoBadge>
                         <InfoBadge x:Name="SettingsInfoBadge"
@@ -79,7 +79,7 @@
 
             <NavigationView.AutoSuggestBox>
                 <AutoSuggestBox x:Name="GlobalSearchBox"
-                                CornerRadius="{ThemeResource ControlCornerRadius}"
+                                CornerRadius="{StaticResource LexoraChipCornerRadius}"
                                 PlaceholderText="{x:Bind services:LocalizationHelper.GetString('Search_Placeholder')}"
                                 ToolTipService.ToolTip="{x:Bind services:LocalizationHelper.GetString('Shell_SearchTooltip')}"
                                 QueryIcon="Find"
@@ -89,12 +89,12 @@
                     <AutoSuggestBox.ItemTemplate>
                         <DataTemplate>
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Padding="4,4">
-                                <Border Width="26" Height="26" CornerRadius="{ThemeResource ControlCornerRadius}" Background="{ThemeResource SubtleFillColorSecondaryBrush}" VerticalAlignment="Center">
-                                    <FontIcon Glyph="{Binding Glyph}" FontSize="12" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Border Width="26" Height="26" CornerRadius="{StaticResource LexoraChipCornerRadius}" Background="{ThemeResource LexoraSurface2Brush}" VerticalAlignment="Center">
+                                    <FontIcon Glyph="{Binding Glyph}" FontSize="12" Foreground="{ThemeResource LexoraAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
                                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13" />
-                                    <TextBlock Text="{Binding Subtitle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Subtitle}" Foreground="{ThemeResource LexoraTextSecondaryBrush}" FontSize="11" TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
                             </Grid>
                         </DataTemplate>
@@ -102,11 +102,14 @@
                 </AutoSuggestBox>
             </NavigationView.AutoSuggestBox>
 
-            <!-- Page Content Frame (Rock-solid baseline, zero vertical layout shift) -->
-            <Frame x:Name="ContentFrame" />
+            <!-- Anti-Double-Scroll Root: Docked Background ProgressBanner + Single Viewport ContentFrame -->
+            <Grid RowDefinitions="Auto,*">
+                <shared:ProgressBanner x:Name="GlobalProgressBanner" Grid.Row="0" />
+                <Frame x:Name="ContentFrame" Grid.Row="1" />
+            </Grid>
         </NavigationView>
 
-        <!-- Modern Floating Toast Notification Overlay (Top-Right Stack, Non-blocking, Zero Layout Shift) -->
+        <!-- Modern Floating Toast Notification Overlay -->
         <common:ToastOverlayControl x:Name="ToastOverlay"
                                    HorizontalAlignment="Right"
                                    VerticalAlignment="Top"
@@ -114,9 +117,9 @@
                                    IsHitTestVisible="False"
                                    Canvas.ZIndex="1000" />
 
-        <!-- Modern Command Palette Modal Overlay (Ctrl + K) -->
-        <common:CommandPaletteOverlayControl x:Name="CommandPaletteOverlay"
-                                             Canvas.ZIndex="2000"
-                                             Visibility="Collapsed" />
+        <!-- Global Command Palette (Ctrl + K) -->
+        <shared:CommandPaletteDialog x:Name="CommandPaletteOverlay"
+                                     Canvas.ZIndex="2000"
+                                     Visibility="Collapsed" />
     </Grid>
 </Page>

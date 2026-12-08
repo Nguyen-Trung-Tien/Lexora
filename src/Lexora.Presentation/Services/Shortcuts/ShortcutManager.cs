@@ -71,48 +71,48 @@ public sealed class ShortcutManager : IShortcutManager
 
         RegisterShortcut(new ShortcutDefinition
         {
-            Id = "Global.NavigateVocabulary",
+            Id = "Global.NavigateLexicon",
             Gesture = new ShortcutGesture(ShortcutKey.Number2, ShortcutModifiers.Control),
             Scope = ShortcutScope.Global,
-            DescriptionKey = "Shell_TooltipVocabulary",
+            DescriptionKey = "Hub_Lexicon_Tooltip",
             Priority = ShortcutPriority.Global,
             AllowWhenDialogActive = false,
             AllowWhenTextInputFocused = true,
             ExecuteAsync = () =>
             {
-                NavigateToKnowledgeStudioTab("Vocabulary");
+                _navigationService.Navigate(typeof(KnowledgeStudioPage));
                 return Task.CompletedTask;
             }
         });
 
         RegisterShortcut(new ShortcutDefinition
         {
-            Id = "Global.NavigateHomophones",
+            Id = "Global.NavigateReview",
             Gesture = new ShortcutGesture(ShortcutKey.Number3, ShortcutModifiers.Control),
             Scope = ShortcutScope.Global,
-            DescriptionKey = "Shell_TooltipHomophones",
+            DescriptionKey = "Hub_Review_Tooltip",
             Priority = ShortcutPriority.Global,
             AllowWhenDialogActive = false,
             AllowWhenTextInputFocused = true,
             ExecuteAsync = () =>
             {
-                NavigateToKnowledgeStudioTab("Homophones");
+                _navigationService.Navigate(typeof(ReviewPage));
                 return Task.CompletedTask;
             }
         });
 
         RegisterShortcut(new ShortcutDefinition
         {
-            Id = "Global.NavigateKnowledgeGraph",
+            Id = "Global.NavigatePractice",
             Gesture = new ShortcutGesture(ShortcutKey.Number4, ShortcutModifiers.Control),
             Scope = ShortcutScope.Global,
-            DescriptionKey = "Nav_KnowledgeGraph",
+            DescriptionKey = "Hub_Practice_Tooltip",
             Priority = ShortcutPriority.Global,
             AllowWhenDialogActive = false,
             AllowWhenTextInputFocused = true,
             ExecuteAsync = () =>
             {
-                NavigateToKnowledgeStudioTab("KnowledgeGraph");
+                _navigationService.Navigate(typeof(PracticeArenaPage));
                 return Task.CompletedTask;
             }
         });
@@ -122,71 +122,23 @@ public sealed class ShortcutManager : IShortcutManager
             Id = "Global.NavigateGrammar",
             Gesture = new ShortcutGesture(ShortcutKey.Number5, ShortcutModifiers.Control),
             Scope = ShortcutScope.Global,
-            DescriptionKey = "Shell_TooltipGrammar",
+            DescriptionKey = "Hub_Grammar_Tooltip",
             Priority = ShortcutPriority.Global,
             AllowWhenDialogActive = false,
             AllowWhenTextInputFocused = true,
             ExecuteAsync = () =>
             {
-                NavigateToKnowledgeStudioTab("Grammar");
+                _navigationService.Navigate(typeof(GrammarPage));
                 return Task.CompletedTask;
             }
         });
 
         RegisterShortcut(new ShortcutDefinition
         {
-            Id = "Global.NavigateReview",
+            Id = "Global.NavigateRoadmapSystem",
             Gesture = new ShortcutGesture(ShortcutKey.Number6, ShortcutModifiers.Control),
             Scope = ShortcutScope.Global,
-            DescriptionKey = "Shell_TooltipReview",
-            Priority = ShortcutPriority.Global,
-            AllowWhenDialogActive = false,
-            AllowWhenTextInputFocused = true,
-            ExecuteAsync = () =>
-            {
-                NavigateToPracticeArenaTab("Review");
-                return Task.CompletedTask;
-            }
-        });
-
-        RegisterShortcut(new ShortcutDefinition
-        {
-            Id = "Global.NavigateTest",
-            Gesture = new ShortcutGesture(ShortcutKey.Number7, ShortcutModifiers.Control),
-            Scope = ShortcutScope.Global,
-            DescriptionKey = "Shell_TooltipTest",
-            Priority = ShortcutPriority.Global,
-            AllowWhenDialogActive = false,
-            AllowWhenTextInputFocused = true,
-            ExecuteAsync = () =>
-            {
-                NavigateToPracticeArenaTab("Test");
-                return Task.CompletedTask;
-            }
-        });
-
-        RegisterShortcut(new ShortcutDefinition
-        {
-            Id = "Global.NavigateLearningStorage",
-            Gesture = new ShortcutGesture(ShortcutKey.Number8, ShortcutModifiers.Control),
-            Scope = ShortcutScope.Global,
-            DescriptionKey = "Shell_TooltipLearningStorage",
-            Priority = ShortcutPriority.Global,
-            AllowWhenDialogActive = false,
-            AllowWhenTextInputFocused = true,
-            ExecuteAsync = () =>
-            {
-                _navigationService.Navigate(typeof(LearningStoragePage));
-                return Task.CompletedTask;
-            }
-        });
-
-        RegisterShortcut(new ShortcutDefinition
-        {
-            Id = "Global.NavigateRoadmap",
-            Gesture = new ShortcutGesture(ShortcutKey.Number9, ShortcutModifiers.Control),
-            Scope = ShortcutScope.Global,
-            DescriptionKey = "Shell_TooltipRoadmap",
+            DescriptionKey = "Hub_RoadmapSystem_Tooltip",
             Priority = ShortcutPriority.Global,
             AllowWhenDialogActive = false,
             AllowWhenTextInputFocused = true,

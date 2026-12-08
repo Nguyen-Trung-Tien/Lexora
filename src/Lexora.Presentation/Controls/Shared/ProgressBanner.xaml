@@ -1,0 +1,63 @@
+<UserControl
+    x:Class="Lexora.Presentation.Controls.Shared.ProgressBanner"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Border x:Name="BannerRoot"
+            Background="{ThemeResource LexoraSurface1Brush}"
+            BorderBrush="{ThemeResource LexoraHairlineBorderBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="16,10"
+            Visibility="Collapsed">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+            <ProgressRing x:Name="TaskProgressRing"
+                          Width="16"
+                          Height="16"
+                          IsActive="False"
+                          VerticalAlignment="Center" />
+
+            <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBlock x:Name="TaskTitleText"
+                               Style="{StaticResource LexoraBodyTextStyle}"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock x:Name="PercentageText"
+                               Grid.Column="1"
+                               Style="{StaticResource LexoraTabularTextStyle}"
+                               FontSize="12"
+                               Foreground="{ThemeResource LexoraTextSecondaryBrush}" />
+                </Grid>
+                <ProgressBar x:Name="TaskProgressBar"
+                             Minimum="0"
+                             Maximum="100"
+                             Value="0"
+                             Height="4" />
+            </StackPanel>
+
+            <Button x:Name="CancelButton"
+                    Grid.Column="2"
+                    Style="{StaticResource LexoraSubtleButtonStyle}"
+                    VerticalAlignment="Center"
+                    Click="CancelButton_Click">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <FontIcon Glyph="&#xE711;" FontSize="11" />
+                    <TextBlock x:Name="CancelButtonText" FontSize="12" />
+                </StackPanel>
+            </Button>
+
+            <Button x:Name="DismissButton"
+                    Grid.Column="3"
+                    Style="{StaticResource LexoraSubtleButtonStyle}"
+                    Padding="6"
+                    Visibility="Collapsed"
+                    Click="DismissButton_Click">
+                <FontIcon Glyph="&#xE711;" FontSize="11" />
+            </Button>
+        </Grid>
+    </Border>
+</UserControl>

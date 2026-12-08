@@ -1,9 +1,22 @@
+using Lexora.Application.DTOs.Common;
+using Lexora.Application.Interfaces;
 using Lexora.Presentation.Services;
 using Lexora.Presentation.ViewModels;
+using Lexora.Presentation.Views.Dashboard;
+using Lexora.Presentation.Views.Grammar;
+using Lexora.Presentation.Views.Help;
+using Lexora.Presentation.Views.Homophones;
+using Lexora.Presentation.Views.KnowledgeGraph;
 using Lexora.Presentation.Views.KnowledgeStudio;
+using Lexora.Presentation.Views.LearningStorage;
 using Lexora.Presentation.Views.MemoryTips;
 using Lexora.Presentation.Views.Phrases;
 using Lexora.Presentation.Views.PracticeArena;
+using Lexora.Presentation.Views.Review;
+using Lexora.Presentation.Views.Roadmap;
+using Lexora.Presentation.Views.Settings;
+using Lexora.Presentation.Views.Test;
+using Lexora.Presentation.Views.Vocabulary;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -16,7 +29,10 @@ public sealed partial class ShellPage : Page
     private readonly INavigationService _navigationService;
     private readonly ILocalizationService _localizationService;
     private readonly IThemeService _themeService;
+    private readonly IBackgroundTaskCoordinator? _taskCoordinator;
+    private readonly IUserPreferencesService? _preferencesService;
     private readonly Dictionary<Type, bool> _pageThemeStates = new();
+    private bool _isFocusModeActive;
 
     public ShellPage()
     {
@@ -24,6 +40,8 @@ public sealed partial class ShellPage : Page
         _navigationService = App.Current.Services.GetRequiredService<INavigationService>();
         _localizationService = App.Current.Services.GetRequiredService<ILocalizationService>();
         _themeService = App.Current.Services.GetRequiredService<IThemeService>();
+        _taskCoordinator = App.Current.Services.GetService<IBackgroundTaskCoordinator>();
+        _preferencesService = App.Current.Services.GetService<IUserPreferencesService>();
 
         InitializeComponent();
 
@@ -34,6 +52,16 @@ public sealed partial class ShellPage : Page
         _localizationService.LanguageChanged += OnLanguageChanged;
         _themeService.ThemeChanged += OnThemeChanged;
         ActualThemeChanged += OnActualThemeChanged;
+
+        if (_taskCoordinator != null)
+        {
+            _taskCoordinator.ProgressUpdated += OnBackgroundTaskProgressUpdated;
+            GlobalProgressBanner.CancelRequested += (_, _) => _taskCoordinator.CancelActiveTask();
+            if (_taskCoordinator.CurrentProgress != null)
+            {
+                GlobalProgressBanner.UpdateProgress(_taskCoordinator.CurrentProgress);
+            }
+        }
 
         if (App.Current.Services.GetService<IShortcutManager>() is ShortcutManager sm)
         {
@@ -46,6 +74,10 @@ public sealed partial class ShellPage : Page
             _localizationService.LanguageChanged -= OnLanguageChanged;
             _themeService.ThemeChanged -= OnThemeChanged;
             ActualThemeChanged -= OnActualThemeChanged;
+            if (_taskCoordinator != null)
+            {
+                _taskCoordinator.ProgressUpdated -= OnBackgroundTaskProgressUpdated;
+            }
             if (App.Current.Services.GetService<IShortcutManager>() is ShortcutManager smClean)
             {
                 smClean.GlobalSearchRequested -= OnGlobalSearchRequested;
@@ -55,12 +87,44 @@ public sealed partial class ShellPage : Page
         };
     }
 
+    private void OnBackgroundTaskProgressUpdated(object? sender, BackgroundTaskProgress? progress)
+    {
+        DispatcherQueue.TryEnqueue(() => GlobalProgressBanner.UpdateProgress(progress));
+    }
+
+    public void ToggleCommandPalette()
+    {
+        if (CommandPaletteOverlay.IsOpen)
+        {
+            CommandPaletteOverlay.Hide();
+        }
+        else
+        {
+            CommandPaletteOverlay.Show();
+        }
+    }
+
+    public void SetFocusMode(bool enabled)
+    {
+        if (_isFocusModeActive == enabled) return;
+        _isFocusModeActive = enabled;
+
+        if (enabled)
+        {
+            NavView.IsPaneOpen = false;
+        }
+        else if (_preferencesService != null && NavView.DisplayMode == NavigationViewDisplayMode.Expanded)
+        {
+            NavView.IsPaneOpen = _preferencesService.GetPreferences().IsNavPaneOpen;
+        }
+    }
+
     private void OnListeningLabRequested(object? sender, EventArgs e)
     {
         DispatcherQueue.TryEnqueue(() =>
         {
             CommandPaletteOverlay?.Hide();
-            CommandPaletteOverlay?.OpenDictationLabDialog();
+            _navigationService.Navigate(typeof(PracticeArenaPage));
         });
     }
 
@@ -157,21 +221,24 @@ public sealed partial class ShellPage : Page
                         return;
                     }
 
+                    bool isFocusPage = ContentFrame.Content is ReviewPage or PracticeArenaPage or TestPage;
+                    SetFocusMode(isFocusPage);
+
                     NavigationViewItem? targetItem = ContentFrame.Content switch
                     {
-                        DashboardPage => NavItemDashboard,
-                        RoadmapPage => NavItemRoadmap,
-                        KnowledgeStudioPage => NavItemKnowledgeStudio,
-                        VocabularyPage => NavItemKnowledgeStudio,
-                        HomophonesPage => NavItemKnowledgeStudio,
-                        KnowledgeGraphPage => NavItemKnowledgeStudio,
-                        GrammarPage => NavItemKnowledgeStudio,
-                        PhrasesPage => NavItemKnowledgeStudio,
-                        MemoryTipsPage => NavItemKnowledgeStudio,
-                        PracticeArenaPage => NavItemPracticeArena,
-                        ReviewPage => NavItemPracticeArena,
-                        TestPage => NavItemPracticeArena,
-                        LearningStoragePage => NavItemLearningStorage,
+                        DashboardPage => NavItemCommandCenter,
+                        KnowledgeStudioPage => NavItemLexicon,
+                        VocabularyPage => NavItemLexicon,
+                        HomophonesPage => NavItemLexicon,
+                        KnowledgeGraphPage => NavItemLexicon,
+                        LearningStoragePage => NavItemLexicon,
+                        ReviewPage => NavItemReview,
+                        PracticeArenaPage => NavItemPractice,
+                        TestPage => NavItemPractice,
+                        GrammarPage => NavItemGrammar,
+                        PhrasesPage => NavItemGrammar,
+                        MemoryTipsPage => NavItemGrammar,
+                        RoadmapPage => NavItemRoadmapSystem,
                         SettingsPage => NavItemSettings,
                         HelpPage => NavItemSettings,
                         _ => null
@@ -256,16 +323,16 @@ public sealed partial class ShellPage : Page
         var tag = item.Tag?.ToString();
         var targetType = tag switch
         {
-            "Dashboard" => typeof(DashboardPage),
-            "Roadmap" => typeof(RoadmapPage),
-            "KnowledgeStudio" => typeof(KnowledgeStudioPage),
-            "PracticeArena" => typeof(PracticeArenaPage),
+            "CommandCenter" or "Dashboard" => typeof(DashboardPage),
+            "Lexicon" or "KnowledgeStudio" => typeof(KnowledgeStudioPage),
+            "Review" => typeof(ReviewPage),
+            "Practice" or "PracticeArena" => typeof(PracticeArenaPage),
+            "Grammar" => typeof(GrammarPage),
+            "RoadmapSystem" or "Roadmap" => typeof(RoadmapPage),
             "Vocabulary" => typeof(VocabularyPage),
             "Homophones" => typeof(HomophonesPage),
             "KnowledgeGraph" => typeof(KnowledgeGraphPage),
-            "Review" => typeof(ReviewPage),
             "Test" => typeof(TestPage),
-            "Grammar" => typeof(GrammarPage),
             "Phrases" => typeof(PhrasesPage),
             "MemoryTips" => typeof(MemoryTipsPage),
             "LearningStorage" => typeof(LearningStoragePage),
@@ -286,24 +353,22 @@ public sealed partial class ShellPage : Page
 
     private void UpdateNavigationLabels()
     {
-        NavHeaderOverview.Content = _localizationService.GetString("NavHeader_Overview");
-        NavHeaderLearning.Content = _localizationService.GetString("NavHeader_Workspaces");
-        NavHeaderArchive.Content = _localizationService.GetString("NavHeader_Archive");
-
-        NavItemDashboard.Content = _localizationService.GetString("Nav_Dashboard");
-        NavItemRoadmap.Content = _localizationService.GetString("Nav_Roadmap");
-        NavItemKnowledgeStudio.Content = _localizationService.GetString("Nav_KnowledgeStudio");
-        NavItemPracticeArena.Content = _localizationService.GetString("Nav_PracticeArena");
-        NavItemLearningStorage.Content = _localizationService.GetString("Nav_LearningStorage");
-        NavItemSettings.Content = _localizationService.GetString("Nav_Settings");
+        NavItemCommandCenter.Content = _localizationService.GetString("Hub_CommandCenter");
+        NavItemLexicon.Content = _localizationService.GetString("Hub_Lexicon");
+        NavItemReview.Content = _localizationService.GetString("Hub_Review");
+        NavItemPractice.Content = _localizationService.GetString("Hub_Practice");
+        NavItemGrammar.Content = _localizationService.GetString("Hub_Grammar");
+        NavItemRoadmapSystem.Content = _localizationService.GetString("Hub_RoadmapSystem");
+        NavItemSettings.Content = _localizationService.GetString("Hub_Settings");
         GlobalSearchBox.PlaceholderText = _localizationService.GetString("Search_Placeholder");
 
-        ToolTipService.SetToolTip(NavItemDashboard, _localizationService.GetString("Shell_TooltipDashboard"));
-        ToolTipService.SetToolTip(NavItemRoadmap, _localizationService.GetString("Shell_TooltipRoadmap"));
-        ToolTipService.SetToolTip(NavItemKnowledgeStudio, $"{_localizationService.GetString("Nav_KnowledgeStudio")} (Ctrl+2)");
-        ToolTipService.SetToolTip(NavItemPracticeArena, $"{_localizationService.GetString("Nav_PracticeArena")} (Ctrl+6)");
-        ToolTipService.SetToolTip(NavItemLearningStorage, _localizationService.GetString("Shell_TooltipLearningStorage"));
-        ToolTipService.SetToolTip(NavItemSettings, _localizationService.GetString("Shell_TooltipSettings"));
+        ToolTipService.SetToolTip(NavItemCommandCenter, _localizationService.GetString("Hub_CommandCenter_Tooltip"));
+        ToolTipService.SetToolTip(NavItemLexicon, _localizationService.GetString("Hub_Lexicon_Tooltip"));
+        ToolTipService.SetToolTip(NavItemReview, _localizationService.GetString("Hub_Review_Tooltip"));
+        ToolTipService.SetToolTip(NavItemPractice, _localizationService.GetString("Hub_Practice_Tooltip"));
+        ToolTipService.SetToolTip(NavItemGrammar, _localizationService.GetString("Hub_Grammar_Tooltip"));
+        ToolTipService.SetToolTip(NavItemRoadmapSystem, _localizationService.GetString("Hub_RoadmapSystem_Tooltip"));
+        ToolTipService.SetToolTip(NavItemSettings, _localizationService.GetString("Hub_Settings_Tooltip"));
         ToolTipService.SetToolTip(GlobalSearchBox, _localizationService.GetString("Shell_SearchTooltip"));
     }
 
@@ -569,15 +634,15 @@ public sealed partial class ShellPage : Page
                 {
                     case "Dashboard":
                         _navigationService.Navigate(typeof(DashboardPage));
-                        NavView.SelectedItem = NavItemDashboard;
+                        NavView.SelectedItem = NavItemCommandCenter;
                         break;
                     case "Roadmap":
                         _navigationService.Navigate(typeof(RoadmapPage));
-                        NavView.SelectedItem = NavItemRoadmap;
+                        NavView.SelectedItem = NavItemRoadmapSystem;
                         break;
                     case "KnowledgeGraph":
                         _navigationService.Navigate(typeof(KnowledgeStudioPage), "KnowledgeGraph");
-                        NavView.SelectedItem = NavItemKnowledgeStudio;
+                        NavView.SelectedItem = NavItemLexicon;
                         break;
                     case "Help":
                         _navigationService.Navigate(typeof(HelpPage));
@@ -585,35 +650,35 @@ public sealed partial class ShellPage : Page
                         break;
                     case "Vocabulary":
                         _navigationService.Navigate(typeof(KnowledgeStudioPage), "Vocabulary");
-                        NavView.SelectedItem = NavItemKnowledgeStudio;
+                        NavView.SelectedItem = NavItemLexicon;
                         break;
                     case "Homophones":
                         _navigationService.Navigate(typeof(KnowledgeStudioPage), "Homophones");
-                        NavView.SelectedItem = NavItemKnowledgeStudio;
+                        NavView.SelectedItem = NavItemLexicon;
                         break;
                     case "Review":
-                        _navigationService.Navigate(typeof(PracticeArenaPage), "Review");
-                        NavView.SelectedItem = NavItemPracticeArena;
+                        _navigationService.Navigate(typeof(ReviewPage));
+                        NavView.SelectedItem = NavItemReview;
                         break;
                     case "Test":
                         _navigationService.Navigate(typeof(PracticeArenaPage), "Test");
-                        NavView.SelectedItem = NavItemPracticeArena;
+                        NavView.SelectedItem = NavItemPractice;
                         break;
                     case "Grammar":
-                        _navigationService.Navigate(typeof(KnowledgeStudioPage), "Grammar");
-                        NavView.SelectedItem = NavItemKnowledgeStudio;
+                        _navigationService.Navigate(typeof(GrammarPage));
+                        NavView.SelectedItem = NavItemGrammar;
                         break;
                     case "Phrases":
-                        _navigationService.Navigate(typeof(KnowledgeStudioPage), "Phrases");
-                        NavView.SelectedItem = NavItemKnowledgeStudio;
+                        _navigationService.Navigate(typeof(PhrasesPage));
+                        NavView.SelectedItem = NavItemGrammar;
                         break;
                     case "MemoryTips":
-                        _navigationService.Navigate(typeof(KnowledgeStudioPage), "MemoryTips");
-                        NavView.SelectedItem = NavItemKnowledgeStudio;
+                        _navigationService.Navigate(typeof(MemoryTipsPage));
+                        NavView.SelectedItem = NavItemGrammar;
                         break;
                     case "LearningStorage":
                         _navigationService.Navigate(typeof(LearningStoragePage));
-                        NavView.SelectedItem = NavItemLearningStorage;
+                        NavView.SelectedItem = NavItemLexicon;
                         break;
                     case "Settings":
                         _navigationService.Navigate(typeof(SettingsPage));
@@ -626,21 +691,21 @@ public sealed partial class ShellPage : Page
             if (chosen.TargetType == "Homophone")
             {
                 _navigationService.Navigate(typeof(HomophonesPage), chosen.SearchTerm ?? chosen.Title);
-                NavView.SelectedItem = NavItemKnowledgeStudio;
+                NavView.SelectedItem = NavItemLexicon;
                 return;
             }
 
             if (chosen.TargetType == "Grammar")
             {
                 _navigationService.Navigate(typeof(GrammarPage), chosen.SearchTerm ?? chosen.Title);
-                NavView.SelectedItem = NavItemKnowledgeStudio;
+                NavView.SelectedItem = NavItemGrammar;
                 return;
             }
 
             if (!string.IsNullOrEmpty(chosen.SearchTerm))
             {
                 _navigationService.Navigate(typeof(VocabularyPage), chosen.SearchTerm);
-                NavView.SelectedItem = NavItemKnowledgeStudio;
+                NavView.SelectedItem = NavItemLexicon;
                 return;
             }
         }
@@ -649,13 +714,13 @@ public sealed partial class ShellPage : Page
         if (!string.IsNullOrEmpty(query))
         {
             _navigationService.Navigate(typeof(VocabularyPage), query);
-            NavView.SelectedItem = NavItemKnowledgeStudio;
+            NavView.SelectedItem = NavItemLexicon;
         }
     }
 
     private void ReviewNowButton_Click(object sender, RoutedEventArgs e)
     {
-        _navigationService.Navigate(typeof(PracticeArenaPage), "Review");
-        NavView.SelectedItem = NavItemPracticeArena;
+        _navigationService.Navigate(typeof(ReviewPage));
+        NavView.SelectedItem = NavItemReview;
     }
 }

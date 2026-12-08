@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.IO;
+using System.Xml.Linq;
 
 namespace Lexora.Presentation.Services;
 
@@ -53,11 +55,41 @@ public partial class LocalizationService : ILocalizationService
         RegisterPhrases(vi, en);
         RegisterMemoryTips(vi, en);
 
+        LoadReswIntoDictionary("vi-VN", vi);
+        LoadReswIntoDictionary("en-US", en);
+
         return new Dictionary<string, Dictionary<string, string>>
         {
             ["vi-VN"] = vi,
             ["en-US"] = en
         };
+    }
+
+    private static void LoadReswIntoDictionary(string cultureCode, Dictionary<string, string> target)
+    {
+        try
+        {
+            var reswPath = Path.Combine(AppContext.BaseDirectory, "Strings", cultureCode, "Resources.resw");
+            if (!File.Exists(reswPath))
+            {
+                return;
+            }
+
+            var doc = XDocument.Load(reswPath);
+            foreach (var data in doc.Root?.Elements("data") ?? Enumerable.Empty<XElement>())
+            {
+                var name = data.Attribute("name")?.Value;
+                var value = data.Element("value")?.Value;
+                if (!string.IsNullOrWhiteSpace(name) && value is not null)
+                {
+                    target[name] = value;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[LocalizationService] Failed to load {cultureCode} .resw: {ex.Message}");
+        }
     }
 
     public string CurrentLanguage => _currentLanguage;

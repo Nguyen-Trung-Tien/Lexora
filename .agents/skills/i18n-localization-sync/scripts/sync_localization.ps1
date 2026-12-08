@@ -62,6 +62,38 @@ foreach ($file in $locFiles) {
     }
 }
 
+# Also parse Strings/vi-VN/Resources.resw and Strings/en-US/Resources.resw
+$reswFiles = @(
+    @{ Lang = "vi"; Path = "src/Lexora.Presentation/Strings/vi-VN/Resources.resw"; Target = $viKeys },
+    @{ Lang = "en"; Path = "src/Lexora.Presentation/Strings/en-US/Resources.resw"; Target = $enKeys }
+)
+
+foreach ($entry in $reswFiles) {
+    if (Test-Path $entry.Path) {
+        [xml]$reswXml = Get-Content $entry.Path -Encoding UTF8
+        foreach ($dataNode in $reswXml.root.data) {
+            if ($dataNode.name) {
+                [void]$entry.Target.Add($dataNode.name)
+            }
+        }
+    }
+}
+
+# Verify all ErrorCodes constants from AppError.cs are localized in both vi-VN and en-US
+$appErrorPath = "src/Lexora.Domain/Common/AppError.cs"
+$missingErrorCodes = @()
+if (Test-Path $appErrorPath) {
+    $errLines = Get-Content $appErrorPath
+    foreach ($errLine in $errLines) {
+        if ($errLine -match 'public\s+const\s+string\s+\w+\s*=\s*"([A-Z0-9_]+)"') {
+            $code = $matches[1]
+            if (-not $viKeys.Contains($code) -or -not $enKeys.Contains($code)) {
+                $missingErrorCodes += $code
+            }
+        }
+    }
+}
+
 $missingInEn = @($viKeys | Where-Object { -not $enKeys.Contains($_) })
 $missingInVi = @($enKeys | Where-Object { -not $viKeys.Contains($_) })
 
@@ -93,7 +125,7 @@ if ($CheckXaml) {
 }
 
 $totalKeys = [Math]::Max($viKeys.Count, $enKeys.Count)
-$isParityOk = ($missingInEn.Count -eq 0) -and ($missingInVi.Count -eq 0) -and ($missingInService.Count -eq 0)
+$isParityOk = ($missingInEn.Count -eq 0) -and ($missingInVi.Count -eq 0) -and ($missingInService.Count -eq 0) -and ($missingErrorCodes.Count -eq 0)
 
 $report = [PSCustomObject]@{
     Timestamp          = (Get-Date).ToString("o")
@@ -130,6 +162,13 @@ if ($JsonOutput) {
         Write-Host "`nKeys referenced in XAML but MISSING in LocalizationService ($($missingInService.Count)):" -ForegroundColor Red
         foreach ($m in $missingInService) {
             Write-Host "  [$($m.Key)] at $($m.File):$($m.Line)" -ForegroundColor Yellow
+        }
+    }
+
+    if ($missingErrorCodes.Count -gt 0) {
+        Write-Host "`nErrorCodes missing from vi-VN/en-US localization ($($missingErrorCodes.Count)):" -ForegroundColor Red
+        foreach ($c in $missingErrorCodes) {
+            Write-Host "  - $c" -ForegroundColor Yellow
         }
     }
 

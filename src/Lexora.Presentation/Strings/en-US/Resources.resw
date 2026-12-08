@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <!-- 6-Hub Shell & Navigation -->
+  <data name="Hub_CommandCenter" xml:space="preserve"><value>Command Center</value></data>
+  <data name="Hub_CommandCenter_Tooltip" xml:space="preserve"><value>Command Center (Ctrl+1)</value></data>
+  <data name="Hub_Lexicon" xml:space="preserve"><value>Lexicon Workspace</value></data>
+  <data name="Hub_Lexicon_Tooltip" xml:space="preserve"><value>Lexicon Workspace (Ctrl+2)</value></data>
+  <data name="Hub_Review" xml:space="preserve"><value>SRS &amp; Smart Review</value></data>
+  <data name="Hub_Review_Tooltip" xml:space="preserve"><value>SRS &amp; Smart Review (Ctrl+3)</value></data>
+  <data name="Hub_Practice" xml:space="preserve"><value>Practice Studio</value></data>
+  <data name="Hub_Practice_Tooltip" xml:space="preserve"><value>Practice Studio (Ctrl+4)</value></data>
+  <data name="Hub_Grammar" xml:space="preserve"><value>Grammar &amp; Context</value></data>
+  <data name="Hub_Grammar_Tooltip" xml:space="preserve"><value>Grammar &amp; Context (Ctrl+5)</value></data>
+  <data name="Hub_RoadmapSystem" xml:space="preserve"><value>Roadmap &amp; System</value></data>
+  <data name="Hub_RoadmapSystem_Tooltip" xml:space="preserve"><value>Roadmap &amp; System (Ctrl+6)</value></data>
+  <data name="Hub_Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Hub_Settings_Tooltip" xml:space="preserve"><value>System Settings</value></data>
+  <data name="TitleBar_CommandPaletteHint" xml:space="preserve"><value>Search commands, words, grammar...</value></data>
+
+  <!-- Shared Controls & Dialogs -->
+  <data name="Shared_Retry" xml:space="preserve"><value>Retry</value></data>
+  <data name="Shared_Copy" xml:space="preserve"><value>Copy</value></data>
+  <data name="Shared_Copied" xml:space="preserve"><value>Copied</value></data>
+  <data name="Shared_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Shared_Confirm" xml:space="preserve"><value>Confirm</value></data>
+  <data name="Shared_ResetFilters" xml:space="preserve"><value>Reset Filters</value></data>
+  <data name="Shared_ErrorCodeLabel" xml:space="preserve"><value>Error Code</value></data>
+  <data name="Shared_CorrelationIdLabel" xml:space="preserve"><value>Correlation ID</value></data>
+  <data name="Shared_EmptyDefaultTitle" xml:space="preserve"><value>No items yet</value></data>
+  <data name="Shared_EmptyDefaultDesc" xml:space="preserve"><value>Add a new item or adjust your filters to get started.</value></data>
+  <data name="Shared_FilteredEmptyTitle" xml:space="preserve"><value>No matching results</value></data>
+  <data name="Shared_FilteredEmptyDesc" xml:space="preserve"><value>Try changing your search query or resetting active filters.</value></data>
+  <data name="Shared_ErrorDefaultTitle" xml:space="preserve"><value>Something went wrong</value></data>
+
+  <!-- Background Task Banner -->
+  <data name="Progress_Running" xml:space="preserve"><value>Running background task...</value></data>
+  <data name="Progress_Completed" xml:space="preserve"><value>Completed</value></data>
+  <data name="Progress_Cancelled" xml:space="preserve"><value>Task cancelled</value></data>
+  <data name="Progress_Failed" xml:space="preserve"><value>Task failed</value></data>
+
+  <!-- Command Palette (Ctrl+K) -->
+  <data name="Palette_Searching" xml:space="preserve"><value>Searching...</value></data>
+  <data name="Palette_SearchError" xml:space="preserve"><value>Unable to complete search right now.</value></data>
+  <data name="Palette_Category_Vocabulary" xml:space="preserve"><value>Vocabulary</value></data>
+  <data name="Palette_Category_Grammar" xml:space="preserve"><value>Grammar</value></data>
+  <data name="Palette_Category_Phrase" xml:space="preserve"><value>Phrase</value></data>
+  <data name="Palette_Category_Navigation" xml:space="preserve"><value>Navigation</value></data>
+  <data name="Palette_Category_Action" xml:space="preserve"><value>Action</value></data>
+
+  <!-- Standardized ErrorCodes (Phase 1 & Phase 2 - 100% Parity) -->
+  <data name="LEX_DB_LOCKED" xml:space="preserve"><value>The database is busy with another operation. Please try again shortly.</value></data>
+  <data name="LEX_DB_MIGRATION_FAILED" xml:space="preserve"><value>Database schema upgrade failed. Please check your latest backup.</value></data>
+  <data name="LEX_DB_BACKUP_INVALID" xml:space="preserve"><value>The backup file is invalid or not a valid Lexora SQLite database.</value></data>
+  <data name="LEX_IO_PATH_BLOCKED" xml:space="preserve"><value>The file path is invalid or blocked for security reasons.</value></data>
+  <data name="LEX_IO_IMPORT_TOO_LARGE" xml:space="preserve"><value>The import file exceeds the maximum allowed size (20 MB).</value></data>
+  <data name="LEX_IO_CONFIG_CORRUPTED" xml:space="preserve"><value>The configuration file was corrupted and reset to safe defaults.</value></data>
+  <data name="LEX_SRS_INVALID_RATING" xml:space="preserve"><value>Invalid review rating (must be between 0 and 4).</value></data>
+  <data name="LEX_SRS_CARD_NOT_FOUND" xml:space="preserve"><value>The requested review card could not be found.</value></data>
+  <data name="LEX_AUDIO_TTS_UNAVAILABLE" xml:space="preserve"><value>Windows Text-to-Speech is currently unavailable on this device.</value></data>
+  <data name="LEX_NET_OFFLINE" xml:space="preserve"><value>No internet connection. Lexora is running in offline mode.</value></data>
+
+  <data name="IO_FILE_NOT_FOUND" xml:space="preserve"><value>The requested file could not be found on disk.</value></data>
+  <data name="IO_FILE_LOCKED" xml:space="preserve"><value>The file is currently in use by another process. Close it and retry.</value></data>
+  <data name="IO_PAYLOAD_TOO_LARGE" xml:space="preserve"><value>Input payload exceeds the maximum allowed limit (20 MB).</value></data>
+  <data name="IO_INVALID_FORMAT" xml:space="preserve"><value>Invalid file format or missing required columns.</value></data>
+  <data name="IO_INVALID_SQLITE_HEADER" xml:space="preserve"><value>The restore file does not have a valid SQLite header signature.</value></data>
+  <data name="IO_PATH_TRAVERSAL_BLOCKED" xml:space="preserve"><value>Path traversal outside the allowed directory was blocked.</value></data>
+
+  <data name="OS_PERM_WRITE_DENIED" xml:space="preserve"><value>Write permission denied for the target directory. Please choose another folder.</value></data>
+  <data name="OS_PERM_DPAPI_FAILED" xml:space="preserve"><value>Windows DPAPI encryption or decryption failed.</value></data>
+
+  <data name="DB_CONNECTION_FAILED" xml:space="preserve"><value>Failed to connect to the local SQLite database.</value></data>
+  <data name="DB_LOCK_TIMEOUT" xml:space="preserve"><value>Database lock timed out. Please try again.</value></data>
+  <data name="DB_CONSTRAINT_VIOLATION" xml:space="preserve"><value>The operation violated a database integrity constraint.</value></data>
+  <data name="CONFLICT_VERSION_MISMATCH" xml:space="preserve"><value>This record was modified elsewhere. Please reload before saving.</value></data>
+
+  <data name="VALIDATION_EMPTY_INPUT" xml:space="preserve"><value>Required input cannot be empty.</value></data>
+  <data name="VALIDATION_DUPLICATE_ENTRY" xml:space="preserve"><value>This entry already exists.</value></data>
+  <data name="VALIDATION_INVALID_FORMAT" xml:space="preserve"><value>The entered value does not match the expected format.</value></data>
+
+  <data name="SRS_INVALID_RATING" xml:space="preserve"><value>Invalid spaced repetition rating value.</value></data>
+  <data name="SRS_CARD_NOT_FOUND" xml:space="preserve"><value>The spaced repetition card was not found.</value></data>
+
+  <data name="EXAM_NO_QUESTIONS_AVAILABLE" xml:space="preserve"><value>Not enough questions or vocabulary items to start the exam simulation.</value></data>
+  <data name="EXAM_SESSION_NOT_FOUND" xml:space="preserve"><value>The saved exam session could not be found.</value></data>
+  <data name="EXAM_CHECKPOINT_CORRUPTED" xml:space="preserve"><value>The saved exam checkpoint is corrupted and cannot be restored.</value></data>
+
+  <data name="AUDIO_TTS_UNAVAILABLE" xml:space="preserve"><value>No English Text-to-Speech voice was found on Windows.</value></data>
+  <data name="AUDIO_INVALID_LOOP_RANGE" xml:space="preserve"><value>Invalid A-B loop range (start time A must be less than end time B).</value></data>
+  <data name="AUDIO_CACHE_FAILED" xml:space="preserve"><value>Failed to write pronunciation audio to the local cache.</value></data>
+
+  <data name="UPDATE_NETWORK_OFFLINE" xml:space="preserve"><value>Cannot check for updates while offline.</value></data>
+  <data name="UPDATE_CHECK_FAILED" xml:space="preserve"><value>Update check failed. Please try again later.</value></data>
+
+  <data name="INTERNAL_UNEXPECTED_ERROR" xml:space="preserve"><value>An unexpected error occurred. You can copy the correlation ID for diagnostics.</value></data>
+  <data name="INTERNAL_TASK_CANCELLED" xml:space="preserve"><value>The task was cancelled as requested.</value></data>
+</root>

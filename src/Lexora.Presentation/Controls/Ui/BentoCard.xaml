@@ -1,0 +1,44 @@
+<UserControl
+    x:Class="Lexora.Presentation.Controls.Ui.BentoCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Border Style="{StaticResource LexoraBentoCardBorderStyle}">
+        <Grid RowDefinitions="Auto,*" RowSpacing="12">
+            <Grid x:Name="HeaderGrid"
+                  ColumnDefinitions="Auto,*,Auto"
+                  ColumnSpacing="10"
+                  Visibility="Collapsed">
+                <Border x:Name="IconBadge"
+                        Width="30"
+                        Height="30"
+                        CornerRadius="{StaticResource LexoraChipCornerRadius}"
+                        Background="{ThemeResource LexoraSurface2Brush}"
+                        VerticalAlignment="Center"
+                        Visibility="Collapsed">
+                    <FontIcon x:Name="HeaderIcon"
+                              FontSize="14"
+                              Foreground="{ThemeResource LexoraAccentBrush}"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock x:Name="TitleText"
+                               Style="{StaticResource LexoraSectionTitleTextStyle}" />
+                    <TextBlock x:Name="SubtitleText"
+                               Style="{StaticResource LexoraCaptionTextStyle}"
+                               Visibility="Collapsed" />
+                </StackPanel>
+                <ContentPresenter x:Name="HeaderActionPresenter"
+                                  Grid.Column="2"
+                                  VerticalAlignment="Center" />
+            </Grid>
+
+            <ContentPresenter x:Name="BodyPresenter"
+                              Grid.Row="1" />
+        </Grid>
+    </Border>
+</UserControl>

@@ -5,9 +5,11 @@ using Lexora.Presentation.Services;
 using Lexora.Presentation.Views.Common;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI;
+using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Windows.Graphics;
 using WinRT.Interop;
 
@@ -39,6 +41,10 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
 
+        Activated += OnWindowActivated;
+        AppTitleBar.SizeChanged += (_, _) => UpdateTitleBarPassthroughRegions();
+        TitleBarCommandPaletteButton.SizeChanged += (_, _) => UpdateTitleBarPassthroughRegions();
+
         if (Content is FrameworkElement root)
         {
             root.Loaded += (s, e) =>
@@ -69,6 +75,7 @@ public sealed partial class MainWindow : Window
 
         // 3. Apply saved window size & position (or center on first run)
         ApplyWindowPlacement();
+        UpdateAppTitle();
 
         _localizationService.LanguageChanged += (s, e) =>
         {
@@ -408,7 +415,7 @@ public sealed partial class MainWindow : Window
         var prefs = _userPreferencesService.GetPreferences();
         var appWindow = AppWindow;
 
-        // Enforce minimum size
+        // Enforce minimum size and window presenter capabilities
         appWindow.SetPresenter(AppWindowPresenterKind.Overlapped);
         var presenter = appWindow.Presenter as OverlappedPresenter;
         if (presenter != null)
@@ -418,23 +425,40 @@ public sealed partial class MainWindow : Window
             presenter.IsMinimizable = true;
         }
 
-        var displayArea = DisplayArea.GetFromWindowId(appWindow.Id, DisplayAreaFallback.Nearest);
-        var workArea = displayArea.WorkArea;
+        // Multi-Monitor Safety: Verify saved coordinates fall within an active DisplayArea
+        DisplayArea? targetDisplay = null;
+        if (prefs.WindowX >= 0 && prefs.WindowY >= 0)
+        {
+            var allDisplays = DisplayArea.FindAll();
+            for (int i = 0; i < allDisplays.Count; i++)
+            {
+                var candidate = allDisplays[i];
+                var wa = candidate.WorkArea;
+                bool intersectsX = prefs.WindowX < wa.X + wa.Width && (prefs.WindowX + prefs.WindowWidth) > wa.X;
+                bool intersectsY = prefs.WindowY < wa.Y + wa.Height && (prefs.WindowY + prefs.WindowHeight) > wa.Y;
+                if (intersectsX && intersectsY)
+                {
+                    targetDisplay = candidate;
+                    break;
+                }
+            }
+        }
+
+        targetDisplay ??= DisplayArea.Primary ?? DisplayArea.GetFromWindowId(appWindow.Id, DisplayAreaFallback.Primary);
+        var workArea = targetDisplay.WorkArea;
 
         // Clamp desired size to work area, respecting minimum dimensions
         int desiredW = Math.Max(MinWindowWidth, Math.Min(prefs.WindowWidth, workArea.Width));
         int desiredH = Math.Max(MinWindowHeight, Math.Min(prefs.WindowHeight, workArea.Height));
 
         int posX, posY;
-        if (prefs.WindowX < 0 || prefs.WindowY < 0)
+        if (prefs.WindowX < 0 || prefs.WindowY < 0 || targetDisplay == DisplayArea.Primary && !IsWithinWorkArea(prefs.WindowX, prefs.WindowY, workArea))
         {
-            // First run: center window on the primary display work area
-            posX = workArea.X + (workArea.Width - desiredW) / 2;
-            posY = workArea.Y + (workArea.Height - desiredH) / 2;
+            posX = workArea.X + Math.Max(0, (workArea.Width - desiredW) / 2);
+            posY = workArea.Y + Math.Max(0, (workArea.Height - desiredH) / 2);
         }
         else
         {
-            // Restore previous position, but clamp so the window stays on screen
             posX = Math.Max(workArea.X, Math.Min(prefs.WindowX, workArea.X + workArea.Width - desiredW));
             posY = Math.Max(workArea.Y, Math.Min(prefs.WindowY, workArea.Y + workArea.Height - desiredH));
         }
@@ -444,6 +468,66 @@ public sealed partial class MainWindow : Window
         if (prefs.IsMaximized && presenter != null)
         {
             presenter.Maximize();
+        }
+    }
+
+    private static bool IsWithinWorkArea(int x, int y, RectInt32 workArea)
+        => x >= workArea.X && x < workArea.X + workArea.Width && y >= workArea.Y && y < workArea.Y + workArea.Height;
+
+    private void OnWindowActivated(object sender, WindowActivatedEventArgs args)
+    {
+        bool isInactive = args.WindowActivationState == WindowActivationState.Deactivated;
+        var titleFgKey = isInactive ? "LexoraTitleBarInactiveForegroundBrush" : "LexoraTitleBarActiveForegroundBrush";
+        var borderKey = isInactive ? "LexoraWindowInactiveBorderBrush" : "LexoraWindowActiveBorderBrush";
+
+        if (Microsoft.UI.Xaml.Application.Current.Resources.TryGetValue(titleFgKey, out var fgObj) && fgObj is Brush fgBrush)
+        {
+            AppTitleTextBlock.Foreground = fgBrush;
+        }
+        if (Microsoft.UI.Xaml.Application.Current.Resources.TryGetValue(borderKey, out var borderObj) && borderObj is Brush borderBrush)
+        {
+            AppTitleBar.BorderBrush = borderBrush;
+        }
+        TitleBarCommandPaletteButton.Opacity = isInactive ? 0.65 : 1.0;
+    }
+
+    private void UpdateTitleBarPassthroughRegions()
+    {
+        try
+        {
+            if (AppTitleBar.XamlRoot == null || TitleBarCommandPaletteButton.ActualWidth <= 0)
+            {
+                return;
+            }
+
+            var scale = AppTitleBar.XamlRoot.RasterizationScale;
+            var transform = TitleBarCommandPaletteButton.TransformToVisual(null);
+            var bounds = transform.TransformBounds(new Windows.Foundation.Rect(
+                0,
+                0,
+                TitleBarCommandPaletteButton.ActualWidth,
+                TitleBarCommandPaletteButton.ActualHeight));
+
+            var rect = new RectInt32(
+                (int)Math.Round(bounds.X * scale),
+                (int)Math.Round(bounds.Y * scale),
+                (int)Math.Round(bounds.Width * scale),
+                (int)Math.Round(bounds.Height * scale));
+
+            var nonClientInputSrc = InputNonClientPointerSource.GetForWindowId(AppWindow.Id);
+            nonClientInputSrc.SetRegionRects(NonClientRegionKind.Passthrough, [rect]);
+        }
+        catch
+        {
+            // Ignore during early initialization before XamlRoot is ready
+        }
+    }
+
+    private void TitleBarCommandPaletteButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (RootFrame.Content is ShellPage shell)
+        {
+            shell.ToggleCommandPalette();
         }
     }
 
@@ -482,5 +566,6 @@ public sealed partial class MainWindow : Window
         var title = _localizationService.GetString("AppTitle");
         Title = title;
         AppTitleTextBlock.Text = title;
+        TitleBarCommandPaletteHint.Text = _localizationService.GetString("TitleBar_CommandPaletteHint");
     }
 }

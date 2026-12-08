@@ -1,0 +1,84 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ===================================================================== -->
+    <!-- LEXORA v2.0 TYPOGRAPHY TOKENS                                         -->
+    <!-- Crisp Vietnamese diacritics (Segoe UI Variable) + tabular-nums         -->
+    <!-- ===================================================================== -->
+
+    <FontFamily x:Key="LexoraDisplayFont">Segoe UI Variable Display, Segoe UI</FontFamily>
+    <FontFamily x:Key="LexoraTextFont">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="LexoraMonoFont">Cascadia Mono, Consolas</FontFamily>
+
+    <Style x:Key="LexoraHeroTitleTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource LexoraDisplayFont}" />
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LineHeight" Value="36" />
+        <Setter Property="Foreground" Value="{ThemeResource LexoraTextPrimaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="LexoraPageTitleTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource LexoraDisplayFont}" />
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LineHeight" Value="28" />
+        <Setter Property="Foreground" Value="{ThemeResource LexoraTextPrimaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="LexoraSectionTitleTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource LexoraDisplayFont}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LineHeight" Value="22" />
+        <Setter Property="Foreground" Value="{ThemeResource LexoraTextPrimaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="LexoraBodyTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource LexoraTextFont}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="LineHeight" Value="20" />
+        <Setter Property="Foreground" Value="{ThemeResource LexoraTextPrimaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="LexoraCaptionTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource LexoraTextFont}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="LineHeight" Value="16" />
+        <Setter Property="Foreground" Value="{ThemeResource LexoraTextSecondaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- Tabular Numerals (prevents jitter on streaks, timers, FSRS, scores, DB size) -->
+    <Style x:Key="LexoraTabularTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource LexoraTextFont}" />
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+        <Setter Property="Foreground" Value="{ThemeResource LexoraTextPrimaryBrush}" />
+    </Style>
+
+    <Style x:Key="LexoraTabularMetricNumberStyle" TargetType="TextBlock" BasedOn="{StaticResource LexoraTabularTextStyle}">
+        <Setter Property="FontFamily" Value="{StaticResource LexoraDisplayFont}" />
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+
+    <Style x:Key="LexoraTabularHeroNumberStyle" TargetType="TextBlock" BasedOn="{StaticResource LexoraTabularTextStyle}">
+        <Setter Property="FontFamily" Value="{StaticResource LexoraDisplayFont}" />
+        <Setter Property="FontSize" Value="32" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+
+    <Style x:Key="LexoraMonospaceStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource LexoraMonoFont}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+        <Setter Property="Foreground" Value="{ThemeResource LexoraTextPrimaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+</ResourceDictionary>

@@ -1,0 +1,50 @@
+<UserControl
+    x:Class="Lexora.Presentation.Controls.Shared.VirtualizedCollectionView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:ui="using:Lexora.Presentation.Controls.Ui"
+    xmlns:shared="using:Lexora.Presentation.Controls.Shared"
+    mc:Ignorable="d">
+
+    <Grid>
+        <!-- 1. Loading Skeleton State -->
+        <StackPanel x:Name="LoadingPanel" Spacing="10" Padding="4" Visibility="Collapsed">
+            <ui:SkeletonBlock Height="52" BlockCornerRadius="8" />
+            <ui:SkeletonBlock Height="52" BlockCornerRadius="8" />
+            <ui:SkeletonBlock Height="52" BlockCornerRadius="8" />
+            <ui:SkeletonBlock Height="52" BlockCornerRadius="8" />
+            <ui:SkeletonBlock Height="52" BlockCornerRadius="8" />
+        </StackPanel>
+
+        <!-- 2 & 3. Empty / FilteredEmpty State -->
+        <shared:EmptyStateView x:Name="EmptyView"
+                               Visibility="Collapsed"
+                               ActionRequested="EmptyView_ActionRequested" />
+
+        <!-- 4. Error State -->
+        <shared:ErrorStateView x:Name="ErrorView"
+                               Visibility="Collapsed"
+                               VerticalAlignment="Top"
+                               RetryRequested="ErrorView_RetryRequested" />
+
+        <!-- 5. Populated Virtualized ListView -->
+        <ListView x:Name="InnerListView"
+                  Visibility="Collapsed"
+                  ItemsSource="{x:Bind ItemsSource, Mode=OneWay}"
+                  ItemTemplate="{x:Bind ItemTemplate, Mode=OneWay}"
+                  SelectionMode="{x:Bind SelectionMode, Mode=OneWay}"
+                  SelectedItem="{x:Bind SelectedItem, Mode=TwoWay}"
+                  IsItemClickEnabled="{x:Bind IsItemClickEnabled, Mode=OneWay}"
+                  ItemClick="InnerListView_ItemClick"
+                  SelectionChanged="InnerListView_SelectionChanged"
+                  ShowsScrollingPlaceholders="True">
+            <ListView.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <ItemsStackPanel Orientation="Vertical" />
+                </ItemsPanelTemplate>
+            </ListView.ItemsPanel>
+        </ListView>
+    </Grid>
+</UserControl>

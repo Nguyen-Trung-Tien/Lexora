@@ -1,0 +1,52 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ===================================================================== -->
+    <!-- LEXORA v2.0 SHARED CONTROL STYLES                                     -->
+    <!-- ===================================================================== -->
+
+    <Style x:Key="LexoraBentoCardBorderStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource LexoraSurface1Brush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource LexoraHairlineBorderBrush}" />
+        <Setter Property="BorderThickness" Value="{StaticResource LexoraHairlineBorderThickness}" />
+        <Setter Property="CornerRadius" Value="{StaticResource LexoraCardCornerRadius}" />
+        <Setter Property="Padding" Value="{StaticResource LexoraCardPadding}" />
+    </Style>
+
+    <Style x:Key="LexoraPrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+        <Setter Property="CornerRadius" Value="{StaticResource LexoraChipCornerRadius}" />
+        <Setter Property="Padding" Value="14,7" />
+        <Setter Property="FontFamily" Value="{StaticResource LexoraTextFont}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style x:Key="LexoraDangerButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="{ThemeResource LexoraCriticalBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource LexoraOnAccentBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="{StaticResource LexoraChipCornerRadius}" />
+        <Setter Property="Padding" Value="14,7" />
+        <Setter Property="FontFamily" Value="{StaticResource LexoraTextFont}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style x:Key="LexoraSubtleButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{ThemeResource LexoraHairlineBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource LexoraChipCornerRadius}" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="FontFamily" Value="{StaticResource LexoraTextFont}" />
+    </Style>
+
+    <!-- Standardized ContentDialog Style with Internal Scroll Support -->
+    <Style x:Key="LexoraContentDialogStyle" TargetType="ContentDialog">
+        <Setter Property="CornerRadius" Value="{StaticResource LexoraCardCornerRadius}" />
+        <Setter Property="Background" Value="{ThemeResource LexoraSurface1Brush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource LexoraHairlineBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="DefaultButton" Value="Primary" />
+    </Style>
+
+</ResourceDictionary>

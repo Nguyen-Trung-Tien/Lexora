@@ -1,0 +1,142 @@
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ===================================================================== -->
+    <!-- LEXORA v2.0 DESIGN TOKENS (Deep Slate Mica + Academic Cobalt)         -->
+    <!-- Supports: Light, Default (Dark), HighContrast, and Window Inactive     -->
+    <!-- ===================================================================== -->
+
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <!-- Surface Elevation Hierarchy -->
+            <SolidColorBrush x:Key="LexoraCanvasBrush" Color="#F3F5F8" />
+            <SolidColorBrush x:Key="LexoraSurface0Brush" Color="#F8FAFC" />
+            <SolidColorBrush x:Key="LexoraSurface1Brush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="LexoraSurface2Brush" Color="#EEF2F6" />
+            <SolidColorBrush x:Key="LexoraSurface3Brush" Color="#E2E8F0" />
+
+            <!-- Hairline 1px Border & Window Active/Inactive States -->
+            <SolidColorBrush x:Key="LexoraHairlineBorderBrush" Color="#000000" Opacity="0.13" />
+            <SolidColorBrush x:Key="LexoraWindowActiveBorderBrush" Color="#000000" Opacity="0.13" />
+            <SolidColorBrush x:Key="LexoraWindowInactiveBorderBrush" Color="#000000" Opacity="0.06" />
+            <SolidColorBrush x:Key="LexoraTitleBarActiveForegroundBrush" Color="#111827" />
+            <SolidColorBrush x:Key="LexoraTitleBarInactiveForegroundBrush" Color="#8C8C8C" />
+            <SolidColorBrush x:Key="LexoraInactiveCanvasBrush" Color="#ECEFF4" />
+
+            <!-- Text Hierarchy (WCAG AA) -->
+            <SolidColorBrush x:Key="LexoraTextPrimaryBrush" Color="#111827" />
+            <SolidColorBrush x:Key="LexoraTextSecondaryBrush" Color="#475467" />
+            <SolidColorBrush x:Key="LexoraTextTertiaryBrush" Color="#667085" />
+
+            <!-- Brand Accent: Academic Cobalt -->
+            <SolidColorBrush x:Key="LexoraAccentBrush" Color="#005FB8" />
+            <SolidColorBrush x:Key="LexoraAccentHoverBrush" Color="#004C99" />
+            <SolidColorBrush x:Key="LexoraAccentMutedBrush" Color="#475467" />
+            <SolidColorBrush x:Key="LexoraAccentSubtleBgBrush" Color="#EBF3FC" />
+            <SolidColorBrush x:Key="LexoraOnAccentBrush" Color="#FFFFFF" />
+
+            <!-- Semantic Status (WCAG AA) -->
+            <SolidColorBrush x:Key="LexoraSuccessBrush" Color="#087443" />
+            <SolidColorBrush x:Key="LexoraSuccessBgBrush" Color="#DFF6DD" />
+            <SolidColorBrush x:Key="LexoraCautionBrush" Color="#B54708" />
+            <SolidColorBrush x:Key="LexoraCautionBgBrush" Color="#FFF4CE" />
+            <SolidColorBrush x:Key="LexoraCriticalBrush" Color="#D92D20" />
+            <SolidColorBrush x:Key="LexoraCriticalBgBrush" Color="#FDE7E9" />
+            <SolidColorBrush x:Key="LexoraCriticalHoverBrush" Color="#B42318" />
+
+            <!-- Skeleton Shimmer -->
+            <SolidColorBrush x:Key="LexoraSkeletonBaseBrush" Color="#E2E8F0" />
+            <SolidColorBrush x:Key="LexoraSkeletonHighlightBrush" Color="#F8FAFC" />
+        </ResourceDictionary>
+
+        <!-- WinUI 3 'Default' represents Dark Theme -->
+        <ResourceDictionary x:Key="Default">
+            <!-- Surface Elevation Hierarchy -->
+            <SolidColorBrush x:Key="LexoraCanvasBrush" Color="#1C1F26" />
+            <SolidColorBrush x:Key="LexoraSurface0Brush" Color="#20242C" />
+            <SolidColorBrush x:Key="LexoraSurface1Brush" Color="#252A34" />
+            <SolidColorBrush x:Key="LexoraSurface2Brush" Color="#2E3440" />
+            <SolidColorBrush x:Key="LexoraSurface3Brush" Color="#383F4D" />
+
+            <!-- Hairline 1px Border & Window Active/Inactive States -->
+            <SolidColorBrush x:Key="LexoraHairlineBorderBrush" Color="#FFFFFF" Opacity="0.09" />
+            <SolidColorBrush x:Key="LexoraWindowActiveBorderBrush" Color="#FFFFFF" Opacity="0.09" />
+            <SolidColorBrush x:Key="LexoraWindowInactiveBorderBrush" Color="#FFFFFF" Opacity="0.04" />
+            <SolidColorBrush x:Key="LexoraTitleBarActiveForegroundBrush" Color="#F3F4F6" />
+            <SolidColorBrush x:Key="LexoraTitleBarInactiveForegroundBrush" Color="#808080" />
+            <SolidColorBrush x:Key="LexoraInactiveCanvasBrush" Color="#1A1D24" />
+
+            <!-- Text Hierarchy (WCAG AA) -->
+            <SolidColorBrush x:Key="LexoraTextPrimaryBrush" Color="#F3F4F6" />
+            <SolidColorBrush x:Key="LexoraTextSecondaryBrush" Color="#C5C5C5" />
+            <SolidColorBrush x:Key="LexoraTextTertiaryBrush" Color="#9CA3AF" />
+
+            <!-- Brand Accent: Academic Cobalt (Dark) -->
+            <SolidColorBrush x:Key="LexoraAccentBrush" Color="#60CDFF" />
+            <SolidColorBrush x:Key="LexoraAccentHoverBrush" Color="#7FD8FF" />
+            <SolidColorBrush x:Key="LexoraAccentMutedBrush" Color="#808080" />
+            <SolidColorBrush x:Key="LexoraAccentSubtleBgBrush" Color="#0C2548" />
+            <SolidColorBrush x:Key="LexoraOnAccentBrush" Color="#0F172A" />
+
+            <!-- Semantic Status (WCAG AA) -->
+            <SolidColorBrush x:Key="LexoraSuccessBrush" Color="#6CCB5F" />
+            <SolidColorBrush x:Key="LexoraSuccessBgBrush" Color="#123524" />
+            <SolidColorBrush x:Key="LexoraCautionBrush" Color="#FFD580" />
+            <SolidColorBrush x:Key="LexoraCautionBgBrush" Color="#433519" />
+            <SolidColorBrush x:Key="LexoraCriticalBrush" Color="#FF99A4" />
+            <SolidColorBrush x:Key="LexoraCriticalBgBrush" Color="#442726" />
+            <SolidColorBrush x:Key="LexoraCriticalHoverBrush" Color="#FFB3BC" />
+
+            <!-- Skeleton Shimmer -->
+            <SolidColorBrush x:Key="LexoraSkeletonBaseBrush" Color="#2E3440" />
+            <SolidColorBrush x:Key="LexoraSkeletonHighlightBrush" Color="#3B4252" />
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="HighContrast">
+            <SolidColorBrush x:Key="LexoraCanvasBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="LexoraSurface0Brush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="LexoraSurface1Brush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="LexoraSurface2Brush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="LexoraSurface3Brush" Color="{ThemeResource SystemColorWindowColor}" />
+
+            <SolidColorBrush x:Key="LexoraHairlineBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="LexoraWindowActiveBorderBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="LexoraWindowInactiveBorderBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+            <SolidColorBrush x:Key="LexoraTitleBarActiveForegroundBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="LexoraTitleBarInactiveForegroundBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+            <SolidColorBrush x:Key="LexoraInactiveCanvasBrush" Color="{ThemeResource SystemColorWindowColor}" />
+
+            <SolidColorBrush x:Key="LexoraTextPrimaryBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="LexoraTextSecondaryBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="LexoraTextTertiaryBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+
+            <SolidColorBrush x:Key="LexoraAccentBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="LexoraAccentHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="LexoraAccentMutedBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+            <SolidColorBrush x:Key="LexoraAccentSubtleBgBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="LexoraOnAccentBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
+
+            <SolidColorBrush x:Key="LexoraSuccessBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="LexoraSuccessBgBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="LexoraCautionBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="LexoraCautionBgBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="LexoraCriticalBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="LexoraCriticalBgBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="LexoraCriticalHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+
+            <SolidColorBrush x:Key="LexoraSkeletonBaseBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="LexoraSkeletonHighlightBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+
+    <!-- Layout, Radii & Border Tokens -->
+    <x:Double x:Key="LexoraHairlineThickness">1</x:Double>
+    <Thickness x:Key="LexoraHairlineBorderThickness">1</Thickness>
+    <CornerRadius x:Key="LexoraCardCornerRadius">8</CornerRadius>
+    <CornerRadius x:Key="LexoraChipCornerRadius">4</CornerRadius>
+    <CornerRadius x:Key="LexoraBadgeCornerRadius">12</CornerRadius>
+    <Thickness x:Key="LexoraCardPadding">16</Thickness>
+    <Thickness x:Key="LexoraWorkspacePadding">24</Thickness>
+
+</ResourceDictionary>
