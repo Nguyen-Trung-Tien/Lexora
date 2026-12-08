@@ -8,4 +8,5 @@ public interface IStatisticsService
     Task<DetailedAnalyticsDto> GetDetailedAnalyticsAsync(CancellationToken cancellationToken = default);
     Task<LearningIntelligenceReportDto> GetLearningIntelligenceReportAsync(CancellationToken cancellationToken = default);
     Task<IReadOnlyList<ExamScorePredictionDto>> GetExamScorePredictionsAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<StudyHistoryDayDto>> GetActivityHeatmapAsync(int days = 365, CancellationToken cancellationToken = default);
 }

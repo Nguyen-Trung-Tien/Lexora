@@ -314,10 +314,12 @@ public sealed partial class WordEditorDialog : ContentDialog
         RefreshPosGroupState();
 
         PrimaryButtonClick += WordEditorDialog_PrimaryButtonClick;
+        Closing += WordEditorDialog_Closing;
 
         // Auto-focus the Term input field when dialog loads
         Loaded += (s, e) =>
         {
+            CaptureDirtySnapshot();
             TermTextBox.Focus(FocusState.Programmatic);
             TermTextBox.SelectAll();
         };
@@ -659,6 +661,45 @@ public sealed partial class WordEditorDialog : ContentDialog
         );
 
         return true;
+    }
+
+    private string _initialDirtySnapshot = string.Empty;
+    private bool _dirtyCloseConfirmed;
+
+    private void CaptureDirtySnapshot()
+    {
+        _initialDirtySnapshot = BuildDirtySnapshot();
+        _dirtyCloseConfirmed = false;
+    }
+
+    private string BuildDirtySnapshot()
+    {
+        var meanings = string.Join("|", PosGroups.SelectMany(g => g.Meanings)
+            .Select(m => $"{m.DefinitionVi}::{m.DefinitionEn}::{m.Explanation}::{string.Join(",", m.Examples.Select(e => $"{e.SentenceEn}={e.SentenceVi}"))}"));
+        return $"{TermTextBox.Text?.Trim()}|{IpaUkTextBox.Text?.Trim()}|{IpaUsTextBox.Text?.Trim()}|{NotesTextBox.Text?.Trim()}|{LevelComboBox.SelectedItem}|{meanings}";
+    }
+
+    private bool HasUnsavedChanges()
+    {
+        return !string.Equals(_initialDirtySnapshot, BuildDirtySnapshot(), StringComparison.Ordinal);
+    }
+
+    private void WordEditorDialog_Closing(ContentDialog sender, ContentDialogClosingEventArgs args)
+    {
+        if (args.Result == ContentDialogResult.Primary || _dirtyCloseConfirmed)
+        {
+            return;
+        }
+
+        if (HasUnsavedChanges())
+        {
+            args.Cancel = true;
+            _dirtyCloseConfirmed = true;
+            DialogInfoBar.Severity = InfoBarSeverity.Warning;
+            DialogInfoBar.Title = Loc.GetString("Dialog_UnsavedChangesTitle");
+            DialogInfoBar.Message = Loc.GetString("Dialog_UnsavedChangesWarning");
+            DialogInfoBar.IsOpen = true;
+        }
     }
 
     private void WordEditorDialog_PrimaryButtonClick(ContentDialog sender, ContentDialogButtonClickEventArgs args)

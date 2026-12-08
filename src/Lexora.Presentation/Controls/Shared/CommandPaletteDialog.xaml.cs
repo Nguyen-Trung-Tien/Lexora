@@ -6,6 +6,7 @@ using Lexora.Presentation.Views.Dashboard;
 using Lexora.Presentation.Views.Grammar;
 using Lexora.Presentation.Views.KnowledgeStudio;
 using Lexora.Presentation.Views.LearningStorage;
+using Lexora.Presentation.Views.Lexicon;
 using Lexora.Presentation.Views.PracticeArena;
 using Lexora.Presentation.Views.Review;
 using Lexora.Presentation.Views.Roadmap;
@@ -247,14 +248,16 @@ public sealed partial class CommandPaletteDialog : UserControl
 
         var route = entry.RouteOrActionId;
         if (route.Contains("Dashboard", StringComparison.OrdinalIgnoreCase)) nav.Navigate(typeof(DashboardPage));
-        else if (route.Contains("KnowledgeStudio", StringComparison.OrdinalIgnoreCase) || route.Contains("Vocabulary", StringComparison.OrdinalIgnoreCase)) nav.Navigate(typeof(KnowledgeStudioPage));
+        else if (route.Contains("KnowledgeStudio", StringComparison.OrdinalIgnoreCase) || route.Contains("Vocabulary", StringComparison.OrdinalIgnoreCase) || route.Contains("Lexicon", StringComparison.OrdinalIgnoreCase)) nav.Navigate(typeof(LexiconWorkspacePage), "Dictionary");
+        else if (route.Contains("Homophone", StringComparison.OrdinalIgnoreCase)) nav.Navigate(typeof(LexiconWorkspacePage), "Homophones");
+        else if (route.Contains("KnowledgeGraph", StringComparison.OrdinalIgnoreCase)) nav.Navigate(typeof(LexiconWorkspacePage), "KnowledgeGraph");
         else if (route.Contains("Review", StringComparison.OrdinalIgnoreCase)) nav.Navigate(typeof(ReviewPage));
         else if (route.Contains("Practice", StringComparison.OrdinalIgnoreCase) || route.Contains("Test", StringComparison.OrdinalIgnoreCase)) nav.Navigate(typeof(PracticeArenaPage));
         else if (route.Contains("Grammar", StringComparison.OrdinalIgnoreCase)) nav.Navigate(typeof(GrammarPage));
         else if (route.Contains("Roadmap", StringComparison.OrdinalIgnoreCase)) nav.Navigate(typeof(RoadmapPage));
-        else if (route.Contains("Storage", StringComparison.OrdinalIgnoreCase)) nav.Navigate(typeof(LearningStoragePage));
+        else if (route.Contains("Storage", StringComparison.OrdinalIgnoreCase)) nav.Navigate(typeof(LexiconWorkspacePage), "LearningStorage");
         else if (route.Contains("Settings", StringComparison.OrdinalIgnoreCase)) nav.Navigate(typeof(SettingsPage));
-        else if (entry.Category == CommandSearchCategory.Vocabulary) nav.Navigate(typeof(KnowledgeStudioPage));
+        else if (entry.Category == CommandSearchCategory.Vocabulary) nav.Navigate(typeof(LexiconWorkspacePage), "Dictionary");
         else if (entry.Category == CommandSearchCategory.Grammar) nav.Navigate(typeof(GrammarPage));
     }
 

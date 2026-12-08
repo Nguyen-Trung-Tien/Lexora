@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.Input;
 using Lexora.Application.DTOs;
+using Lexora.Domain.Common;
 using Lexora.Domain.Enums;
 using Lexora.Presentation.Services;
 
@@ -78,6 +79,7 @@ public partial class VocabularyViewModel
 
         await _dispatcherQueue.EnsureOnUIThreadAsync();
         IsLoading = true;
+        LoadError = null;
         try
         {
             List<WordDto> resultList;
@@ -225,11 +227,18 @@ public partial class VocabularyViewModel
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[VocabularyViewModel] LoadWordsAsync error: {ex.Message}");
+            await _dispatcherQueue.EnsureOnUIThreadAsync();
+            LoadError = AppError.Create(
+                ErrorCodes.DbConnectionFailed,
+                Guid.NewGuid().ToString("N")[..8],
+                new Dictionary<string, object?> { ["Detail"] = ex.Message });
         }
         finally
         {
             await _dispatcherQueue.EnsureOnUIThreadAsync();
             IsLoading = false;
+            OnPropertyChanged(nameof(CollectionState));
+            OnPropertyChanged(nameof(HasActiveFilters));
         }
     }
 

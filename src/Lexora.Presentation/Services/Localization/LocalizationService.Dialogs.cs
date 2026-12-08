@@ -117,6 +117,8 @@ public partial class LocalizationService
         vi["ExceptionDialog_OpenLogs"] = "Mở thư mục Log";
         vi["ExceptionDialog_Close"] = "Đóng";
         vi["Toast_CopyError"] = "Sao chép";
+        vi["Dialog_UnsavedChangesTitle"] = "Thay đổi chưa được lưu";
+        vi["Dialog_UnsavedChangesWarning"] = "Bạn có thay đổi chưa lưu. Nhấn Hủy/Đóng lần nữa để bỏ thay đổi hoặc nhấn Lưu.";
 
         // ==========================================
         // Dialogs — en-US (English)
@@ -231,5 +233,7 @@ public partial class LocalizationService
         en["ExceptionDialog_OpenLogs"] = "Open Log Folder";
         en["ExceptionDialog_Close"] = "Close";
         en["Toast_CopyError"] = "Copy";
+        en["Dialog_UnsavedChangesTitle"] = "Unsaved Changes";
+        en["Dialog_UnsavedChangesWarning"] = "You have unsaved changes. Click Cancel/Close again to discard them, or click Save.";
     }
 }

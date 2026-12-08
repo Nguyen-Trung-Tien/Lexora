@@ -1,46 +1,48 @@
+using Lexora.Application.DTOs;
+using Lexora.Application.DTOs.Learning;
 using Lexora.Application.Interfaces;
 using Lexora.Presentation.Services;
 using Lexora.Presentation.ViewModels;
+using Lexora.Presentation.Views.Help;
+using Lexora.Presentation.Views.Review;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 
 namespace Lexora.Presentation.Views.Dashboard;
 
-public sealed partial class DashboardPage : Page, ILocalizableView, IThemeAwareView
+public sealed partial class DashboardPage : Page, ILocalizableView, IThemeAwareView, IScopedPage
 {
     public DashboardViewModel ViewModel { get; }
+    public object? ScopedViewModel => ViewModel;
     public ILocalizationService Loc { get; }
     private readonly ISoundFeedbackService _soundFeedback;
     private readonly INavigationService _navigationService;
     private readonly SizeChangedEventHandler _sizeChangedHandler;
     private readonly Windows.Foundation.TypedEventHandler<FrameworkElement, object> _themeChangedHandler;
+    private CancellationTokenSource? _pageCts;
 
     public DashboardPage()
     {
-        NavigationCacheMode = NavigationCacheMode.Required;
+        NavigationCacheMode = NavigationCacheMode.Disabled;
         ViewModel = App.Current.Services.GetRequiredService<DashboardViewModel>();
         Loc = App.Current.Services.GetRequiredService<ILocalizationService>();
         _soundFeedback = App.Current.Services.GetRequiredService<ISoundFeedbackService>();
         _navigationService = App.Current.Services.GetRequiredService<INavigationService>();
 
-        _sizeChangedHandler = (s, e) => UpdateResponsiveLayout(e.NewSize.Width);
-        _themeChangedHandler = (s, e) => OnThemeChanged();
+        _sizeChangedHandler = (_, e) => UpdateHeroMetricsLayout(e.NewSize.Width);
+        _themeChangedHandler = (_, _) => OnThemeChanged();
 
         InitializeComponent();
 
-        Loaded += (s, e) =>
+        Loaded += (_, _) =>
         {
             AttachPageHandlers();
-            UpdateResponsiveLayout(ActualWidth);
-            Helpers.AnimationHelper.PlayStaggeredEntrance(MetricsGrid, 35, 10f, 220);
+            UpdateHeroMetricsLayout(ActualWidth);
         };
-        Unloaded += (s, e) =>
-        {
-            SizeChanged -= _sizeChangedHandler;
-            ActualThemeChanged -= _themeChangedHandler;
-        };
+        Unloaded += (_, _) => DetachPageHandlers();
         AttachPageHandlers();
     }
 
@@ -52,96 +54,51 @@ public sealed partial class DashboardPage : Page, ILocalizableView, IThemeAwareV
         ActualThemeChanged += _themeChangedHandler;
     }
 
-    private void UpdateResponsiveLayout(double width)
+    private void DetachPageHandlers()
     {
+        SizeChanged -= _sizeChangedHandler;
+        ActualThemeChanged -= _themeChangedHandler;
+    }
 
-        if (MetricsGrid != null && CardTotalWords != null && CardDueToday != null && CardMastered != null && CardStreak != null)
+    private void UpdateHeroMetricsLayout(double width)
+    {
+        if (HeroMetricsGrid == null || HeroMetricsGrid.Children.Count < 4) return;
+
+        bool isCompact = width > 0 && width < 900;
+        if (isCompact && HeroMetricsGrid.ColumnDefinitions.Count != 2)
         {
-            if (width >= 1050)
+            HeroMetricsGrid.ColumnDefinitions.Clear();
+            HeroMetricsGrid.RowDefinitions.Clear();
+            HeroMetricsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            HeroMetricsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            HeroMetricsGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            HeroMetricsGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+            for (int i = 0; i < 4 && i < HeroMetricsGrid.Children.Count; i++)
             {
-                if (MetricsGrid.ColumnDefinitions.Count != 4)
+                if (HeroMetricsGrid.Children[i] is FrameworkElement child)
                 {
-                    MetricsGrid.ColumnDefinitions.Clear();
-                    MetricsGrid.RowDefinitions.Clear();
-                    for (int i = 0; i < 4; i++)
-                    {
-                        MetricsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                    }
-                    MetricsGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-
-                    Grid.SetRow(CardTotalWords, 0);
-                    Grid.SetColumn(CardTotalWords, 0);
-
-                    Grid.SetRow(CardDueToday, 0);
-                    Grid.SetColumn(CardDueToday, 1);
-
-                    Grid.SetRow(CardMastered, 0);
-                    Grid.SetColumn(CardMastered, 2);
-
-                    Grid.SetRow(CardStreak, 0);
-                    Grid.SetColumn(CardStreak, 3);
-                }
-            }
-            else
-            {
-                if (MetricsGrid.ColumnDefinitions.Count != 2)
-                {
-                    MetricsGrid.ColumnDefinitions.Clear();
-                    MetricsGrid.RowDefinitions.Clear();
-                    MetricsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                    MetricsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                    MetricsGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-                    MetricsGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-
-                    Grid.SetRow(CardTotalWords, 0);
-                    Grid.SetColumn(CardTotalWords, 0);
-
-                    Grid.SetRow(CardDueToday, 0);
-                    Grid.SetColumn(CardDueToday, 1);
-
-                    Grid.SetRow(CardMastered, 1);
-                    Grid.SetColumn(CardMastered, 0);
-
-                    Grid.SetRow(CardStreak, 1);
-                    Grid.SetColumn(CardStreak, 1);
+                    Grid.SetRow(child, i / 2);
+                    Grid.SetColumn(child, i % 2);
                 }
             }
         }
-
-        if (BreakdownGrid != null && CefrBreakdownBorder != null && PosBreakdownBorder != null)
+        else if (!isCompact && HeroMetricsGrid.ColumnDefinitions.Count != 4)
         {
-            if (width < 850)
+            HeroMetricsGrid.ColumnDefinitions.Clear();
+            HeroMetricsGrid.RowDefinitions.Clear();
+            for (int i = 0; i < 4; i++)
             {
-                if (BreakdownGrid.ColumnDefinitions.Count > 1)
-                {
-                    BreakdownGrid.ColumnDefinitions.Clear();
-                    BreakdownGrid.RowDefinitions.Clear();
-                    BreakdownGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-                    BreakdownGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-                    BreakdownGrid.RowSpacing = 16;
-
-                    Grid.SetColumn(CefrBreakdownBorder, 0);
-                    Grid.SetRow(CefrBreakdownBorder, 0);
-
-                    Grid.SetColumn(PosBreakdownBorder, 0);
-                    Grid.SetRow(PosBreakdownBorder, 1);
-                }
+                HeroMetricsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             }
-            else
+            HeroMetricsGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+            for (int i = 0; i < 4 && i < HeroMetricsGrid.Children.Count; i++)
             {
-                if (BreakdownGrid.ColumnDefinitions.Count <= 1)
+                if (HeroMetricsGrid.Children[i] is FrameworkElement child)
                 {
-                    BreakdownGrid.RowDefinitions.Clear();
-                    BreakdownGrid.ColumnDefinitions.Clear();
-                    BreakdownGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                    BreakdownGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                    BreakdownGrid.RowSpacing = 0;
-
-                    Grid.SetColumn(CefrBreakdownBorder, 0);
-                    Grid.SetRow(CefrBreakdownBorder, 0);
-
-                    Grid.SetColumn(PosBreakdownBorder, 1);
-                    Grid.SetRow(PosBreakdownBorder, 0);
+                    Grid.SetRow(child, 0);
+                    Grid.SetColumn(child, i);
                 }
             }
         }
@@ -155,14 +112,8 @@ public sealed partial class DashboardPage : Page, ILocalizableView, IThemeAwareV
             Bindings.Update();
         }
 
-        if (DispatcherQueue.HasThreadAccess)
-        {
-            UpdateUI();
-        }
-        else
-        {
-            DispatcherQueue.TryEnqueue(UpdateUI);
-        }
+        if (DispatcherQueue.HasThreadAccess) UpdateUI();
+        else DispatcherQueue.TryEnqueue(UpdateUI);
     }
 
     public void OnThemeChanged()
@@ -173,37 +124,72 @@ public sealed partial class DashboardPage : Page, ILocalizableView, IThemeAwareV
             Bindings.Update();
         }
 
-        if (DispatcherQueue.HasThreadAccess)
-        {
-            UpdateThemeUI();
-        }
-        else
-        {
-            DispatcherQueue.TryEnqueue(UpdateThemeUI);
-        }
+        if (DispatcherQueue.HasThreadAccess) UpdateThemeUI();
+        else DispatcherQueue.TryEnqueue(UpdateThemeUI);
     }
 
     protected override async void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
+        _pageCts?.Cancel();
+        _pageCts?.Dispose();
+        _pageCts = new CancellationTokenSource();
+
         OnLanguageChanged();
         OnThemeChanged();
+
         try
         {
-            if (ViewModel.TotalWords == 0)
-            {
-                await ViewModel.LoadDashboardAsync();
-            }
-            else
-            {
-                // Background refresh without freezing UI thread during tab switch
-                _ = ViewModel.LoadDashboardAsync();
-            }
+            await ViewModel.LoadDashboardAsync(_pageCts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            // Expected on navigation away
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[DashboardPage] OnNavigatedTo error: {ex.Message}");
         }
+    }
+
+    protected override void OnNavigatedFrom(NavigationEventArgs e)
+    {
+        base.OnNavigatedFrom(e);
+        _pageCts?.Cancel();
+        _pageCts?.Dispose();
+        _pageCts = null;
+        DetachPageHandlers();
+    }
+
+    private async void RefreshAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        await ReloadDashboardAsync();
+    }
+
+    private async void RefreshButton_Click(object sender, RoutedEventArgs e)
+    {
+        _soundFeedback.PlaySoftTapSound();
+        await ReloadDashboardAsync();
+    }
+
+    private async void ErrorState_RetryRequested(object sender, RoutedEventArgs e)
+    {
+        await ReloadDashboardAsync();
+    }
+
+    private async Task ReloadDashboardAsync()
+    {
+        _pageCts?.Cancel();
+        _pageCts?.Dispose();
+        _pageCts = new CancellationTokenSource();
+        await ViewModel.LoadDashboardAsync(_pageCts.Token);
+    }
+
+    private void EmptyState_ActionRequested(object sender, RoutedEventArgs e)
+    {
+        _soundFeedback.PlaySoftTapSound();
+        ViewModel.OpenVocabulary();
     }
 
     private void StartReviewButton_Click(object sender, RoutedEventArgs e)
@@ -218,21 +204,28 @@ public sealed partial class DashboardPage : Page, ILocalizableView, IThemeAwareV
         ViewModel.StartPracticeTest();
     }
 
-    private void TotalWordsCard_Tapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e)
+    private void OpenLexiconButton_Click(object sender, RoutedEventArgs e)
     {
         _soundFeedback.PlaySoftTapSound();
         ViewModel.OpenVocabulary();
     }
 
-    private void DueTodayCard_Tapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e)
+    private void ReviewAtRiskWord_Click(object sender, RoutedEventArgs e)
     {
         _soundFeedback.PlaySoftTapSound();
-        ViewModel.StartReviewSession();
+        if (sender is FrameworkElement { Tag: AtRiskItemDto item })
+        {
+            ViewModel.ReviewAtRiskWord(item);
+        }
     }
 
-    private void StreakCard_Tapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e)
+    private async void CompleteCurriculumTask_Click(object sender, RoutedEventArgs e)
     {
-        _soundFeedback.PlayStreakSound();
+        _soundFeedback.PlaySoftTapSound();
+        if (sender is FrameworkElement { Tag: CurriculumTaskDto task })
+        {
+            await ViewModel.CompleteCurriculumTaskAsync(task, _pageCts?.Token ?? CancellationToken.None);
+        }
     }
 
     private async void OpenStudyPlanner_Click(object sender, RoutedEventArgs e)
@@ -277,27 +270,9 @@ public sealed partial class DashboardPage : Page, ILocalizableView, IThemeAwareV
         }
     }
 
-    private void DashboardHelpButton_Click(object sender, RoutedEventArgs e)
-    {
-        DashboardHelpTeachingTip.IsOpen = true;
-    }
-
     private void OpenFullGuide_Click(object sender, RoutedEventArgs e)
     {
-        DashboardHelpTeachingTip.IsOpen = false;
         var tag = (sender as FrameworkElement)?.Tag?.ToString() ?? "GettingStarted";
         _navigationService.Navigate(typeof(HelpPage), tag);
-    }
-
-    private void RoadmapWidget_Tapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e)
-    {
-        var cur = e.OriginalSource as DependencyObject;
-        var target = sender as DependencyObject;
-        while (cur != null && cur != target)
-        {
-            if (cur is Button) return;
-            cur = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(cur);
-        }
-        ViewModel.NavigateToRoadmap();
     }
 }

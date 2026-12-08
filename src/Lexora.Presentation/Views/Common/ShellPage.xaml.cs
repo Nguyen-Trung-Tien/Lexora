@@ -9,6 +9,7 @@ using Lexora.Presentation.Views.Homophones;
 using Lexora.Presentation.Views.KnowledgeGraph;
 using Lexora.Presentation.Views.KnowledgeStudio;
 using Lexora.Presentation.Views.LearningStorage;
+using Lexora.Presentation.Views.Lexicon;
 using Lexora.Presentation.Views.MemoryTips;
 using Lexora.Presentation.Views.Phrases;
 using Lexora.Presentation.Views.PracticeArena;
@@ -227,6 +228,7 @@ public sealed partial class ShellPage : Page
                     NavigationViewItem? targetItem = ContentFrame.Content switch
                     {
                         DashboardPage => NavItemCommandCenter,
+                        LexiconWorkspacePage => NavItemLexicon,
                         KnowledgeStudioPage => NavItemLexicon,
                         VocabularyPage => NavItemLexicon,
                         HomophonesPage => NavItemLexicon,
@@ -324,7 +326,7 @@ public sealed partial class ShellPage : Page
         var targetType = tag switch
         {
             "CommandCenter" or "Dashboard" => typeof(DashboardPage),
-            "Lexicon" or "KnowledgeStudio" => typeof(KnowledgeStudioPage),
+            "Lexicon" or "KnowledgeStudio" => typeof(LexiconWorkspacePage),
             "Review" => typeof(ReviewPage),
             "Practice" or "PracticeArena" => typeof(PracticeArenaPage),
             "Grammar" => typeof(GrammarPage),

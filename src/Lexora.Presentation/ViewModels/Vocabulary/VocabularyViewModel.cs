@@ -3,7 +3,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Lexora.Application.DTOs;
 using Lexora.Application.Interfaces;
+using Lexora.Domain.Common;
 using Lexora.Domain.Enums;
+using Lexora.Presentation.Controls.Shared;
 using Lexora.Presentation.Services;
 using Microsoft.UI.Dispatching;
 
@@ -27,7 +29,28 @@ public partial class VocabularyViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmptyState))]
+    [NotifyPropertyChangedFor(nameof(CollectionState))]
     public partial bool IsLoading { get; set; } = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CollectionState))]
+    public partial AppError? LoadError { get; set; }
+
+    public bool HasActiveFilters =>
+        !string.IsNullOrWhiteSpace(SearchTerm)
+        || (SelectedLevel.HasValue && SelectedLevel != CefrLevel.None)
+        || SelectedPartOfSpeech.HasValue
+        || SelectedTopicId.HasValue
+        || SelectedExamType.HasValue
+        || SelectedStatus.HasValue
+        || !string.Equals(SelectedQuickFilter, "All", StringComparison.OrdinalIgnoreCase);
+
+    public CollectionViewState CollectionState =>
+        IsLoading ? CollectionViewState.Loading :
+        LoadError != null ? CollectionViewState.Error :
+        Words.Count > 0 ? CollectionViewState.Populated :
+        HasActiveFilters ? CollectionViewState.FilteredEmpty :
+        CollectionViewState.Empty;
 
     public bool IsEmptyState => !IsLoading && Words.Count == 0;
 

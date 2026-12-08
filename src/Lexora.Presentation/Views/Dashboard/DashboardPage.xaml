@@ -5,89 +5,75 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:dto="using:Lexora.Application.DTOs"
+    xmlns:learningDto="using:Lexora.Application.DTOs.Learning"
     xmlns:common="using:Lexora.Presentation.Views.Common"
-    xmlns:controls="using:Lexora.Presentation.Controls"
-    xmlns:services="using:Lexora.Presentation.Services"
+    xmlns:shared="using:Lexora.Presentation.Controls.Shared"
+    xmlns:ui="using:Lexora.Presentation.Controls.Ui"
     xmlns:helpers="using:Lexora.Presentation.Helpers"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     Background="Transparent"
     KeyboardAcceleratorPlacementMode="Hidden"
-    mc:Ignorable="d" UseLayoutRounding="True">
+    UseLayoutRounding="True"
+    mc:Ignorable="d">
+
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Key="F5" Invoked="RefreshAccelerator_Invoked" />
+    </Page.KeyboardAccelerators>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="24">
         <StackPanel Spacing="18" HorizontalAlignment="Stretch">
             <VisualStateManager.VisualStateGroups>
                 <VisualStateGroup x:Name="DashboardLayoutStates">
-                    <VisualState x:Name="DashboardWideState">
+                    <VisualState x:Name="ExpandedState">
                         <VisualState.StateTriggers>
-                            <AdaptiveTrigger MinWindowWidth="1050" />
+                            <AdaptiveTrigger MinWindowWidth="1280" />
                         </VisualState.StateTriggers>
                         <VisualState.Setters>
-                            <Setter Target="DashboardLeftCol.Width" Value="1.35*" />
-                            <Setter Target="DashboardRightCol.Width" Value="1*" />
-                            <Setter Target="DashboardRightStack.(Grid.Column)" Value="1" />
-                            <Setter Target="DashboardRightStack.(Grid.Row)" Value="0" />
-                            <Setter Target="DashboardRightStack.Margin" Value="0" />
+                            <Setter Target="BentoLeftCol.Width" Value="7*" />
+                            <Setter Target="BentoRightCol.Width" Value="5*" />
+                            <Setter Target="BentoRightStack.(Grid.Column)" Value="1" />
+                            <Setter Target="BentoRightStack.(Grid.Row)" Value="0" />
+                            <Setter Target="BentoRightStack.Margin" Value="0" />
                         </VisualState.Setters>
                     </VisualState>
-                    <VisualState x:Name="DashboardCompactState">
+                    <VisualState x:Name="MediumState">
+                        <VisualState.StateTriggers>
+                            <AdaptiveTrigger MinWindowWidth="900" />
+                        </VisualState.StateTriggers>
+                        <VisualState.Setters>
+                            <Setter Target="BentoLeftCol.Width" Value="7*" />
+                            <Setter Target="BentoRightCol.Width" Value="5*" />
+                            <Setter Target="BentoRightStack.(Grid.Column)" Value="1" />
+                            <Setter Target="BentoRightStack.(Grid.Row)" Value="0" />
+                            <Setter Target="BentoRightStack.Margin" Value="0" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="CompactState">
                         <VisualState.StateTriggers>
                             <AdaptiveTrigger MinWindowWidth="0" />
                         </VisualState.StateTriggers>
                         <VisualState.Setters>
-                            <Setter Target="DashboardLeftCol.Width" Value="*" />
-                            <Setter Target="DashboardRightCol.Width" Value="0" />
-                            <Setter Target="DashboardRightStack.(Grid.Column)" Value="0" />
-                            <Setter Target="DashboardRightStack.(Grid.Row)" Value="1" />
-                            <Setter Target="DashboardRightStack.Margin" Value="0,16,0,0" />
+                            <Setter Target="BentoLeftCol.Width" Value="*" />
+                            <Setter Target="BentoRightCol.Width" Value="0" />
+                            <Setter Target="BentoRightStack.(Grid.Column)" Value="0" />
+                            <Setter Target="BentoRightStack.(Grid.Row)" Value="1" />
+                            <Setter Target="BentoRightStack.Margin" Value="0,16,0,0" />
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>
             </VisualStateManager.VisualStateGroups>
 
-            <StackPanel.ChildrenTransitions>
-                <TransitionCollection>
-                    <EntranceThemeTransition FromVerticalOffset="0" />
-                </TransitionCollection>
-            </StackPanel.ChildrenTransitions>
-
-            <!-- Shimmer Skeleton Loading State -->
-            <common:ShimmerSkeletonControl
-                RowCount="2"
-                CardHeight="82"
-                Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-
-            <!-- CLEAN UNIFIED PAGE HEADER -->
+            <!-- Unified Page Header -->
             <common:PageHeaderControl Title="{x:Bind ViewModel.GreetingText, Mode=OneWay}"
                                       Subtitle="{x:Bind Loc.GetString('Dashboard_Subtitle')}"
                                       IconGlyph="&#xE80F;">
                 <common:PageHeaderControl.ActionsContent>
                     <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <Button Click="StartReviewButton_Click"
-                                Style="{ThemeResource AccentButtonStyle}"
-                                CornerRadius="{ThemeResource ControlCornerRadius}"
-                                Padding="14,7">
-                            <StackPanel Orientation="Horizontal" Spacing="7">
-                                <FontIcon Glyph="&#xE895;" FontSize="14" />
-                                <TextBlock Text="{x:Bind Loc.GetString('Dashboard_StartReview')}" FontSize="13" FontWeight="SemiBold" />
-                                <Border Background="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
-                                        CornerRadius="{StaticResource RadiusPill}" Padding="6,1"
-                                        Visibility="{x:Bind ViewModel.DueToday, Mode=OneWay, Converter={StaticResource IntToVisibilityConverter}}">
-                                    <TextBlock Text="{x:Bind ViewModel.DueToday, Mode=OneWay}"
-                                               Foreground="{ThemeResource AccentFillColorDefaultBrush}"
-                                               FontSize="11" FontWeight="Bold" />
-                                </Border>
-                            </StackPanel>
+                        <Button Click="RefreshButton_Click"
+                                Style="{StaticResource LexoraStandardButtonStyle}"
+                                ToolTipService.ToolTip="{x:Bind Loc.GetString('Action_Refresh')}">
+                            <FontIcon Glyph="&#xE72C;" FontSize="14" />
                         </Button>
-
-                        <Button Click="StartPracticeButton_Click"
-                                Style="{StaticResource LexoraStandardButtonStyle}">
-                            <StackPanel Orientation="Horizontal" Spacing="7">
-                                <FontIcon Glyph="&#xE765;" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                                <TextBlock Text="{x:Bind Loc.GetString('Dashboard_QuickPractice')}" FontSize="13" />
-                            </StackPanel>
-                        </Button>
-
                         <DropDownButton Style="{StaticResource LexoraStandardButtonStyle}" Padding="10,7"
                                         ToolTipService.ToolTip="{x:Bind Loc.GetString('Action_More')}">
                             <FontIcon Glyph="&#xE712;" FontSize="14" />
@@ -116,773 +102,329 @@
                                 </MenuFlyout>
                             </DropDownButton.Flyout>
                         </DropDownButton>
-
-                        <Button x:Name="DashboardHelpButton" Click="DashboardHelpButton_Click"
-                                Style="{ThemeResource SubtleButtonStyle}"
-                                CornerRadius="{ThemeResource ControlCornerRadius}" Padding="7"
-                                ToolTipService.ToolTip="{x:Bind Loc.GetString('Dashboard_Help_Title')}">
-                            <FontIcon Glyph="&#xE9CE;" FontSize="15" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </Button>
                     </StackPanel>
                 </common:PageHeaderControl.ActionsContent>
             </common:PageHeaderControl>
 
-            <TeachingTip x:Name="DashboardHelpTeachingTip"
-                         helpers:ThemeSyncHelper.SyncTheme="True"
-                         Target="{x:Bind DashboardHelpButton}"
-                         Title="{x:Bind Loc.GetString('Dashboard_Help_Title')}"
-                         Subtitle="{x:Bind Loc.GetString('Dashboard_Help_Subtitle')}"
-                         IsOpen="False"
-                         IsLightDismissEnabled="True"
-                         PreferredPlacement="BottomRight">
-                <TeachingTip.Content>
-                    <StackPanel Spacing="10" MaxWidth="320">
-                        <TextBlock Text="{x:Bind Loc.GetString('Dashboard_Help_Content')}" TextWrapping="Wrap" FontSize="13" />
-                        <Button Style="{ThemeResource AccentButtonStyle}"
-                                Click="OpenFullGuide_Click"
-                                Tag="GettingStarted"
-                                CornerRadius="{ThemeResource ControlCornerRadius}" Padding="12,6">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <TextBlock Text="{x:Bind Loc.GetString('Help_OpenFullGuide')}" FontWeight="SemiBold" FontSize="12" />
-                                <FontIcon Glyph="&#xE76C;" FontSize="11" />
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
-                </TeachingTip.Content>
-            </TeachingTip>
-
-            <!-- 1. KPI METRICS ROW (4-column wide / 2x2 compact) -->
-            <Grid x:Name="MetricsGrid" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="16">
-                    <!-- Total Vocabulary -->
-                    <common:StatMetricCardControl
-                        x:Name="CardTotalWords"
-                        IconGlyph="&#xE82D;"
-                        SemanticTone="Accent"
-                        Label="{x:Bind Loc.GetString('Dashboard_TotalWords')}"
-                        BadgeText="{x:Bind Loc.GetString('Dashboard_StatActive')}"
-                        Value="{x:Bind ViewModel.TotalWords, Mode=OneWay}"
-                        IsInteractive="True"
-                        Tapped="TotalWordsCard_Tapped"
-                        ToolTipService.ToolTip="{x:Bind Loc.GetString('Dashboard_TooltipTotalWords')}" />
-
-                    <!-- Due Today -->
-                    <common:StatMetricCardControl
-                        x:Name="CardDueToday"
-                        Grid.Column="1"
-                        IconGlyph="&#xE823;"
-                        SemanticTone="Critical"
-                        Label="{x:Bind Loc.GetString('Dashboard_DueToday')}"
-                        BadgeText="{x:Bind Loc.GetString('Dashboard_StatUrgent')}"
-                        Value="{x:Bind ViewModel.DueToday, Mode=OneWay}"
-                        IsInteractive="True"
-                        Tapped="DueTodayCard_Tapped"
-                        ToolTipService.ToolTip="{x:Bind Loc.GetString('Dashboard_TooltipDueToday')}" />
-
-                    <!-- Mastered Words -->
-                    <common:StatMetricCardControl
-                        x:Name="CardMastered"
-                        Grid.Row="1"
-                        IconGlyph="&#xE73E;"
-                        SemanticTone="Success"
-                        Label="{x:Bind Loc.GetString('Dashboard_Mastered')}"
-                        BadgeText="{x:Bind Loc.GetString('Dashboard_StatRetention')}"
-                        Value="{x:Bind ViewModel.Mastered, Mode=OneWay}"
-                        IsInteractive="True"
-                        Tapped="TotalWordsCard_Tapped"
-                        ToolTipService.ToolTip="{x:Bind Loc.GetString('Dashboard_TooltipMastered')}" />
-
-                    <!-- Day Streak -->
-                    <common:StatMetricCardControl
-                        x:Name="CardStreak"
-                        Grid.Row="1"
-                        Grid.Column="1"
-                        IconGlyph="&#xEC08;"
-                        SemanticTone="Caution"
-                        Label="{x:Bind Loc.GetString('Dashboard_Streak')}"
-                        BadgeText="{x:Bind Loc.GetString('Dashboard_StatHabit')}"
-                        Value="{x:Bind ViewModel.StreakDays, Mode=OneWay}"
-                        Subtitle="{x:Bind Loc.GetString('Dashboard_StatDays')}"
-                        IsInteractive="True"
-                        Tapped="StreakCard_Tapped"
-                        ToolTipService.ToolTip="{x:Bind Loc.GetString('Dashboard_TooltipStreak')}" />
-            </Grid>
-
-            <!-- 1.5 Active Roadmap Pathway Widget (Full-width so 2-column grid below always stays height-balanced) -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="16"
-                    Tapped="RoadmapWidget_Tapped"
-                    helpers:CursorHelper.Cursor="Hand"
-                    ToolTipService.ToolTip="{x:Bind Loc.GetString('Roadmap_ReturnToRoadmap')}"
-                    Visibility="{x:Bind ViewModel.HasActiveRoadmap, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                <Grid ColumnSpacing="16">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-
-                    <Border Width="40" Height="40" CornerRadius="20"
-                            Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                            VerticalAlignment="Center">
-                        <FontIcon Glyph="&#xE81C;" FontSize="18" Foreground="{ThemeResource AccentFillColorDefaultBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Text="{x:Bind Loc.GetString('Roadmap_DashboardWidgetTitle')}"
-                                       FontSize="11" FontWeight="SemiBold"
-                                       Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                            <TextBlock Text="•" FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                            <TextBlock Text="{x:Bind ViewModel.ActiveRoadmap.Title, Mode=OneWay, FallbackValue=''}"
-                                       FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-
-                        <TextBlock Text="{x:Bind ViewModel.ActiveRoadmap.NextActiveNode.Title, Mode=OneWay, FallbackValue=''}"
-                                   Style="{ThemeResource BodyStrongTextBlockStyle}"
-                                   TextTrimming="CharacterEllipsis" />
-
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <ProgressBar Maximum="100" MinWidth="100" MaxWidth="160" Height="4" VerticalAlignment="Center"
-                                         Value="{x:Bind ViewModel.ActiveRoadmap.OverallProgress, Mode=OneWay, FallbackValue=0}" />
-                            <TextBlock Text="{x:Bind ViewModel.ActiveRoadmap.OverallProgressDisplay, Mode=OneWay, FallbackValue='0%'}"
-                                       FontSize="11" FontWeight="SemiBold"
-                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
-                            <TextBlock Text="•" FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" VerticalAlignment="Center" />
-                            <TextBlock Text="{x:Bind ViewModel.ActiveRoadmap.NodesMasteredDisplay, Mode=OneWay, FallbackValue=''}"
-                                       FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </StackPanel>
-
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <Button Command="{x:Bind ViewModel.NavigateToRoadmapCommand}"
-                                Style="{ThemeResource SubtleButtonStyle}"
-                                CornerRadius="{ThemeResource ControlCornerRadius}" Padding="10,6"
-                                ToolTipService.ToolTip="{x:Bind Loc.GetString('Roadmap_ReturnToRoadmap')}">
-                            <StackPanel Orientation="Horizontal" Spacing="5">
-                                <FontIcon Glyph="&#xE81C;" FontSize="12" />
-                                <TextBlock Text="{x:Bind Loc.GetString('Nav_Roadmap')}" FontSize="12" />
-                            </StackPanel>
-                        </Button>
-                        <Button Command="{x:Bind ViewModel.ContinueRoadmapCommand}"
-                                Style="{ThemeResource AccentButtonStyle}"
-                                CornerRadius="{ThemeResource ControlCornerRadius}" Padding="12,6"
-                                ToolTipService.ToolTip="{x:Bind Loc.GetString('Roadmap_ContinueRoadmap')}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <FontIcon Glyph="&#xE768;" FontSize="12" />
-                                <TextBlock Text="{x:Bind Loc.GetString('Roadmap_ContinueRoadmap')}" FontWeight="SemiBold" FontSize="12.5" />
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
-                </Grid>
-            </Border>
-
-            <!-- SMART STUDY ADVISOR: Adaptive Recommendation Hero Card (Full-width) -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource LexoraAdvisorBorderBrush}"
-                    BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="20">
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
-                    <StackPanel Spacing="8" VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Border Background="{ThemeResource AccentFillColorDefaultBrush}" CornerRadius="4" Padding="7,3">
-                                <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <FontIcon Glyph="&#xE946;" FontSize="11" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
-                                    <TextBlock Text="{x:Bind Loc.GetString('Dashboard_AdvisorBadge')}" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" FontSize="11" FontWeight="Bold" />
-                                </StackPanel>
-                            </Border>
-                            <TextBlock Text="{x:Bind Loc.GetString('Dashboard_AdvisorTitle')}" FontSize="12" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                        </StackPanel>
-
-                        <TextBlock Text="{x:Bind ViewModel.AdviceTitle, Mode=OneWay}" FontSize="18" FontWeight="Bold" />
-                        <TextBlock Text="{x:Bind ViewModel.AdviceDescription, Mode=OneWay}" Style="{StaticResource LexoraBodyStyle}" TextWrapping="Wrap" />
-                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,4,0,0">
-                            <Button Content="10m" Command="{x:Bind ViewModel.SelectTimeBudgetCommand}" CommandParameter="10" Style="{StaticResource LexoraSubtleButtonStyle}" Padding="8,3" FontSize="11" />
-                            <Button Content="15m" Command="{x:Bind ViewModel.SelectTimeBudgetCommand}" CommandParameter="15" Style="{StaticResource LexoraSubtleButtonStyle}" Padding="8,3" FontSize="11" />
-                            <Button Content="30m" Command="{x:Bind ViewModel.SelectTimeBudgetCommand}" CommandParameter="30" Style="{StaticResource LexoraSubtleButtonStyle}" Padding="8,3" FontSize="11" />
-                            <TextBlock Text="{x:Bind ViewModel.TimeBudgetSummaryText, Mode=OneWay}"
-                                       FontSize="12"
-                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                       VerticalAlignment="Center"
-                                       TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
-                    </StackPanel>
-
-                    <Button Grid.Column="1"
-                            Command="{x:Bind ViewModel.ExecuteAdviceActionCommand}"
-                            Style="{ThemeResource AccentButtonStyle}"
-                            CornerRadius="{ThemeResource ControlCornerRadius}" Padding="16,8" VerticalAlignment="Center"
-                            FontWeight="Bold">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE768;" FontSize="14" />
-                            <TextBlock Text="{x:Bind ViewModel.AdviceButtonText, Mode=OneWay}" FontSize="13" />
-                        </StackPanel>
-                    </Button>
-                </Grid>
-            </Border>
-
-            <!-- 2. BALANCED 2-COLUMN PRIMARY WORKSPACE (Both cards stretch to equal height) -->
-            <Grid x:Name="DashboardMainGrid" ColumnSpacing="16">
+            <!-- 1. Loading Skeleton State matching 7:5 Bento Grid -->
+            <Grid ColumnSpacing="16" RowSpacing="16"
+                  Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition x:Name="DashboardLeftCol" Width="1.35*" />
-                    <ColumnDefinition x:Name="DashboardRightCol" Width="1*" />
+                    <ColumnDefinition Width="7*" />
+                    <ColumnDefinition Width="5*" />
                 </Grid.ColumnDefinitions>
-
-                <!-- LEFT COLUMN: 7-Day Workload Forecast -->
-                <Border Grid.Column="0" VerticalAlignment="Stretch"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="20">
-                <StackPanel Spacing="14">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel Spacing="2">
-                            <TextBlock Text="{x:Bind Loc.GetString('Dashboard_ForecastTitle')}" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="Bold" />
-                            <TextBlock Text="{x:Bind Loc.GetString('Dashboard_ForecastSubtitle')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" />
-                        </StackPanel>
-                        <Border Grid.Column="1" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="8" Padding="10,4" VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <TextBlock Text="{x:Bind Loc.GetString('Dashboard_ForecastTotal')}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                <TextBlock Text="{x:Bind ViewModel.TotalForecastNext7Days, Mode=OneWay}" FontSize="13" FontWeight="Bold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                            </StackPanel>
-                        </Border>
-                    </Grid>
-
-                    <!-- 14-Day FSRS Workload Vector Simulation -->
-                    <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
-                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                            BorderThickness="1"
-                            CornerRadius="{ThemeResource ControlCornerRadius}"
-                            Padding="12,10">
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="14-Day FSRS Workload Simulation"
-                                       FontSize="12"
-                                       FontWeight="SemiBold"
-                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            <controls:VectorChartControl ItemsSource="{x:Bind ViewModel.Workload14DaysList, Mode=OneWay}" Height="120" />
-                        </StackPanel>
-                    </Border>
-
-                    <!-- 7-Day Visual Workload Bar Chart (7 equal columns stretching 100% width) -->
-                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.ForecastDaysList}">
-                        <ItemsRepeater.Layout>
-                            <UniformGridLayout MinItemWidth="40" MaximumRowsOrColumns="7" MinColumnSpacing="6" MinRowSpacing="8" ItemsStretch="Fill" />
-                        </ItemsRepeater.Layout>
-                        <ItemsRepeater.ItemTemplate>
-                            <DataTemplate x:DataType="dto:DailyForecastItemDto">
-                                <Border Padding="4,8" CornerRadius="{ThemeResource OverlayCornerRadius}"
-                                        Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                        BorderThickness="1">
-                                    <StackPanel Spacing="6" HorizontalAlignment="Center">
-                                        <TextBlock Text="{x:Bind DayLabel}" FontSize="10.5" FontWeight="SemiBold"
-                                                   Foreground="{ThemeResource TextFillColorPrimaryBrush}"
-                                                   TextTrimming="CharacterEllipsis"
-                                                   HorizontalAlignment="Center" />
-                                        <TextBlock Text="{x:Bind DueCount}" FontSize="13.5" FontWeight="Bold"
-                                                   Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                                   HorizontalAlignment="Center" />
-                                        <Grid Height="76" Width="22" VerticalAlignment="Bottom">
-                                            <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                                                    CornerRadius="4" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
-                                            <Border Height="{x:Bind BarHeight}" Width="22"
-                                                    CornerRadius="4"
-                                                    Background="{ThemeResource AccentFillColorDefaultBrush}"
-                                                    VerticalAlignment="Bottom" />
-                                        </Grid>
-                                        <TextBlock Text="{x:Bind DisplayDate}" FontSize="10.5"
-                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                   HorizontalAlignment="Center" />
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsRepeater.ItemTemplate>
-                    </ItemsRepeater>
+                <StackPanel Grid.Column="0" Spacing="16">
+                    <ui:SkeletonBlock Height="190" BlockCornerRadius="12" />
+                    <ui:SkeletonBlock Height="160" BlockCornerRadius="12" />
+                    <ui:SkeletonBlock Height="140" BlockCornerRadius="12" />
                 </StackPanel>
-            </Border>
+                <StackPanel Grid.Column="1" Spacing="16">
+                    <ui:SkeletonBlock Height="240" BlockCornerRadius="12" />
+                    <ui:SkeletonBlock Height="260" BlockCornerRadius="12" />
+                </StackPanel>
+            </Grid>
 
-                <!-- RIGHT COLUMN: Study Activity Heatmap -->
-                <Border Grid.Column="1" VerticalAlignment="Stretch"
-                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="20">
-                        <StackPanel Spacing="14">
-                            <StackPanel Spacing="8">
-                                <StackPanel Spacing="2">
-                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                                        <FontIcon Glyph="&#xEC08;" FontSize="16" Foreground="{ThemeResource SystemFillColorCautionBrush}" VerticalAlignment="Center" />
-                                        <TextBlock Grid.Column="1" Text="{x:Bind Loc.GetString('Dashboard_HeatmapTitle')}" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="Bold" TextWrapping="Wrap" VerticalAlignment="Center" />
-                                    </Grid>
-                                    <TextBlock Text="{x:Bind Loc.GetString('Dashboard_HeatmapSubtitle')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" TextWrapping="Wrap" />
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="5">
-                                    <TextBlock Text="{x:Bind Loc.GetString('Dashboard_HeatmapLess')}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
-                                    <Border Width="14" Height="14" CornerRadius="3" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" Background="{ThemeResource HeatmapLevel0Brush}" />
-                                    <Border Width="14" Height="14" CornerRadius="3" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" Background="{ThemeResource HeatmapLevel1Brush}" />
-                                    <Border Width="14" Height="14" CornerRadius="3" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" Background="{ThemeResource HeatmapLevel2Brush}" />
-                                    <Border Width="14" Height="14" CornerRadius="3" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" Background="{ThemeResource HeatmapLevel3Brush}" />
-                                    <Border Width="14" Height="14" CornerRadius="3" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" Background="{ThemeResource HeatmapLevel4Brush}" />
-                                    <TextBlock Text="{x:Bind Loc.GetString('Dashboard_HeatmapMore')}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
-                                </StackPanel>
-                            </StackPanel>
+            <!-- 2. Error State (ErrorCodes + CorrelationId + Retry) -->
+            <shared:ErrorStateView
+                Visibility="{x:Bind ViewModel.HasLoadError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                Error="{x:Bind ViewModel.LoadError, Mode=OneWay}"
+                RetryRequested="ErrorState_RetryRequested" />
 
-                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.StudyHeatmapList, Mode=OneWay}">
-                                <ItemsRepeater.Layout>
-                                    <UniformGridLayout MinItemWidth="32" MinItemHeight="32" MinColumnSpacing="6" MinRowSpacing="6" ItemsStretch="None" />
-                                </ItemsRepeater.Layout>
-                                <ItemsRepeater.ItemTemplate>
-                                    <DataTemplate x:DataType="dto:StudyHistoryDayDto">
-                                        <Border Width="28" Height="28" CornerRadius="4"
-                                                BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                                Background="{x:Bind HeatmapLevel, Converter={StaticResource HeatmapLevelToBrushConverter}}"
-                                                ToolTipService.ToolTip="{x:Bind TooltipText}">
-                                            <TextBlock Text="{x:Bind Date.Day}" FontSize="10" FontWeight="SemiBold"
-                                                       Foreground="{x:Bind HeatmapLevel, Converter={StaticResource HeatmapLevelToForegroundConverter}}"
-                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsRepeater.ItemTemplate>
-                            </ItemsRepeater>
+            <!-- 3. Empty Workspace State -->
+            <shared:EmptyStateView
+                Visibility="{x:Bind ViewModel.IsEmptyWorkspace, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                IconGlyph="&#xE82D;"
+                Title="{x:Bind Loc.GetString('Dashboard_EmptyTitle')}"
+                Description="{x:Bind Loc.GetString('Dashboard_EmptyDescription')}"
+                ActionText="{x:Bind Loc.GetString('Dashboard_EmptyAction')}"
+                ActionRequested="EmptyState_ActionRequested" />
 
-                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
-                                <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="10,8">
-                                    <StackPanel Spacing="3" HorizontalAlignment="Center">
-                                        <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
-                                            <FontIcon Glyph="&#xE73E;" FontSize="13" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                                            <TextBlock Text="{x:Bind ViewModel.StudiedTodayCount, Mode=OneWay}" FontWeight="Bold" FontSize="14" />
-                                        </StackPanel>
-                                        <TextBlock Text="{x:Bind Loc.GetString('Dashboard_ReviewedToday')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="11" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <!-- 4. Populated State: Asymmetric 7:5 Bento Grid -->
+            <Grid x:Name="BentoMainGrid"
+                  ColumnSpacing="16"
+                  RowSpacing="16"
+                  Visibility="{x:Bind ViewModel.IsPopulated, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="BentoLeftCol" Width="7*" />
+                    <ColumnDefinition x:Name="BentoRightCol" Width="5*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- LEFT COLUMN (7*): Daily Action Hero + 365-Day Heatmap + CEFR Distribution -->
+                <StackPanel Grid.Column="0" Grid.Row="0" Spacing="16">
+
+                    <!-- Top-Left: Daily Action Hero -->
+                    <ui:BentoCard Title="{x:Bind Loc.GetString('Dashboard_HeroTitle')}"
+                                  Subtitle="{x:Bind ViewModel.DueReviewMessage, Mode=OneWay}"
+                                  IconGlyph="&#xE895;">
+                        <ui:BentoCard.HeaderAction>
+                            <ui:StatusBadge Text="{x:Bind ViewModel.StreakDisplayText, Mode=OneWay}"
+                                            IconGlyph="&#xE945;"
+                                            Tone="Accent" />
+                        </ui:BentoCard.HeaderAction>
+
+                        <StackPanel Spacing="16">
+                            <!-- 4 KPI Metrics (tabular-nums) -->
+                            <Grid x:Name="HeroMetricsGrid" ColumnSpacing="12" RowSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Style="{StaticResource LexoraSubtleCardStyle}" Padding="12">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Text="{x:Bind Loc.GetString('Dashboard_DueToday')}"
+                                                   Style="{StaticResource LexoraCaptionTextStyle}" />
+                                        <TextBlock Text="{x:Bind ViewModel.DueToday, Mode=OneWay}"
+                                                   Style="{StaticResource LexoraTabularHeroNumberStyle}"
+                                                   Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                                     </StackPanel>
                                 </Border>
-                                <Border Grid.Column="1" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="10,8">
-                                    <StackPanel Spacing="3" HorizontalAlignment="Center">
-                                        <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
-                                            <FontIcon Glyph="&#xEC08;" FontSize="13" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
-                                            <TextBlock Text="{x:Bind ViewModel.StreakDays, Mode=OneWay}" FontWeight="Bold" FontSize="14" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
-                                            <TextBlock Text="{x:Bind Loc.GetString('Dashboard_DaysUnit')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="11" VerticalAlignment="Bottom" />
-                                        </StackPanel>
-                                        <TextBlock Text="{x:Bind Loc.GetString('Dashboard_CurrentStreak')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="11" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                <Border Grid.Column="1" Style="{StaticResource LexoraSubtleCardStyle}" Padding="12">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Text="{x:Bind Loc.GetString('Dashboard_Streak')}"
+                                                   Style="{StaticResource LexoraCaptionTextStyle}" />
+                                        <TextBlock Text="{x:Bind ViewModel.StreakDays, Mode=OneWay}"
+                                                   Style="{StaticResource LexoraTabularHeroNumberStyle}" />
                                     </StackPanel>
                                 </Border>
-                                <Border Grid.Column="2" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="10,8">
-                                    <StackPanel Spacing="3" HorizontalAlignment="Center">
-                                        <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
-                                            <FontIcon Glyph="&#xE735;" FontSize="13" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
-                                            <TextBlock Text="{x:Bind ViewModel.LongestStreakDays, Mode=OneWay}" FontWeight="Bold" FontSize="14" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
-                                            <TextBlock Text="{x:Bind Loc.GetString('Dashboard_DaysUnit')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="11" VerticalAlignment="Bottom" />
-                                        </StackPanel>
-                                        <TextBlock Text="{x:Bind Loc.GetString('Dashboard_BestStreak')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="11" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                <Border Grid.Column="2" Style="{StaticResource LexoraSubtleCardStyle}" Padding="12">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Text="{x:Bind Loc.GetString('Dashboard_ReviewedToday')}"
+                                                   Style="{StaticResource LexoraCaptionTextStyle}" />
+                                        <TextBlock Text="{x:Bind ViewModel.StudiedTodayCount, Mode=OneWay}"
+                                                   Style="{StaticResource LexoraTabularHeroNumberStyle}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="3" Style="{StaticResource LexoraSubtleCardStyle}" Padding="12">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Text="{x:Bind Loc.GetString('Dashboard_AccuracyLabel')}"
+                                                   Style="{StaticResource LexoraCaptionTextStyle}" />
+                                        <TextBlock Text="{x:Bind ViewModel.AccuracyDisplayText, Mode=OneWay}"
+                                                   Style="{StaticResource LexoraTabularHeroNumberStyle}" />
                                     </StackPanel>
                                 </Border>
                             </Grid>
+
+                            <!-- Primary CTA: Start FSRS Review Now -->
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Button Click="StartReviewButton_Click"
+                                        Style="{ThemeResource AccentButtonStyle}"
+                                        CornerRadius="{ThemeResource ControlCornerRadius}"
+                                        Padding="18,10">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon Glyph="&#xE895;" FontSize="15" />
+                                        <TextBlock Text="{x:Bind Loc.GetString('Dashboard_StartFsrsCta')}"
+                                                   FontSize="14" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Click="StartPracticeButton_Click"
+                                        Style="{StaticResource LexoraStandardButtonStyle}"
+                                        Padding="14,10">
+                                    <StackPanel Orientation="Horizontal" Spacing="7">
+                                        <FontIcon Glyph="&#xE765;" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                        <TextBlock Text="{x:Bind Loc.GetString('Dashboard_QuickPractice')}" FontSize="13" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Click="OpenLexiconButton_Click"
+                                        Style="{StaticResource LexoraStandardButtonStyle}"
+                                        Padding="14,10">
+                                    <StackPanel Orientation="Horizontal" Spacing="7">
+                                        <FontIcon Glyph="&#xE82D;" FontSize="14" />
+                                        <TextBlock Text="{x:Bind Loc.GetString('Hub_Lexicon')}" FontSize="13" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
                         </StackPanel>
-                    </Border>
-            </Grid>
+                    </ui:BentoCard>
 
-            <!-- 3. DETAILED ANALYTICS & BREAKDOWN (Collapsed by default to keep Dashboard calm & scannable) -->
-            <Expander Header="{x:Bind Loc.GetString('LearningIntel_Title')}"
-                      IsExpanded="False"
-                      HorizontalAlignment="Stretch"
-                      HorizontalContentAlignment="Stretch"
-                      Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                      BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                      BorderThickness="1"
-                      CornerRadius="{ThemeResource OverlayCornerRadius}"
-                      Padding="16">
-                <StackPanel Spacing="16">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel Spacing="2">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Border Background="{ThemeResource AccentFillColorDefaultBrush}" CornerRadius="4" Padding="8,2">
-                                    <TextBlock Text="{x:Bind Loc.GetString('Dashboard_AiIntelligenceBadge')}" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" FontSize="11" FontWeight="Bold" />
-                                </Border>
-                                <TextBlock Text="{x:Bind Loc.GetString('LearningIntel_Title')}" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="Bold" />
+                    <!-- Bottom-Left 1: 365-Day Activity Heatmap -->
+                    <ui:BentoCard Title="{x:Bind Loc.GetString('Dashboard_Heatmap365Title')}"
+                                  Subtitle="{x:Bind Loc.GetString('Dashboard_HeatmapSubtitle')}"
+                                  IconGlyph="&#xE787;">
+                        <StackPanel Spacing="10">
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                          VerticalScrollBarVisibility="Disabled"
+                                          Padding="0,0,0,4">
+                                <ItemsRepeater ItemsSource="{x:Bind ViewModel.YearHeatmapList, Mode=OneWay}">
+                                    <ItemsRepeater.Layout>
+                                        <UniformGridLayout Orientation="Vertical"
+                                                           MaximumRowsOrColumns="7"
+                                                           MinItemWidth="11"
+                                                           MinItemHeight="11"
+                                                           MinColumnSpacing="3"
+                                                           MinRowSpacing="3" />
+                                    </ItemsRepeater.Layout>
+                                    <ItemsRepeater.ItemTemplate>
+                                        <DataTemplate x:DataType="dto:StudyHistoryDayDto">
+                                            <Border Width="11" Height="11"
+                                                    CornerRadius="2"
+                                                    Background="{x:Bind HeatmapLevel, Converter={StaticResource HeatmapLevelToBrushConverter}}"
+                                                    ToolTipService.ToolTip="{x:Bind TooltipText}" />
+                                        </DataTemplate>
+                                    </ItemsRepeater.ItemTemplate>
+                                </ItemsRepeater>
+                            </ScrollViewer>
+                            <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind Loc.GetString('Dashboard_HeatmapLess')}"
+                                           Style="{StaticResource LexoraCaptionTextStyle}" VerticalAlignment="Center" />
+                                <Border Width="10" Height="10" CornerRadius="2" Background="{ThemeResource HeatmapLevel0Brush}" />
+                                <Border Width="10" Height="10" CornerRadius="2" Background="{ThemeResource HeatmapLevel1Brush}" />
+                                <Border Width="10" Height="10" CornerRadius="2" Background="{ThemeResource HeatmapLevel2Brush}" />
+                                <Border Width="10" Height="10" CornerRadius="2" Background="{ThemeResource HeatmapLevel3Brush}" />
+                                <Border Width="10" Height="10" CornerRadius="2" Background="{ThemeResource HeatmapLevel4Brush}" />
+                                <TextBlock Text="{x:Bind Loc.GetString('Dashboard_HeatmapMore')}"
+                                           Style="{StaticResource LexoraCaptionTextStyle}" VerticalAlignment="Center" />
                             </StackPanel>
-                            <TextBlock Text="{x:Bind Loc.GetString('LearningIntel_Desc')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" />
                         </StackPanel>
-                    </Grid>
+                    </ui:BentoCard>
 
-                    <!-- 3 Cognitive Insight Pills -->
-                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
-                        <!-- Peak Efficiency Slot -->
-                        <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="12">
-                            <StackPanel Spacing="6">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <FontIcon Glyph="&#xEC08;" FontSize="13" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                                    <TextBlock Text="{x:Bind Loc.GetString('LearningIntel_PeakTime')}" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                </StackPanel>
-                                <TextBlock Text="{x:Bind ViewModel.PeakEfficiencyDisplay, Mode=OneWay}" FontSize="14" FontWeight="Bold" />
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Velocity -->
-                        <Border Grid.Column="1" Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="12">
-                            <StackPanel Spacing="6">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <FontIcon Glyph="&#xE890;" FontSize="13" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
-                                    <TextBlock Text="{x:Bind Loc.GetString('LearningIntel_MasteryVelocity')}" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                </StackPanel>
-                                <TextBlock Text="{x:Bind ViewModel.VelocitySummaryDisplay, Mode=OneWay}" FontSize="14" FontWeight="Bold" />
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Exam Readiness -->
-                        <Border Grid.Column="2" Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="12">
-                            <StackPanel Spacing="6">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <FontIcon Glyph="&#xE734;" FontSize="13" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
-                                    <TextBlock Text="{x:Bind Loc.GetString('LearningIntel_ExamReadiness')}" FontSize="11" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                </StackPanel>
-                                <TextBlock Text="{x:Bind ViewModel.ExamReadinessDisplay, Mode=OneWay}" FontSize="14" FontWeight="Bold" />
-                            </StackPanel>
-                        </Border>
-                    </Grid>
-
-                    <!-- Exam Score Simulator -->
-                    <StackPanel Spacing="8"
-                                Visibility="{x:Bind ViewModel.ExamPredictionsList.Count, Mode=OneWay, Converter={StaticResource IntToVisibilityConverter}}">
-                        <TextBlock Text="{x:Bind Loc.GetString('LearningIntel_PredictedScoresTitle')}"
-                                   FontSize="12" FontWeight="SemiBold"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.ExamPredictionsList}">
+                    <!-- Bottom-Left 2: CEFR Distribution -->
+                    <ui:BentoCard Title="{x:Bind Loc.GetString('Dashboard_CefrBreakdown')}"
+                                  IconGlyph="&#xE9D2;">
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.CefrDistributionList, Mode=OneWay}">
                             <ItemsRepeater.Layout>
-                                <UniformGridLayout MinItemWidth="210" MaximumRowsOrColumns="3" MinRowSpacing="10" MinColumnSpacing="12" ItemsStretch="Fill" />
+                                <StackLayout Spacing="10" />
                             </ItemsRepeater.Layout>
                             <ItemsRepeater.ItemTemplate>
-                                <DataTemplate x:DataType="dto:ExamScorePredictionDto">
-                                    <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                            BorderThickness="1" CornerRadius="8" Padding="12">
-                                        <StackPanel Spacing="6">
-                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                                <TextBlock Text="{x:Bind ExamName}" FontSize="13" FontWeight="Bold" VerticalAlignment="Center" />
-                                                <Border Grid.Column="1" Background="{ThemeResource AccentFillColorDefaultBrush}" CornerRadius="4" Padding="6,2">
-                                                    <TextBlock Text="{x:Bind TargetBandLabel}"
-                                                               Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
-                                                               FontSize="10.5" FontWeight="SemiBold" />
-                                                </Border>
-                                            </Grid>
-                                            <TextBlock Text="{x:Bind PredictedScoreDisplay}"
-                                                       FontSize="20" FontWeight="Bold"
-                                                       Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                                            <ProgressBar Value="{x:Bind MasteryRatioPercent}" Maximum="100" Minimum="0" Height="4" />
-                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                                                <TextBlock Text="{x:Bind CustomConfidenceDisplay}"
-                                                           FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                                <TextBlock Grid.Column="1" Text="{x:Bind CustomMasteryDisplay}"
-                                                           FontSize="11" Foreground="{ThemeResource SystemFillColorSuccessBrush}" FontWeight="SemiBold" />
-                                            </Grid>
-                                            <TextBlock Text="{x:Bind CustomMilestoneDisplay}"
-                                                       FontSize="11" FontWeight="SemiBold"
-                                                       Foreground="{ThemeResource TextFillColorPrimaryBrush}" TextWrapping="Wrap" />
-                                            <TextBlock Text="{x:Bind Rationale}"
-                                                       FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
-                                        </StackPanel>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsRepeater.ItemTemplate>
-                        </ItemsRepeater>
-                    </StackPanel>
-
-                    <!-- Memory Health Segments (4 equal columns stretching 100% width) -->
-                    <StackPanel Spacing="8">
-                        <TextBlock Text="{x:Bind Loc.GetString('LearningIntel_MemoryHealth')}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.MemoryHealthList}">
-                            <ItemsRepeater.Layout>
-                                <UniformGridLayout MinItemWidth="160" MaximumRowsOrColumns="4" MinColumnSpacing="10" MinRowSpacing="10" ItemsStretch="Fill" />
-                            </ItemsRepeater.Layout>
-                            <ItemsRepeater.ItemTemplate>
-                                <DataTemplate x:DataType="dto:MemoryHealthSegmentDto">
-                                    <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                            BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="12,8">
-                                        <StackPanel Spacing="3">
-                                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                                <TextBlock Text="{x:Bind StatusName}" FontSize="12" FontWeight="Bold" />
-                                                <TextBlock Text="{x:Bind WordCount}" FontSize="12" FontWeight="Bold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                                            </StackPanel>
-                                            <TextBlock Text="{x:Bind Recommendation}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
-                                        </StackPanel>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsRepeater.ItemTemplate>
-                        </ItemsRepeater>
-                    </StackPanel>
-
-                    <!-- HIGH-IMPACT LEARNING RECOMMENDATION BANNER -->
-                    <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                            BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
-                            BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="16,12">
-                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                            <Border Width="36" Height="36" CornerRadius="18" Background="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center">
-                                <FontIcon Glyph="&#xE735;" FontSize="16" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                            <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="8,3">
-                                        <TextBlock Text="{x:Bind Loc.GetString('Dashboard_AiHighImpactBadge')}" Foreground="{ThemeResource TextFillColorPrimaryBrush}" FontSize="11" FontWeight="SemiBold" />
-                                    </Border>
-                                    <TextBlock Text="{x:Bind Loc.GetString('Dashboard_HighImpactTitle')}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" />
-                                </StackPanel>
-                                <TextBlock Text="{x:Bind ViewModel.HighImpactRecommendation, Mode=OneWay}"
-                                           Style="{StaticResource LexoraBodyStyle}" FontSize="13" TextWrapping="Wrap" />
-                            </StackPanel>
-                        </Grid>
-                    </Border>
-                </StackPanel>
-            </Expander>
-
-            <!-- FORGETTING CURVE & MEMORY STATUS BREAKDOWN (Balanced 2-Column Row) -->
-            <Grid ColumnDefinitions="1.15*,1*" ColumnSpacing="16">
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="20">
-                <StackPanel Spacing="16">
-                    <StackPanel Spacing="8">
-                        <StackPanel Spacing="2">
-                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                                <Border Width="28" Height="28" CornerRadius="6" Background="{ThemeResource SubtleFillColorSecondaryBrush}" VerticalAlignment="Center">
-                                    <FontIcon Glyph="&#xE9D9;" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                </Border>
-                                <TextBlock Grid.Column="1" Text="{x:Bind Loc.GetString('Dashboard_ForgettingCurveTitle')}" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="Bold" TextWrapping="Wrap" VerticalAlignment="Center" />
-                            </Grid>
-                            <TextBlock Text="{x:Bind Loc.GetString('Dashboard_ForgettingCurveSubtitle')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" Margin="36,0,0,0" TextWrapping="Wrap" />
-                        </StackPanel>
-
-                        <!-- Legend -->
-                        <StackPanel Orientation="Horizontal" Spacing="14" Margin="36,0,0,0">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <Border Width="10" Height="10" CornerRadius="5" Background="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center" />
-                                <TextBlock Text="{x:Bind Loc.GetString('Dashboard_RetentionEmpirical')}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <Border Width="10" Height="10" CornerRadius="5" Background="{ThemeResource TextFillColorTertiaryBrush}" VerticalAlignment="Center" />
-                                <TextBlock Text="{x:Bind Loc.GetString('Dashboard_RetentionTheoretical')}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            </StackPanel>
-                        </StackPanel>
-                    </StackPanel>
-
-                    <!-- ItemsControl of Retention Curve Comparison Points -->
-                    <ItemsControl ItemsSource="{x:Bind ViewModel.RetentionCurveList}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="dto:RetentionCurvePointDto">
-                                <Grid ColumnDefinitions="90,*,160,90" Margin="0,6" VerticalAlignment="Center" ColumnSpacing="12">
-                                    <!-- Interval Label & Word Count -->
-                                    <StackPanel Spacing="1" VerticalAlignment="Center">
-                                        <TextBlock Text="{x:Bind Label}" FontWeight="Bold" FontSize="13" />
-                                        <TextBlock Text="{x:Bind WordCountDisplay}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                    </StackPanel>
-
-                                    <!-- Dual Comparison ProgressBars -->
-                                    <Grid Grid.Column="1" RowDefinitions="Auto,Auto" RowSpacing="4" VerticalAlignment="Center">
-                                        <!-- Empirical / Actual Rate -->
-                                        <ProgressBar Value="{x:Bind RetentionRate}" Maximum="100" Height="6" CornerRadius="3"
-                                                     Foreground="{ThemeResource AccentFillColorDefaultBrush}" VerticalAlignment="Center" />
-                                        <!-- Theoretical / Ebbinghaus Rate -->
-                                        <ProgressBar Grid.Row="1" Value="{x:Bind TheoreticalRate}" Maximum="100" Height="4" CornerRadius="2"
-                                                     Foreground="{ThemeResource TextFillColorTertiaryBrush}" VerticalAlignment="Center" />
-                                    </Grid>
-
-                                    <!-- Numerical Values -->
-                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <TextBlock Text="{x:Bind ActualRateDisplay}" FontWeight="Bold" FontSize="13" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                                        <TextBlock Text=" vs " FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
-                                        <TextBlock Text="{x:Bind TheoreticalRateDisplay}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
-                                    </StackPanel>
-
-                                    <!-- Retention Advantage Badge -->
-                                    <Border Grid.Column="3" Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}"
-                                            BorderBrush="{ThemeResource SystemFillColorSuccessBrush}" BorderThickness="1"
-                                            CornerRadius="12" Padding="8,3" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <TextBlock Text="{x:Bind RetentionAdvantageDisplay}" Foreground="{ThemeResource SystemFillColorSuccessBrush}"
-                                                   FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" />
-                                    </Border>
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </Border>
-
-            <!-- Memory Status Breakdown & Retention -->
-            <Border Grid.Column="1"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="20">
-                <StackPanel Spacing="14">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <StackPanel Spacing="2">
-                            <TextBlock Text="{x:Bind Loc.GetString('Dashboard_RetentionDistribution')}" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="Bold" />
-                            <TextBlock Text="{x:Bind Loc.GetString('Dashboard_RetentionSubtitle')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" />
-                        </StackPanel>
-                        <Border Grid.Column="1" Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}" CornerRadius="4" Padding="8,3" VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <TextBlock Text="{x:Bind Loc.GetString('Dashboard_OverallAccuracy')}" Foreground="{ThemeResource SystemFillColorSuccessBrush}" FontSize="12" FontWeight="SemiBold" />
-                                <TextBlock Text="{x:Bind ViewModel.AccuracyRate, Mode=OneWay}" FontWeight="Bold" FontSize="13" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
-                                <TextBlock Text="%" FontWeight="Bold" FontSize="13" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
-                            </StackPanel>
-                        </Border>
-                    </Grid>
-
-                    <ItemsControl ItemsSource="{x:Bind ViewModel.StatusBreakdown}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="dto:LearningStatusDistributionDto">
-                                <Grid ColumnDefinitions="120,*,50,50" Margin="0,5" VerticalAlignment="Center">
-                                    <TextBlock Text="{x:Bind DisplayName}" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                    <ProgressBar Grid.Column="1" Value="{x:Bind Percentage}" Maximum="100" Height="7" CornerRadius="4" VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="2" Text="{x:Bind Count}" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12.5" />
-                                    <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                        <TextBlock Text="{x:Bind Percentage}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="11.5" />
-                                        <TextBlock Text="%" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="11.5" />
-                                    </StackPanel>
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </Border>
-            </Grid>
-
-            <!-- SECTION 2: Exam Target Progress -->
-            <StackPanel Spacing="14">
-                <TextBlock Text="{x:Bind Loc.GetString('Dashboard_ExamTargetProgress')}" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="Bold" />
-                <ItemsRepeater ItemsSource="{x:Bind ViewModel.ExamProgressList}">
-                    <ItemsRepeater.Layout>
-                        <UniformGridLayout Orientation="Horizontal" MinItemWidth="300" MinColumnSpacing="16" MinRowSpacing="16" ItemsStretch="Fill" />
-                    </ItemsRepeater.Layout>
-                    <ItemsRepeater.ItemTemplate>
-                        <DataTemplate x:DataType="dto:ExamProgressDto">
-                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                    BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="16">
-                                <StackPanel Spacing="12">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <StackPanel Spacing="2" Margin="0,0,12,0">
-                                            <TextBlock Text="{x:Bind ExamName}" FontWeight="Bold" FontSize="16" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Text="{x:Bind TargetDescription}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" TextWrapping="Wrap" />
-                                        </StackPanel>
-                                        <Border Grid.Column="1" Background="{ThemeResource AccentFillColorDefaultBrush}" CornerRadius="4" Padding="8,3">
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="{x:Bind ProgressPercentage}" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" FontWeight="Bold" FontSize="12" />
-                                                <TextBlock Text="%" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" FontWeight="Bold" FontSize="12" />
-                                            </StackPanel>
-                                        </Border>
-                                    </Grid>
-
-                                    <ProgressBar Value="{x:Bind ProgressPercentage}" Maximum="100" Height="8" CornerRadius="4" />
-
-                                    <Grid ColumnDefinitions="*,*,*">
-                                        <StackPanel>
-                                            <TextBlock Text="{x:Bind services:LocalizationHelper.GetString('Dashboard_ExamTotal')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="11" />
-                                            <TextBlock Text="{x:Bind TotalWords}" FontWeight="Bold" FontSize="15" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="1">
-                                            <TextBlock Text="{x:Bind services:LocalizationHelper.GetString('Dashboard_ExamLearning')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="11" />
-                                            <TextBlock Text="{x:Bind LearningWords}" FontWeight="Bold" FontSize="15" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Column="2">
-                                            <TextBlock Text="{x:Bind services:LocalizationHelper.GetString('Dashboard_ExamMastered')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="11" />
-                                            <TextBlock Text="{x:Bind MasteredWords}" FontWeight="Bold" FontSize="15" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
-                                        </StackPanel>
-                                    </Grid>
-                                </StackPanel>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsRepeater.ItemTemplate>
-                </ItemsRepeater>
-            </StackPanel>
-
-            <!-- Recent Sessions (Full-width section so Left/Right top columns stay height-balanced) -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="20">
-                <StackPanel Spacing="12">
-                    <TextBlock Text="{x:Bind Loc.GetString('Dashboard_RecentSessions')}" FontWeight="Bold" FontSize="15" />
-                    <StackPanel Spacing="10" Padding="16" HorizontalAlignment="Center"
-                                Visibility="{x:Bind ViewModel.HasRecentSessions, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}">
-                        <Border Width="42" Height="42" CornerRadius="8" Background="{ThemeResource SubtleFillColorSecondaryBrush}" HorizontalAlignment="Center">
-                            <FontIcon Glyph="&#xE81C;" FontSize="18" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <TextBlock Text="{x:Bind Loc.GetString('Dashboard_NoRecentSessions')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12.5" HorizontalAlignment="Center" TextAlignment="Center" MaxWidth="360" TextWrapping="Wrap" />
-                    </StackPanel>
-
-                    <ItemsControl ItemsSource="{x:Bind ViewModel.RecentSessionsList}"
-                                  Visibility="{x:Bind ViewModel.HasRecentSessions, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate x:DataType="dto:StudySessionDto">
-                                <Grid ColumnDefinitions="*,Auto,Auto,Auto" Padding="4,10" ColumnSpacing="10"
-                                      BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="{x:Bind services:LocalizationHelper.FormatSessionType(SessionType)}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="{x:Bind StartedAtText}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="11" />
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                        <TextBlock Text="{x:Bind services:LocalizationHelper.GetString('Dashboard_Cards')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="11.5" />
-                                        <TextBlock Text="{x:Bind TotalCards}" FontWeight="Bold" FontSize="12" />
-                                        <TextBlock Text="{x:Bind services:LocalizationHelper.GetString('Dashboard_Correct')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="11.5" />
-                                        <TextBlock Text="{x:Bind CorrectCards}" FontWeight="Bold" FontSize="12" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
-                                    </StackPanel>
-                                    <Border Grid.Column="2" Background="{ThemeResource SystemFillColorNeutralBackgroundBrush}" CornerRadius="4" Padding="8,2" VerticalAlignment="Center">
-                                        <StackPanel Orientation="Horizontal" Spacing="2">
-                                            <TextBlock Text="{x:Bind AccuracyRate}" FontWeight="Bold" FontSize="12" />
-                                            <TextBlock Text="%" FontSize="12" />
-                                        </StackPanel>
-                                    </Border>
-                                    <TextBlock Grid.Column="3" Text="{x:Bind DurationText}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </Border>
-
-            <!-- SECTION 4: CEFR & POS Breakdown -->
-            <Grid x:Name="BreakdownGrid" ColumnDefinitions="*,*" ColumnSpacing="16">
-                <!-- CEFR Breakdown -->
-                <Border x:Name="CefrBreakdownBorder" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="16">
-                    <StackPanel Spacing="12">
-                        <TextBlock Text="{x:Bind Loc.GetString('Dashboard_CefrBreakdown')}" FontWeight="Bold" FontSize="15" />
-                        <ItemsControl ItemsSource="{x:Bind ViewModel.CefrDistributionList}">
-                            <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="dto:CefrLevelDistributionDto">
-                                    <Grid ColumnDefinitions="50,*,40" Margin="0,4" VerticalAlignment="Center">
-                                        <TextBlock Text="{x:Bind Level}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" />
-                                        <ProgressBar Grid.Column="1" Value="{x:Bind Percentage}" Maximum="100" Height="6" CornerRadius="3" VerticalAlignment="Center" Margin="10,0" />
-                                        <TextBlock Grid.Column="2" Text="{x:Bind Count}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12" />
+                                    <Grid ColumnDefinitions="56,*,64" ColumnSpacing="12">
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{x:Bind Level}"
+                                                   FontWeight="SemiBold"
+                                                   VerticalAlignment="Center" />
+                                        <ProgressBar Grid.Column="1"
+                                                     Value="{x:Bind Percentage}"
+                                                     Maximum="100"
+                                                     VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{x:Bind Count}"
+                                                   Style="{StaticResource LexoraTabularTextStyle}"
+                                                   HorizontalAlignment="Right"
+                                                   VerticalAlignment="Center" />
                                     </Grid>
                                 </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </Border>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </ui:BentoCard>
+                </StackPanel>
 
-                <!-- POS Breakdown -->
-                <Border x:Name="PosBreakdownBorder" Grid.Column="1" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                        BorderThickness="1" CornerRadius="{ThemeResource OverlayCornerRadius}" Padding="16">
-                    <StackPanel Spacing="12">
-                        <TextBlock Text="{x:Bind Loc.GetString('Dashboard_PosBreakdown')}" FontWeight="Bold" FontSize="15" />
-                        <ItemsControl ItemsSource="{x:Bind ViewModel.PosDistributionList}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="dto:PosDistributionDto">
-                                    <Grid ColumnDefinitions="110,*,40" Margin="0,4" VerticalAlignment="Center">
-                                        <TextBlock Text="{x:Bind services:LocalizationHelper.FormatPartOfSpeech(PartOfSpeech)}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
-                                        <ProgressBar Grid.Column="1" Value="{x:Bind Percentage}" Maximum="100" Height="6" CornerRadius="3" VerticalAlignment="Center" Margin="10,0" />
-                                        <TextBlock Grid.Column="2" Text="{x:Bind Count}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12" />
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </Border>
+                <!-- RIGHT COLUMN (5*): At-Risk Words + Daily Study Planner Checklist -->
+                <StackPanel x:Name="BentoRightStack" Grid.Column="1" Grid.Row="0" Spacing="16">
+
+                    <!-- At-Risk Words Panel (Closed-Loop Learning) -->
+                    <ui:BentoCard Title="{x:Bind Loc.GetString('Dashboard_AtRiskTitle')}"
+                                  Subtitle="{x:Bind Loc.GetString('Dashboard_AtRiskSubtitle')}"
+                                  IconGlyph="&#xE7BA;">
+                        <ui:BentoCard.HeaderAction>
+                            <ui:StatusBadge Text="{x:Bind ViewModel.AtRiskCountText, Mode=OneWay}"
+                                            Tone="Caution" />
+                        </ui:BentoCard.HeaderAction>
+
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="{x:Bind Loc.GetString('Dashboard_AtRiskEmpty')}"
+                                       Style="{StaticResource LexoraCaptionTextStyle}"
+                                       Visibility="{x:Bind ViewModel.HasAtRiskItems, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
+
+                            <ScrollViewer MaxHeight="260"
+                                          VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          Visibility="{x:Bind ViewModel.HasAtRiskItems, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <ItemsRepeater ItemsSource="{x:Bind ViewModel.AtRiskItems, Mode=OneWay}">
+                                    <ItemsRepeater.Layout>
+                                        <StackLayout Spacing="8" />
+                                    </ItemsRepeater.Layout>
+                                    <ItemsRepeater.ItemTemplate>
+                                        <DataTemplate x:DataType="learningDto:AtRiskItemDto">
+                                            <Border Style="{StaticResource LexoraSubtleCardStyle}" Padding="10,8">
+                                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                                                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                                                        <TextBlock Text="{x:Bind Term}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Text="{x:Bind Phonetic}"
+                                                                   Style="{StaticResource LexoraCaptionTextStyle}"
+                                                                   Visibility="{x:Bind Phonetic, Converter={StaticResource NullToVisibilityConverter}}" />
+                                                    </StackPanel>
+                                                    <Border Grid.Column="1"
+                                                            Style="{StaticResource LexoraPillBadgeStyle}"
+                                                            VerticalAlignment="Center">
+                                                        <TextBlock Text="{x:Bind Lapses}"
+                                                                   Style="{StaticResource LexoraTabularTextStyle}"
+                                                                   FontSize="11" />
+                                                    </Border>
+                                                    <Button Grid.Column="2"
+                                                            Tag="{x:Bind}"
+                                                            Click="ReviewAtRiskWord_Click"
+                                                            Style="{StaticResource LexoraCompactButtonStyle}"
+                                                            VerticalAlignment="Center">
+                                                        <FontIcon Glyph="&#xE895;" FontSize="12" />
+                                                    </Button>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsRepeater.ItemTemplate>
+                                </ItemsRepeater>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </ui:BentoCard>
+
+                    <!-- Daily Study Planner Checklist (Independently Scrollable) -->
+                    <ui:BentoCard Title="{x:Bind Loc.GetString('Dashboard_PlannerTitle')}"
+                                  Subtitle="{x:Bind Loc.GetString('Dashboard_PlannerSubtitle')}"
+                                  IconGlyph="&#xE73A;">
+                        <ui:BentoCard.HeaderAction>
+                            <Button Click="OpenStudyPlanner_Click"
+                                    Style="{StaticResource LexoraCompactButtonStyle}">
+                                <FontIcon Glyph="&#xE713;" FontSize="12" />
+                            </Button>
+                        </ui:BentoCard.HeaderAction>
+
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="{x:Bind Loc.GetString('Dashboard_PlannerEmpty')}"
+                                       Style="{StaticResource LexoraCaptionTextStyle}"
+                                       Visibility="{x:Bind ViewModel.HasCurriculumTasks, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
+
+                            <ScrollViewer MaxHeight="340"
+                                          VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          Visibility="{x:Bind ViewModel.HasCurriculumTasks, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <ItemsRepeater ItemsSource="{x:Bind ViewModel.CurriculumTasks, Mode=OneWay}">
+                                    <ItemsRepeater.Layout>
+                                        <StackLayout Spacing="8" />
+                                    </ItemsRepeater.Layout>
+                                    <ItemsRepeater.ItemTemplate>
+                                        <DataTemplate x:DataType="dto:CurriculumTaskDto">
+                                            <Border Style="{StaticResource LexoraSubtleCardStyle}" Padding="10,8">
+                                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                                    <FontIcon Grid.Column="0"
+                                                              Glyph="{x:Bind StatusGlyph}"
+                                                              FontSize="15"
+                                                              Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                              VerticalAlignment="Center" />
+                                                    <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                                                        <TextBlock Text="{x:Bind LocalizedTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                        <ProgressBar Value="{x:Bind ProgressPercent}" Maximum="100" />
+                                                    </StackPanel>
+                                                    <Button Grid.Column="2"
+                                                            Tag="{x:Bind}"
+                                                            Click="CompleteCurriculumTask_Click"
+                                                            Style="{StaticResource LexoraCompactButtonStyle}"
+                                                            VerticalAlignment="Center">
+                                                        <FontIcon Glyph="&#xE73E;" FontSize="12" />
+                                                    </Button>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsRepeater.ItemTemplate>
+                                </ItemsRepeater>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </ui:BentoCard>
+                </StackPanel>
             </Grid>
-
         </StackPanel>
     </ScrollViewer>
 </Page>

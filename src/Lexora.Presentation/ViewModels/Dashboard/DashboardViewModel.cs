@@ -1,7 +1,10 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Lexora.Application.DTOs;
+using Lexora.Application.DTOs.Learning;
 using Lexora.Application.Interfaces;
+using Lexora.Application.Interfaces.Learning;
+using Lexora.Domain.Common;
 using Lexora.Presentation.Services;
 
 namespace Lexora.Presentation.ViewModels;
@@ -14,6 +17,8 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
     private readonly IStudyAdvisorService _advisorService;
     private readonly IRoadmapService? _roadmapService;
     private readonly IReviewService? _reviewService;
+    private readonly IClosedLoopService? _closedLoopService;
+    private readonly IStudyPlannerService? _studyPlannerService;
     private readonly EventHandler? _languageChangedHandler;
     private CancellationTokenSource? _loadCts;
     private bool _isLoadingDashboard;
@@ -79,12 +84,26 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
     public partial string HighImpactRecommendation { get; set; } = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEmptyWorkspace))]
+    [NotifyPropertyChangedFor(nameof(IsPopulated))]
     public partial bool IsLoading { get; set; } = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLoadError))]
+    [NotifyPropertyChangedFor(nameof(IsEmptyWorkspace))]
+    [NotifyPropertyChangedFor(nameof(IsPopulated))]
+    public partial AppError? LoadError { get; set; }
+
+    public bool HasLoadError => LoadError != null;
+    public bool IsEmptyWorkspace => !IsLoading && !HasLoadError && TotalWords == 0;
+    public bool IsPopulated => !IsLoading && !HasLoadError && TotalWords > 0;
 
     [ObservableProperty]
     public partial bool IsSubmitting { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEmptyWorkspace))]
+    [NotifyPropertyChangedFor(nameof(IsPopulated))]
     public partial int TotalWords { get; set; }
 
     [ObservableProperty]
@@ -111,13 +130,19 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
     public partial int LearningCount { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StreakDisplayText))]
     public partial int StreakDays { get; set; }
+
+    public string StreakDisplayText => $"{StreakDays} {_localizationService.GetString("Dashboard_DaysUnit")}";
 
     [ObservableProperty]
     public partial int LongestStreakDays { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AccuracyDisplayText))]
     public partial double AccuracyRate { get; set; }
+
+    public string AccuracyDisplayText => $"{AccuracyRate:F1}%";
 
     [ObservableProperty]
     public partial int StudiedTodayCount { get; set; }
@@ -128,7 +153,24 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
     public ObservableCollection<PosDistributionDto> PosDistributionList { get; } = new();
     public ObservableCollection<TopicProgressDto> TopicProgressList { get; } = new();
     public ObservableCollection<StudyHistoryDayDto> StudyHeatmapList { get; } = new();
+    public ObservableCollection<StudyHistoryDayDto> YearHeatmapList { get; } = new();
     public ObservableCollection<StudySessionDto> RecentSessionsList { get; } = new();
+    public ObservableCollection<AtRiskItemDto> AtRiskItems { get; } = new();
+    public ObservableCollection<CurriculumTaskDto> CurriculumTasks { get; } = new();
+
+    [ObservableProperty]
+    public partial DailyCurriculumDto? TodayCurriculum { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAtRiskItems))]
+    [NotifyPropertyChangedFor(nameof(AtRiskCountText))]
+    public partial int AtRiskCount { get; set; }
+
+    public string AtRiskCountText => AtRiskCount.ToString();
+    public bool HasAtRiskItems => AtRiskCount > 0;
+
+    [ObservableProperty]
+    public partial bool HasCurriculumTasks { get; set; }
 
     [ObservableProperty]
     public partial bool HasRecentSessions { get; set; }
@@ -146,7 +188,9 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
         ILocalizationService localizationService,
         IStudyAdvisorService advisorService,
         IRoadmapService? roadmapService = null,
-        IReviewService? reviewService = null)
+        IReviewService? reviewService = null,
+        IClosedLoopService? closedLoopService = null,
+        IStudyPlannerService? studyPlannerService = null)
     {
         _statsService = statsService;
         _navService = navService;
@@ -154,6 +198,8 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
         _advisorService = advisorService;
         _roadmapService = roadmapService;
         _reviewService = reviewService;
+        _closedLoopService = closedLoopService;
+        _studyPlannerService = studyPlannerService;
         _languageChangedHandler = (s, e) => UpdateLanguageState();
         _localizationService.LanguageChanged += _languageChangedHandler;
 

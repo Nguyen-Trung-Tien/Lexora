@@ -192,43 +192,7 @@ public class StatisticsService : IStatisticsService
         }
 
         // 6. Last 30 Days Study Heatmap
-        var today = DateOnly.FromDateTime(DateTime.Now);
-        var heatmap = new List<StudyHistoryDayDto>();
-
-        // Pre-group logs by local DateOnly
-        var logsByDate = effectiveHeatmapLogs
-            .GroupBy(l => DateOnly.FromDateTime(l.CreatedAt.ToLocalTime()))
-            .ToDictionary(g => g.Key, g => g.ToList());
-
-        for (int i = 29; i >= 0; i--)
-        {
-            var date = today.AddDays(-i);
-            int reviewCount = 0;
-            int correctCount = 0;
-
-            if (logsByDate.TryGetValue(date, out var dayLogs))
-            {
-                reviewCount = dayLogs.Count;
-                correctCount = dayLogs.Count(l => l.Rating >= ReviewRating.Good);
-            }
-
-            int level = reviewCount switch
-            {
-                >= 20 => 4,
-                >= 10 => 3,
-                >= 4 => 2,
-                >= 1 => 1,
-                _ => 0
-            };
-
-            heatmap.Add(new StudyHistoryDayDto(
-                Date: date,
-                DayOfWeek: date.DayOfWeek.ToString().Substring(0, 3),
-                ReviewsCount: reviewCount,
-                CorrectCount: correctCount,
-                HeatmapLevel: level
-            ));
-        }
+        var heatmap = BuildActivityHeatmap(effectiveHeatmapLogs, 30);
 
         // 7. Empirical Retention Curve Points (blended with Ebbinghaus memory decay R(t) = e^(-t/S) when bucket logs are sparse)
         var cardsForCurve = allWords.Where(w => w.ReviewCard != null).Select(w => w.ReviewCard!).ToList();
@@ -621,5 +585,55 @@ public class StatisticsService : IStatisticsService
         }
 
         return points;
+    }
+
+    public async Task<IReadOnlyList<StudyHistoryDayDto>> GetActivityHeatmapAsync(int days = 365, CancellationToken cancellationToken = default)
+    {
+        int clampedDays = Math.Clamp(days, 1, 730);
+        var logs = await _reviewRepo.GetRecentLogsAsync(Math.Max(1000, clampedDays * 15), cancellationToken)
+            ?? new List<Domain.Entities.StudyLog>();
+        return BuildActivityHeatmap(logs, clampedDays);
+    }
+
+    private static List<StudyHistoryDayDto> BuildActivityHeatmap(IReadOnlyList<Domain.Entities.StudyLog> logs, int days)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        var heatmap = new List<StudyHistoryDayDto>(days);
+
+        var logsByDate = logs
+            .GroupBy(l => DateOnly.FromDateTime(l.CreatedAt.ToLocalTime()))
+            .ToDictionary(g => g.Key, g => g.ToList());
+
+        for (int i = days - 1; i >= 0; i--)
+        {
+            var date = today.AddDays(-i);
+            int reviewCount = 0;
+            int correctCount = 0;
+
+            if (logsByDate.TryGetValue(date, out var dayLogs))
+            {
+                reviewCount = dayLogs.Count;
+                correctCount = dayLogs.Count(l => l.Rating >= ReviewRating.Good);
+            }
+
+            int level = reviewCount switch
+            {
+                >= 20 => 4,
+                >= 10 => 3,
+                >= 4 => 2,
+                >= 1 => 1,
+                _ => 0
+            };
+
+            heatmap.Add(new StudyHistoryDayDto(
+                Date: date,
+                DayOfWeek: date.DayOfWeek.ToString().Substring(0, 3),
+                ReviewsCount: reviewCount,
+                CorrectCount: correctCount,
+                HeatmapLevel: level
+            ));
+        }
+
+        return heatmap;
     }
 }

@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="Lexora.Presentation.Views.Lexicon.LearningStorageSubView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dto="using:Lexora.Application.DTOs"
+    xmlns:shared="using:Lexora.Presentation.Controls.Shared"
+    xmlns:ui="using:Lexora.Presentation.Controls.Ui"
+    xmlns:helpers="using:Lexora.Presentation.Helpers"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    UseLayoutRounding="True"
+    mc:Ignorable="d">
+
+    <Grid ColumnSpacing="16" Padding="20,16">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="StorageLayoutStates">
+                <VisualState x:Name="WideState">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="900" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="LeftCol.Width" Value="38*" />
+                        <Setter Target="RightCol.Width" Value="62*" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="CompactState">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="0" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="LeftCol.Width" Value="*" />
+                        <Setter Target="RightCol.Width" Value="0" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="LeftCol" Width="38*" />
+            <ColumnDefinition x:Name="RightCol" Width="62*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- LEFT: Search + Filter + Virtualized Storage List -->
+        <Border x:Name="MasterPane" Grid.Column="0" Style="{StaticResource LexoraCardStyle}" Padding="14">
+            <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                    <TextBox x:Name="SearchBox"
+                             Grid.Column="0"
+                             PlaceholderText="{x:Bind Loc.GetString('Storage_SearchPlaceholder')}"
+                             TextChanged="SearchBox_TextChanged" />
+                    <Button Grid.Column="1" Click="Refresh_Click" Style="{StaticResource LexoraStandardButtonStyle}">
+                        <FontIcon Glyph="&#xE72C;" FontSize="13" />
+                    </Button>
+                </Grid>
+
+                <!-- KPI Strip (tabular-nums) -->
+                <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                    <Border Grid.Column="0" Style="{StaticResource LexoraSubtleCardStyle}" Padding="8,6">
+                        <StackPanel>
+                            <TextBlock Text="{x:Bind Loc.GetString('Storage_StatTotal')}" Style="{StaticResource LexoraCaptionTextStyle}" />
+                            <TextBlock Text="{x:Bind ViewModel.TotalItems, Mode=OneWay}" Style="{StaticResource LexoraTabularMetricNumberStyle}" FontSize="16" />
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource LexoraSubtleCardStyle}" Padding="8,6">
+                        <StackPanel>
+                            <TextBlock Text="{x:Bind Loc.GetString('Storage_StatWeak')}" Style="{StaticResource LexoraCaptionTextStyle}" />
+                            <TextBlock Text="{x:Bind ViewModel.WeakCount, Mode=OneWay}" Style="{StaticResource LexoraTabularMetricNumberStyle}" FontSize="16" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource LexoraSubtleCardStyle}" Padding="8,6">
+                        <StackPanel>
+                            <TextBlock Text="{x:Bind Loc.GetString('Storage_StatLearning')}" Style="{StaticResource LexoraCaptionTextStyle}" />
+                            <TextBlock Text="{x:Bind ViewModel.LearningCount, Mode=OneWay}" Style="{StaticResource LexoraTabularMetricNumberStyle}" FontSize="16" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Button Content="{x:Bind Loc.GetString('Filter_All')}" Tag="All" Click="StatusFilter_Click" Style="{StaticResource LexoraCompactButtonStyle}" />
+                        <Button Content="{x:Bind Loc.GetString('Filter_Weak')}" Tag="Weak" Click="StatusFilter_Click" Style="{StaticResource LexoraCompactButtonStyle}" />
+                        <Button Content="{x:Bind Loc.GetString('Filter_Learning')}" Tag="Learning" Click="StatusFilter_Click" Style="{StaticResource LexoraCompactButtonStyle}" />
+                        <Button Content="{x:Bind Loc.GetString('Filter_Mastered')}" Tag="Mastered" Click="StatusFilter_Click" Style="{StaticResource LexoraCompactButtonStyle}" />
+                    </StackPanel>
+                </ScrollViewer>
+
+                <shared:VirtualizedCollectionView
+                    x:Name="StorageCollectionView"
+                    Grid.Row="3"
+                    ItemsSource="{x:Bind ViewModel.StorageItems, Mode=OneWay}"
+                    SelectedItem="{x:Bind ViewModel.SelectedItem, Mode=TwoWay}"
+                    EmptyIconGlyph="&#xE728;"
+                    EmptyTitle="{x:Bind Loc.GetString('Storage_EmptyTitle')}"
+                    EmptyDescription="{x:Bind Loc.GetString('Storage_EmptyDesc')}"
+                    RetryRequested="StorageCollectionView_RetryRequested"
+                    ResetFiltersRequested="StorageCollectionView_ResetFiltersRequested">
+                    <shared:VirtualizedCollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="dto:LearningStorageItemDto">
+                            <Grid Padding="8,8" ColumnDefinitions="*,Auto" ColumnSpacing="8" Background="Transparent" RightTapped="StorageItem_RightTapped">
+                                <StackPanel Grid.Column="0" Spacing="2">
+                                    <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" FontSize="14" />
+                                    <TextBlock Text="{x:Bind Subtitle}" Style="{StaticResource LexoraCaptionTextStyle}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <Border Grid.Column="1" Style="{StaticResource LexoraPillBadgeStyle}" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind Status}" FontSize="11" />
+                                </Border>
+                            </Grid>
+                        </DataTemplate>
+                    </shared:VirtualizedCollectionView.ItemTemplate>
+                </shared:VirtualizedCollectionView>
+            </Grid>
+        </Border>
+
+        <!-- RIGHT: Storage Item Detail -->
+        <Border x:Name="DetailPane" Grid.Column="1" Style="{StaticResource LexoraCardStyle}" Padding="20">
+            <Grid>
+                <shared:EmptyStateView
+                    Visibility="{x:Bind ViewModel.SelectedItem, Mode=OneWay, Converter={StaticResource InverseNullToVisibilityConverter}}"
+                    IconGlyph="&#xE728;"
+                    Title="{x:Bind Loc.GetString('Storage_SelectItemTitle')}"
+                    Description="{x:Bind Loc.GetString('Storage_SelectItemDesc')}" />
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Visibility="{x:Bind ViewModel.SelectedItem, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}">
+                    <StackPanel Spacing="14">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <StackPanel Grid.Column="0" Spacing="4">
+                                <TextBlock Text="{x:Bind ViewModel.SelectedItem.Title, Mode=OneWay, FallbackValue=''}"
+                                           Style="{StaticResource LexoraHeroHeaderStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.SelectedItem.Subtitle, Mode=OneWay, FallbackValue=''}"
+                                           Style="{StaticResource LexoraCaptionTextStyle}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
+                                <Button Click="PlaySelectedAudio_Click" Style="{StaticResource LexoraStandardButtonStyle}">
+                                    <FontIcon Glyph="&#xE767;" FontSize="14" />
+                                </Button>
+                                <Button Click="MarkSelectedMastered_Click" Style="{StaticResource LexoraStandardButtonStyle}">
+                                    <FontIcon Glyph="&#xE73E;" FontSize="14" />
+                                </Button>
+                                <Button Click="RemoveSelected_Click" Style="{StaticResource LexoraDangerButtonStyle}">
+                                    <FontIcon Glyph="&#xE74D;" FontSize="14" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Style="{StaticResource LexoraSubtleCardStyle}" Padding="14">
+                            <TextBlock Text="{x:Bind ViewModel.SelectedItem.DefinitionOrExplanation, Mode=OneWay, FallbackValue=''}"
+                                       TextWrapping="Wrap" />
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

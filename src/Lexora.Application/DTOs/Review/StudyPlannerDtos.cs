@@ -25,6 +25,7 @@ public record CurriculumTaskDto(
 {
     public double ProgressPercent => TargetCount <= 0 ? 100.0 : Math.Clamp(Math.Round((double)CompletedCount / TargetCount * 100.0, 1), 0.0, 100.0);
     public string StatusGlyph => IsCompleted ? "\uE73E" : "\uE916";
+    public string LocalizedTitle => System.Globalization.CultureInfo.CurrentUICulture.Name.StartsWith("vi", StringComparison.OrdinalIgnoreCase) ? TitleVi : TitleEn;
 }
 
 public record StudyGoalDto(

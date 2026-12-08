@@ -139,6 +139,21 @@ public partial class LocalizationService
         vi["Dashboard_Help_Title"] = "Trợ giúp: Bảng tổng quan";
         vi["Dashboard_Help_Subtitle"] = "Theo dõi chỉ số và trạng thái học tập";
         vi["Dashboard_Help_Content"] = "Màn hình Dashboard tổng hợp chuỗi học tập (Streak), số thẻ đến hạn hôm nay, tỷ lệ ghi nhớ và biểu đồ phân bổ CEFR. Nhấn 'Ôn tập ngay' để bắt đầu phiên học.";
+        // Phase 4 Command Center
+        vi["Dashboard_EmptyTitle"] = "Chưa có dữ liệu học tập";
+        vi["Dashboard_EmptyDescription"] = "Thêm từ vựng vào Lexicon Workspace hoặc tạo lộ trình học để bắt đầu.";
+        vi["Dashboard_EmptyAction"] = "Mở Lexicon Workspace";
+        vi["Dashboard_HeroTitle"] = "Tải nhận thức hôm nay";
+        vi["Dashboard_AccuracyLabel"] = "Độ chính xác";
+        vi["Dashboard_StartFsrsCta"] = "Bắt đầu phiên FSRS ngay";
+        vi["Dashboard_Heatmap365Title"] = "Bản đồ nhiệt hoạt động (365 ngày)";
+        vi["Dashboard_AtRiskTitle"] = "Từ vựng có nguy cơ quên (At-Risk)";
+        vi["Dashboard_AtRiskSubtitle"] = "Phát hiện tự động bởi Closed-Loop Learning";
+        vi["Dashboard_AtRiskEmpty"] = "Tuyệt vời! Hiện không có từ vựng nào ở trạng thái At-Risk.";
+        vi["Dashboard_PlannerTitle"] = "Kế hoạch học tập hôm nay";
+        vi["Dashboard_PlannerSubtitle"] = "Danh sách nhiệm vụ cá nhân hóa";
+        vi["Dashboard_PlannerEmpty"] = "Chưa có nhiệm vụ hôm nay. Nhấn biểu tượng cài đặt để thiết lập mục tiêu.";
+        vi["Error_DbConnection"] = "Không thể kết nối hoặc truy vấn cơ sở dữ liệu SQLite.";
 
         // ==========================================
         // Dashboard — en-US (English)
@@ -275,5 +290,20 @@ public partial class LocalizationService
         en["Dashboard_Help_Title"] = "Quick Help: Dashboard";
         en["Dashboard_Help_Subtitle"] = "Track key metrics and learning health";
         en["Dashboard_Help_Content"] = "The Dashboard aggregates your streak, today's due cards, retention rate, and CEFR distribution. Click 'Review Now' to immediately begin a spaced repetition session.";
+        // Phase 4 Command Center
+        en["Dashboard_EmptyTitle"] = "No learning data yet";
+        en["Dashboard_EmptyDescription"] = "Add vocabulary in Lexicon Workspace or create a study roadmap to get started.";
+        en["Dashboard_EmptyAction"] = "Open Lexicon Workspace";
+        en["Dashboard_HeroTitle"] = "Today's Cognitive Load";
+        en["Dashboard_AccuracyLabel"] = "Accuracy";
+        en["Dashboard_StartFsrsCta"] = "Start FSRS Session Now";
+        en["Dashboard_Heatmap365Title"] = "365-Day Activity Heatmap";
+        en["Dashboard_AtRiskTitle"] = "At-Risk Vocabulary";
+        en["Dashboard_AtRiskSubtitle"] = "Automatically detected by Closed-Loop Learning";
+        en["Dashboard_AtRiskEmpty"] = "Great job! No vocabulary items are currently at risk.";
+        en["Dashboard_PlannerTitle"] = "Daily Study Planner";
+        en["Dashboard_PlannerSubtitle"] = "Personalized daily checklist";
+        en["Dashboard_PlannerEmpty"] = "No tasks scheduled today. Open planner settings to configure your goal.";
+        en["Error_DbConnection"] = "Failed to connect or query the SQLite database.";
     }
 }

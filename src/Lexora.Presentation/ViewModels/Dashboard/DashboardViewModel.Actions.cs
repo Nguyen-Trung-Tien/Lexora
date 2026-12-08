@@ -1,7 +1,10 @@
 using CommunityToolkit.Mvvm.Input;
 using Lexora.Application.DTOs;
+using Lexora.Application.DTOs.Learning;
+using Lexora.Domain.Common;
 using Lexora.Domain.Enums;
 using Lexora.Presentation.Views;
+using Lexora.Presentation.Views.Lexicon;
 
 namespace Lexora.Presentation.ViewModels;
 
@@ -13,6 +16,7 @@ public partial class DashboardViewModel
         if (_isLoadingDashboard) return;
         _isLoadingDashboard = true;
         IsLoading = true;
+        LoadError = null;
 
         _loadCts?.Cancel();
         _loadCts?.Dispose();
@@ -67,6 +71,38 @@ public partial class DashboardViewModel
                 ActiveRoadmap = await _roadmapService.SyncRoadmapProgressAsync(token)
                     ?? await _roadmapService.GetActiveRoadmapAsync(token);
             }
+
+            var yearHeatmap = await _statsService.GetActivityHeatmapAsync(365, token);
+            YearHeatmapList.Clear();
+            foreach (var day in yearHeatmap) YearHeatmapList.Add(day);
+
+            if (_closedLoopService != null)
+            {
+                var atRiskResult = await _closedLoopService.GetAtRiskItemsAsync(30, token);
+                AtRiskItems.Clear();
+                if (atRiskResult.IsSuccess && atRiskResult.Value != null)
+                {
+                    foreach (var item in atRiskResult.Value)
+                    {
+                        AtRiskItems.Add(item);
+                    }
+                }
+                AtRiskCount = AtRiskItems.Count;
+            }
+
+            if (_studyPlannerService != null)
+            {
+                TodayCurriculum = await _studyPlannerService.GetTodayCurriculumAsync(token);
+                CurriculumTasks.Clear();
+                if (TodayCurriculum?.Tasks != null)
+                {
+                    foreach (var t in TodayCurriculum.Tasks)
+                    {
+                        CurriculumTasks.Add(t);
+                    }
+                }
+                HasCurriculumTasks = CurriculumTasks.Count > 0;
+            }
         }
         catch (OperationCanceledException)
         {
@@ -75,6 +111,10 @@ public partial class DashboardViewModel
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[DashboardViewModel] LoadDashboardAsync error: {ex.Message}");
+            LoadError = AppError.Create(
+                ErrorCodes.DbConnectionFailed,
+                Guid.NewGuid().ToString("N")[..8],
+                new Dictionary<string, object?> { ["Detail"] = ex.Message });
         }
         finally
         {
@@ -216,7 +256,7 @@ public partial class DashboardViewModel
                 _navService.Navigate(typeof(TestPage));
                 break;
             default:
-                _navService.Navigate(typeof(VocabularyPage));
+                _navService.Navigate(typeof(LexiconWorkspacePage));
                 break;
         }
     }
@@ -236,6 +276,47 @@ public partial class DashboardViewModel
     [RelayCommand]
     public void OpenVocabulary()
     {
-        _navService.Navigate(typeof(VocabularyPage));
+        _navService.Navigate(typeof(LexiconWorkspacePage));
+    }
+
+    [RelayCommand]
+    public void ReviewAtRiskWord(AtRiskItemDto? item)
+    {
+        if (item == null)
+        {
+            _navService.Navigate(typeof(ReviewPage));
+            return;
+        }
+        _navService.Navigate(typeof(ReviewPage), new List<Guid> { item.WordId });
+    }
+
+    [RelayCommand]
+    public async Task CompleteCurriculumTaskAsync(CurriculumTaskDto? task, CancellationToken cancellationToken = default)
+    {
+        if (task == null || _studyPlannerService == null || IsSubmitting) return;
+        IsSubmitting = true;
+        try
+        {
+            var updated = await _studyPlannerService.RecordTaskCompletionAsync(task.Type, 1, cancellationToken);
+            TodayCurriculum = updated;
+            CurriculumTasks.Clear();
+            foreach (var t in updated.Tasks)
+            {
+                CurriculumTasks.Add(t);
+            }
+            HasCurriculumTasks = CurriculumTasks.Count > 0;
+        }
+        catch (OperationCanceledException)
+        {
+            // Expected on cancellation
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[DashboardViewModel] CompleteCurriculumTaskAsync error: {ex.Message}");
+        }
+        finally
+        {
+            IsSubmitting = false;
+        }
     }
 }

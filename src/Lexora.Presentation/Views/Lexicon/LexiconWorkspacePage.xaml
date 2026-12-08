@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="Lexora.Presentation.Views.Lexicon.LexiconWorkspacePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    Background="Transparent"
+    UseLayoutRounding="True"
+    mc:Ignorable="d">
+
+    <Grid RowDefinitions="Auto,*" Background="Transparent">
+        <Border Grid.Row="0"
+                Background="{ThemeResource LayerFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="0,0,0,1"
+                Padding="20,8">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Disabled"
+                          HorizontalScrollMode="Enabled"
+                          VerticalScrollMode="Disabled">
+                <SelectorBar x:Name="LexiconSelectorBar" SelectionChanged="LexiconSelectorBar_SelectionChanged">
+                    <SelectorBarItem x:Name="TabDictionary" Tag="Dictionary" Text="{x:Bind Loc.GetString('Lexicon_TabDictionary')}">
+                        <SelectorBarItem.Icon>
+                            <FontIcon Glyph="&#xE82D;" />
+                        </SelectorBarItem.Icon>
+                    </SelectorBarItem>
+                    <SelectorBarItem x:Name="TabStorage" Tag="LearningStorage" Text="{x:Bind Loc.GetString('Lexicon_TabStorage')}">
+                        <SelectorBarItem.Icon>
+                            <FontIcon Glyph="&#xE728;" />
+                        </SelectorBarItem.Icon>
+                    </SelectorBarItem>
+                    <SelectorBarItem x:Name="TabHomophones" Tag="Homophones" Text="{x:Bind Loc.GetString('Lexicon_TabHomophones')}">
+                        <SelectorBarItem.Icon>
+                            <FontIcon Glyph="&#xE768;" />
+                        </SelectorBarItem.Icon>
+                    </SelectorBarItem>
+                    <SelectorBarItem x:Name="TabKnowledgeGraph" Tag="KnowledgeGraph" Text="{x:Bind Loc.GetString('Lexicon_TabKnowledgeGraph')}">
+                        <SelectorBarItem.Icon>
+                            <FontIcon Glyph="&#xE81E;" />
+                        </SelectorBarItem.Icon>
+                    </SelectorBarItem>
+                </SelectorBar>
+            </ScrollViewer>
+        </Border>
+
+        <ContentPresenter x:Name="SubViewHost" Grid.Row="1" />
+    </Grid>
+</Page>
