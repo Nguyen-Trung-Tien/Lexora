@@ -20,9 +20,12 @@ public sealed partial class TopicsSubView : UserControl, INotifyPropertyChanged
     private readonly IConfirmDialogService _confirmDialogService;
     private readonly IToastNotificationService _toastService;
     private readonly ObservableCollection<ContextUnitDto> _displayedTopics = new();
+    private readonly List<ContextUnitDto> _filteredTopics = new();
     private readonly HashSet<Guid> _selectedTopicIds = new();
     private DispatcherTimer? _searchDebounceTimer;
     private bool _isSelectionMode;
+    private int _currentPage = 1;
+    private const int PageSize = 12;
 
     public event EventHandler<Guid>? TopicSelectedForFilter;
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -99,7 +102,7 @@ public sealed partial class TopicsSubView : UserControl, INotifyPropertyChanged
     private void ApplySearchFilter()
     {
         var query = (SearchBox.Text ?? string.Empty).Trim();
-        _displayedTopics.Clear();
+        _filteredTopics.Clear();
 
         var source = ViewModel.ContextUnits.Where(u => u.Id != Guid.Empty);
         if (!string.IsNullOrWhiteSpace(query))
@@ -109,7 +112,19 @@ public sealed partial class TopicsSubView : UserControl, INotifyPropertyChanged
                 (!string.IsNullOrWhiteSpace(u.Description) && u.Description.Contains(query, StringComparison.OrdinalIgnoreCase)));
         }
 
-        foreach (var item in source)
+        _filteredTopics.AddRange(source);
+        _currentPage = 1;
+        RefreshPagedTopics(query);
+    }
+
+    private void RefreshPagedTopics(string? query = null)
+    {
+        int totalPages = Math.Max(1, (int)Math.Ceiling(_filteredTopics.Count / (double)PageSize));
+        if (_currentPage > totalPages) _currentPage = totalPages;
+        if (_currentPage < 1) _currentPage = 1;
+
+        _displayedTopics.Clear();
+        foreach (var item in _filteredTopics.Skip((_currentPage - 1) * PageSize).Take(PageSize))
         {
             _displayedTopics.Add(item);
         }
@@ -118,7 +133,7 @@ public sealed partial class TopicsSubView : UserControl, INotifyPropertyChanged
         {
             TopicsCollectionView.State = CollectionViewState.Populated;
         }
-        else if (!string.IsNullOrWhiteSpace(query))
+        else if (!string.IsNullOrWhiteSpace(query ?? SearchBox.Text))
         {
             TopicsCollectionView.State = CollectionViewState.FilteredEmpty;
         }
@@ -127,12 +142,34 @@ public sealed partial class TopicsSubView : UserControl, INotifyPropertyChanged
             TopicsCollectionView.State = CollectionViewState.Empty;
         }
 
+        PrevPageButton.IsEnabled = _currentPage > 1;
+        NextPageButton.IsEnabled = _currentPage < totalPages;
+        PageInfoText.Text = $"{_currentPage} / {totalPages}";
         UpdateFooterCount();
+    }
+
+    private void PrevPage_Click(object sender, RoutedEventArgs e)
+    {
+        if (_currentPage > 1)
+        {
+            _currentPage--;
+            RefreshPagedTopics();
+        }
+    }
+
+    private void NextPage_Click(object sender, RoutedEventArgs e)
+    {
+        int totalPages = Math.Max(1, (int)Math.Ceiling(_filteredTopics.Count / (double)PageSize));
+        if (_currentPage < totalPages)
+        {
+            _currentPage++;
+            RefreshPagedTopics();
+        }
     }
 
     private void UpdateFooterCount()
     {
-        TopicCountFooterText.Text = string.Format(Loc.GetString("Topics_TotalCount"), _displayedTopics.Count);
+        TopicCountFooterText.Text = string.Format(Loc.GetString("Topics_TotalCount"), _filteredTopics.Count);
     }
 
     private void UpdateSelectionModeUI()

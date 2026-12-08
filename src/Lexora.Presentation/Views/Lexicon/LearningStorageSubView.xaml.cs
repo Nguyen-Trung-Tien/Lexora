@@ -307,4 +307,107 @@ public sealed partial class LearningStorageSubView : UserControl
         SyncCollectionState();
         _toastService.ShowSuccess(Loc.GetString("Msg_DeletedSuccessfully"));
     }
+
+    private async void PrevPage_Click(object sender, RoutedEventArgs e)
+    {
+        await ViewModel.PreviousPageAsync();
+        SyncCollectionState();
+    }
+
+    private async void NextPage_Click(object sender, RoutedEventArgs e)
+    {
+        await ViewModel.NextPageAsync();
+        SyncCollectionState();
+    }
+
+    private async void AddWordToStorage_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var vocabService = App.GetScopeProviderFor(ViewModel).GetService<Lexora.Application.Interfaces.IVocabularyService>();
+            if (vocabService == null) return;
+
+            var allWords = await vocabService.SearchWordsAsync(pageSize: 50);
+            if (allWords.Count == 0)
+            {
+                _toastService.ShowWarning(Loc.GetString("Vocab_EmptyTitle"));
+                return;
+            }
+
+            var combo = new ComboBox
+            {
+                ItemsSource = allWords,
+                DisplayMemberPath = "Term",
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                SelectedIndex = 0
+            };
+            var noteBox = new TextBox
+            {
+                PlaceholderText = Loc.GetString("Storage_Dialog_AddNotePlaceholder"),
+                AcceptsReturn = true,
+                MinHeight = 64
+            };
+            var panel = new StackPanel { Spacing = 10 };
+            panel.Children.Add(combo);
+            panel.Children.Add(noteBox);
+
+            var dialog = new ContentDialog
+            {
+                Title = Loc.GetString("Storage_AddWord"),
+                Content = panel,
+                PrimaryButtonText = Loc.GetString("Action_Save"),
+                CloseButtonText = Loc.GetString("Action_Cancel"),
+                DefaultButton = ContentDialogButton.Primary
+            };
+
+            var res = await DialogHelper.ShowDialogAsync(dialog, XamlRoot);
+            if (res == ContentDialogResult.Primary && combo.SelectedItem is WordDto selectedWord)
+            {
+                await ViewModel.AddWordsToStorageAsync([selectedWord.Id], noteBox.Text);
+                SyncCollectionState();
+                _toastService.ShowSuccess(Loc.GetString("Storage_Toast_Added"));
+            }
+        }
+        catch (Exception ex)
+        {
+            _toastService.ShowError(ex.Message);
+        }
+    }
+
+    private async void EditSelectedNote_Click(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.SelectedItem == null) return;
+        try
+        {
+            var item = ViewModel.SelectedItem;
+            var noteBox = new TextBox
+            {
+                Text = item.Note ?? string.Empty,
+                PlaceholderText = Loc.GetString("Storage_Dialog_AddNotePlaceholder"),
+                AcceptsReturn = true,
+                TextWrapping = TextWrapping.Wrap,
+                MinHeight = 96
+            };
+
+            var dialog = new ContentDialog
+            {
+                Title = Loc.GetString("Storage_Dialog_EditNoteTitle"),
+                Content = noteBox,
+                PrimaryButtonText = Loc.GetString("Action_Save"),
+                CloseButtonText = Loc.GetString("Action_Cancel"),
+                DefaultButton = ContentDialogButton.Primary
+            };
+
+            var res = await DialogHelper.ShowDialogAsync(dialog, XamlRoot);
+            if (res == ContentDialogResult.Primary)
+            {
+                await ViewModel.SaveNoteAsync((item.Id, noteBox.Text ?? string.Empty));
+                _toastService.ShowSuccess(Loc.GetString("Msg_SavedSuccessfully"));
+            }
+        }
+        catch (Exception ex)
+        {
+            _toastService.ShowError(ex.Message);
+        }
+    }
 }

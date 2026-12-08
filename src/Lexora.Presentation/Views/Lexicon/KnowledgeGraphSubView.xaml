@@ -111,11 +111,11 @@
                 </shared:VirtualizedCollectionView>
 
                 <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                    <Button Grid.Column="0" Click="PrevPage_Click" Style="{StaticResource LexoraCompactButtonStyle}">
+                    <Button Grid.Column="0" Click="PrevPage_Click" IsEnabled="{x:Bind ViewModel.HasPreviousPage, Mode=OneWay}" Style="{StaticResource LexoraCompactButtonStyle}">
                         <FontIcon Glyph="&#xE76B;" FontSize="12" />
                     </Button>
                     <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.PageDisplayInfo, Mode=OneWay}" Style="{StaticResource LexoraTabularTextStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    <Button Grid.Column="2" Click="NextPage_Click" Style="{StaticResource LexoraCompactButtonStyle}">
+                    <Button Grid.Column="2" Click="NextPage_Click" IsEnabled="{x:Bind ViewModel.HasNextPage, Mode=OneWay}" Style="{StaticResource LexoraCompactButtonStyle}">
                         <FontIcon Glyph="&#xE76C;" FontSize="12" />
                     </Button>
                 </Grid>

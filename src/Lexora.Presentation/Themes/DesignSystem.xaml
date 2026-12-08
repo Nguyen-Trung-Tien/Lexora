@@ -55,6 +55,7 @@
             <SolidColorBrush x:Key="LexoraCefrA1A2Brush" Color="#087443" />
             <SolidColorBrush x:Key="LexoraCefrB1B2Brush" Color="#0066CC" />
             <SolidColorBrush x:Key="LexoraCefrC1C2Brush" Color="#B54708" />
+            <SolidColorBrush x:Key="LexoraSolidBadgeForegroundBrush" Color="#FFFFFF" />
         </ResourceDictionary>
         <!-- In WinUI 3, 'Default' is the standard theme dictionary key representing the Dark theme -->
         <ResourceDictionary x:Key="Default">
@@ -101,6 +102,7 @@
             <SolidColorBrush x:Key="LexoraCefrA1A2Brush" Color="#0E8A4C" />
             <SolidColorBrush x:Key="LexoraCefrB1B2Brush" Color="#0078D4" />
             <SolidColorBrush x:Key="LexoraCefrC1C2Brush" Color="#D95700" />
+            <SolidColorBrush x:Key="LexoraSolidBadgeForegroundBrush" Color="#FFFFFF" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="HighContrast">
             <SolidColorBrush x:Key="LexoraHeroCardBorderBrush" Color="{ThemeResource SystemColorHighlightColor}" />
@@ -132,6 +134,7 @@
             <SolidColorBrush x:Key="LexoraCefrA1A2Brush" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="LexoraCefrB1B2Brush" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="LexoraCefrC1C2Brush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="LexoraSolidBadgeForegroundBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 
@@ -258,39 +261,12 @@
         <Setter Property="BorderThickness" Value="1" />
     </Style>
 
-    <Style x:Key="LexoraAccentButtonStyle" TargetType="Button">
+    <Style x:Key="LexoraAccentButtonStyle" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
         <Setter Property="helpers:CursorHelper.Cursor" Value="Hand" />
         <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
         <Setter Property="Padding" Value="16,8" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="FontSize" Value="13" />
-        <Setter Property="Background" Value="{ThemeResource AccentFillColorDefaultBrush}" />
-        <Setter Property="Foreground" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
-        <Setter Property="BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-    </Style>
-
-    <Style x:Key="LexoraDangerButtonStyle" TargetType="Button">
-        <Setter Property="helpers:CursorHelper.Cursor" Value="Hand" />
-        <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
-        <Setter Property="Padding" Value="10,5" />
-        <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="Background" Value="{ThemeResource SystemFillColorCriticalBrush}" />
-        <Setter Property="Foreground" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
-        <Setter Property="BorderBrush" Value="{ThemeResource SystemFillColorCriticalBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-    </Style>
-
-    <Style x:Key="LexoraSubtleButtonStyle" TargetType="Button">
-        <Setter Property="helpers:CursorHelper.Cursor" Value="Hand" />
-        <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
-        <Setter Property="Padding" Value="12,6" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="FontSize" Value="13" />
-        <Setter Property="Background" Value="{ThemeResource SubtleFillColorSecondaryBrush}" />
-        <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
     </Style>
 
     <!-- Standard Lexora Input Styles -->

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 <Page
     x:Class="Lexora.Presentation.Views.Grammar.GrammarPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -361,7 +361,7 @@
                                         </StackPanel>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
                                             <Border Background="{x:Bind Level, Converter={StaticResource CefrToBrushConverter}}" CornerRadius="4" Padding="6,2" HorizontalAlignment="Right">
-                                                <TextBlock Text="{x:Bind Level}" FontSize="10" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" FontWeight="Bold" />
+                                                <TextBlock Text="{x:Bind Level}" FontSize="10" Foreground="{ThemeResource LexoraSolidBadgeForegroundBrush}" FontWeight="Bold" />
                                             </Border>
                                             <Border Background="{ThemeResource SystemFillColorSuccessBrush}" CornerRadius="4" Padding="6,2" HorizontalAlignment="Right">
                                                 <TextBlock Text="{x:Bind ExamTarget}" FontSize="10" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" FontWeight="SemiBold" />
@@ -896,7 +896,7 @@
                                                 <Border Grid.Column="2"
                                                         Background="{x:Bind IsCorrect, Converter={StaticResource CorrectnessToBrushConverter}}"
                                                         CornerRadius="6" Padding="10,4" VerticalAlignment="Center">
-                                                    <TextBlock Text="{x:Bind CorrectnessText}" FontWeight="Bold" FontSize="11" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                                                    <TextBlock Text="{x:Bind CorrectnessText}" FontWeight="Bold" FontSize="11" Foreground="{ThemeResource LexoraSolidBadgeForegroundBrush}" />
                                                 </Border>
                                             </Grid>
 

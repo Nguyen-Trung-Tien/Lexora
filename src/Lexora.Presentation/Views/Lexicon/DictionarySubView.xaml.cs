@@ -222,9 +222,12 @@ public sealed partial class DictionarySubView : UserControl
             return;
         }
 
-        if (ViewModel.SelectedWord != null && DetailPane != null)
+        if (ViewModel.SelectedWord != null && DetailContentScroll != null)
         {
-            Motion.CompositionMotion.AnimatePageEntrance(DetailPane, offsetY: 8f, durationMs: Motion.MotionTokens.FastMs);
+            DetailContentScroll.ChangeView(null, 0, null, disableAnimation: true);
+            var visual = Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetElementVisual(DetailContentScroll);
+            visual.Opacity = 0.82f;
+            Motion.CompositionMotion.AnimateOpacity(DetailContentScroll, 1.0f, Motion.MotionTokens.FastMs);
         }
 
         if (ActualWidth > 0 && ActualWidth < 900 && ViewModel.SelectedWord != null)

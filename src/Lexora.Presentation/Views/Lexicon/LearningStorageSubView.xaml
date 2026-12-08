@@ -49,20 +49,26 @@
 
         <!-- LEFT: Search + Filter + Virtualized Storage List -->
         <Border x:Name="MasterPane" Grid.Column="0" Style="{StaticResource LexoraCardStyle}" Padding="14">
-            <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="10">
-                <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" RowSpacing="10">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
                     <TextBox x:Name="SearchBox"
                              Grid.Column="0"
                              PlaceholderText="{x:Bind Loc.GetString('Storage_SearchPlaceholder')}"
                              TextChanged="SearchBox_TextChanged" />
+                    <Button Grid.Column="1"
+                            Click="AddWordToStorage_Click"
+                            Style="{StaticResource LexoraAccentButtonStyle}"
+                            ToolTipService.ToolTip="{x:Bind Loc.GetString('Storage_AddWord')}">
+                        <FontIcon Glyph="&#xE710;" FontSize="13" />
+                    </Button>
                     <ToggleButton x:Name="SelectModeToggle"
-                                  Grid.Column="1"
+                                  Grid.Column="2"
                                   Click="SelectModeToggle_Click"
                                   Padding="8,6"
                                   ToolTipService.ToolTip="{x:Bind Loc.GetString('Action_SelectMultiple')}">
                         <FontIcon Glyph="&#xE762;" FontSize="13" />
                     </ToggleButton>
-                    <Button Grid.Column="2" Click="Refresh_Click" Style="{StaticResource LexoraStandardButtonStyle}"
+                    <Button Grid.Column="3" Click="Refresh_Click" Style="{StaticResource LexoraStandardButtonStyle}"
                             ToolTipService.ToolTip="{x:Bind Loc.GetString('Action_Refresh')}">
                         <FontIcon Glyph="&#xE72C;" FontSize="13" />
                     </Button>
@@ -164,6 +170,17 @@
                         </DataTemplate>
                     </shared:VirtualizedCollectionView.ItemTemplate>
                 </shared:VirtualizedCollectionView>
+
+                <!-- Pagination Footer (tabular-nums) -->
+                <Grid Grid.Row="5" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                    <Button Grid.Column="0" Click="PrevPage_Click" IsEnabled="{x:Bind ViewModel.HasPreviousPage, Mode=OneWay}" Style="{StaticResource LexoraCompactButtonStyle}">
+                        <FontIcon Glyph="&#xE76B;" FontSize="12" />
+                    </Button>
+                    <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.PageDisplayInfo, Mode=OneWay}" Style="{StaticResource LexoraTabularTextStyle}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Button Grid.Column="2" Click="NextPage_Click" IsEnabled="{x:Bind ViewModel.HasNextPage, Mode=OneWay}" Style="{StaticResource LexoraCompactButtonStyle}">
+                        <FontIcon Glyph="&#xE76C;" FontSize="12" />
+                    </Button>
+                </Grid>
             </Grid>
         </Border>
 
@@ -190,13 +207,20 @@
                                            TextWrapping="Wrap" />
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
-                                <Button Click="PlaySelectedAudio_Click" Style="{StaticResource LexoraStandardButtonStyle}">
+                                <Button Click="PlaySelectedAudio_Click" Style="{StaticResource LexoraStandardButtonStyle}"
+                                        ToolTipService.ToolTip="{x:Bind Loc.GetString('Vocab_PlayUsPronunciation')}">
                                     <FontIcon Glyph="&#xE767;" FontSize="14" />
                                 </Button>
-                                <Button Click="MarkSelectedMastered_Click" Style="{StaticResource LexoraStandardButtonStyle}">
+                                <Button Click="EditSelectedNote_Click" Style="{StaticResource LexoraStandardButtonStyle}"
+                                        ToolTipService.ToolTip="{x:Bind Loc.GetString('Storage_BtnEditNote')}">
+                                    <FontIcon Glyph="&#xE70F;" FontSize="14" />
+                                </Button>
+                                <Button Click="MarkSelectedMastered_Click" Style="{StaticResource LexoraStandardButtonStyle}"
+                                        ToolTipService.ToolTip="{x:Bind Loc.GetString('Storage_BtnMarkMastered')}">
                                     <FontIcon Glyph="&#xE73E;" FontSize="14" />
                                 </Button>
-                                <Button Click="RemoveSelected_Click" Style="{StaticResource LexoraDangerButtonStyle}">
+                                <Button Click="RemoveSelected_Click" Style="{StaticResource LexoraDangerButtonStyle}"
+                                        ToolTipService.ToolTip="{x:Bind Loc.GetString('Action_Delete')}">
                                     <FontIcon Glyph="&#xE74D;" FontSize="14" />
                                 </Button>
                             </StackPanel>

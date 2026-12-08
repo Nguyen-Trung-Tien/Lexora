@@ -313,7 +313,8 @@
                     Description="{x:Bind Loc.GetString('Vocab_SelectWordDesc')}" />
 
                 <!-- Selected Word Detail -->
-                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                <ScrollViewer x:Name="DetailContentScroll"
+                              VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               Visibility="{x:Bind ViewModel.SelectedWord, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}">
                     <StackPanel Spacing="16">

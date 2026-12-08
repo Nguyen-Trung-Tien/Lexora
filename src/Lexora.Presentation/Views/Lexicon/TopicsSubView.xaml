@@ -149,12 +149,32 @@
             </shared:VirtualizedCollectionView>
         </Border>
 
-        <!-- Footer -->
-        <Grid Grid.Row="3" ColumnDefinitions="*,Auto">
+        <!-- Footer & Pagination -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
             <TextBlock x:Name="TopicCountFooterText"
                        Grid.Column="0"
                        Style="{StaticResource LexoraTabularTextStyle}"
                        VerticalAlignment="Center" />
+            <Button x:Name="PrevPageButton"
+                    Grid.Column="1"
+                    Click="PrevPage_Click"
+                    IsEnabled="False"
+                    Style="{StaticResource LexoraCompactButtonStyle}">
+                <FontIcon Glyph="&#xE76B;" FontSize="12" />
+            </Button>
+            <TextBlock x:Name="PageInfoText"
+                       Grid.Column="2"
+                       Style="{StaticResource LexoraTabularTextStyle}"
+                       VerticalAlignment="Center"
+                       MinWidth="48"
+                       TextAlignment="Center" />
+            <Button x:Name="NextPageButton"
+                    Grid.Column="3"
+                    Click="NextPage_Click"
+                    IsEnabled="False"
+                    Style="{StaticResource LexoraCompactButtonStyle}">
+                <FontIcon Glyph="&#xE76C;" FontSize="12" />
+            </Button>
         </Grid>
     </Grid>
 </UserControl>

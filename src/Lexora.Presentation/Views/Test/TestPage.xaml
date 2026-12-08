@@ -832,7 +832,7 @@
                                             <TextBlock Text="{x:Bind Prompt}" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap" />
                                             <Border Grid.Column="1" CornerRadius="10" Padding="8,2" MinHeight="20" UseLayoutRounding="True"
                                                     Background="{x:Bind IsCorrect, Converter={StaticResource CorrectnessToBrushConverter}}">
-                                                <TextBlock Text="{x:Bind services:LocalizationHelper.FormatCorrectness(IsCorrect)}" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" FontSize="11" FontWeight="Bold" />
+                                                <TextBlock Text="{x:Bind services:LocalizationHelper.FormatCorrectness(IsCorrect)}" Foreground="{ThemeResource LexoraSolidBadgeForegroundBrush}" FontSize="11" FontWeight="Bold" />
                                             </Border>
                                         </Grid>
                                         <TextBlock Text="{x:Bind Explanation}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" TextWrapping="Wrap" />

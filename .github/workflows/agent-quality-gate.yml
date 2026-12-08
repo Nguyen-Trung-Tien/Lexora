@@ -27,7 +27,7 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: 📦 Restore Dependencies
-        run: dotnet restore Lexora.slnx
+        run: dotnet restore Lexora.slnx -r win-x64 -p:Configuration=Release
 
       - name: 🔍 Architecture Boundary Check
         shell: pwsh
