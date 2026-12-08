@@ -12,12 +12,13 @@ namespace Lexora.Infrastructure.Data.Migrations;
 /// </summary>
 public static class VersionedSqliteMigrator
 {
-    public const int CurrentSchemaVersion = 2;
+    public const int CurrentSchemaVersion = 3;
 
     public static async Task MigrateToLatestAsync(
         LexoraDbContext context,
         ILogger logger,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string? backupDirectory = null)
     {
         var connection = context.Database.GetDbConnection();
         if (connection.State != ConnectionState.Open)
@@ -36,12 +37,18 @@ public static class VersionedSqliteMigrator
             currentVersion,
             CurrentSchemaVersion);
 
-        TryCreatePreMigrationBackup(connection, logger);
+        TryCreatePreMigrationBackup(connection, logger, backupDirectory);
 
         if (currentVersion < 2)
         {
             await MigrateToV2Async(connection, logger, cancellationToken);
             await SetUserVersionAsync(connection, 2, cancellationToken);
+        }
+
+        if (currentVersion < 3)
+        {
+            await MigrateToV3Async(connection, logger, cancellationToken);
+            await SetUserVersionAsync(connection, 3, cancellationToken);
         }
 
         logger.LogInformation("SQLite schema migrated successfully to v{TargetVersion}.", CurrentSchemaVersion);
@@ -62,7 +69,7 @@ public static class VersionedSqliteMigrator
         await cmd.ExecuteNonQueryAsync(ct);
     }
 
-    private static void TryCreatePreMigrationBackup(DbConnection connection, ILogger logger)
+    private static void TryCreatePreMigrationBackup(DbConnection connection, ILogger logger, string? backupDirectory = null)
     {
         try
         {
@@ -75,17 +82,41 @@ public static class VersionedSqliteMigrator
                 return;
             }
 
-            var backupDir = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "Lexora",
-                "backups");
+            var backupDir = string.IsNullOrWhiteSpace(backupDirectory)
+                ? Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "Lexora",
+                    "backups")
+                : backupDirectory;
             Directory.CreateDirectory(backupDir);
 
-            var backupPath = Path.Combine(backupDir, $"pre-v{CurrentSchemaVersion}-migration.db");
-            if (!File.Exists(backupPath))
+            // 1. Flush & truncate WAL so all frames are checkpointed cleanly
+            using (var checkpointCmd = sqliteConn.CreateCommand())
             {
-                File.Copy(dataSource, backupPath, overwrite: false);
-                logger.LogInformation("Created pre-migration database backup at {BackupPath}.", backupPath);
+                checkpointCmd.CommandText = "PRAGMA wal_checkpoint(TRUNCATE);";
+                checkpointCmd.ExecuteNonQuery();
+            }
+
+            // 2. Online SQLite Backup API to a timestamped .bak snapshot
+            var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
+            var backupPath = Path.Combine(backupDir, $"lexora.db.pre-migration-{timestamp}.bak");
+            using (var backupConn = new SqliteConnection($"Data Source={backupPath};Pooling=False;"))
+            {
+                backupConn.Open();
+                sqliteConn.BackupDatabase(backupConn);
+
+                // 3. Verify integrity of the snapshot
+                using var checkCmd = backupConn.CreateCommand();
+                checkCmd.CommandText = "PRAGMA quick_check;";
+                var checkResult = checkCmd.ExecuteScalar()?.ToString();
+                if (!string.Equals(checkResult, "ok", StringComparison.OrdinalIgnoreCase))
+                {
+                    logger.LogWarning("Pre-migration backup quick_check returned '{Result}' at {BackupPath}.", checkResult, backupPath);
+                }
+                else
+                {
+                    logger.LogInformation("Created verified pre-migration SQLite backup at {BackupPath}.", backupPath);
+                }
             }
         }
         catch (Exception ex)
@@ -167,6 +198,65 @@ public static class VersionedSqliteMigrator
 
             await transaction.CommitAsync(ct);
             logger.LogInformation("Applied v2 schema migration (ReviewCards FSRS-5 telemetry + ItemCalibrations).");
+        }
+        catch
+        {
+            await transaction.RollbackAsync(ct);
+            throw;
+        }
+    }
+
+    private static async Task MigrateToV3Async(DbConnection connection, ILogger logger, CancellationToken ct)
+    {
+        var reviewCardColumns = await GetTableColumnsAsync(connection, "ReviewCards", ct);
+
+        await using var transaction = await connection.BeginTransactionAsync(ct);
+        try
+        {
+            if (!reviewCardColumns.Contains("IsAtRisk"))
+            {
+                await ExecuteSqlAsync(connection, transaction, "ALTER TABLE \"ReviewCards\" ADD COLUMN \"IsAtRisk\" INTEGER NOT NULL DEFAULT 0;", ct);
+            }
+            if (!reviewCardColumns.Contains("ConsecutiveCleanRecalls"))
+            {
+                await ExecuteSqlAsync(connection, transaction, "ALTER TABLE \"ReviewCards\" ADD COLUMN \"ConsecutiveCleanRecalls\" INTEGER NOT NULL DEFAULT 0;", ct);
+            }
+
+            await ExecuteSqlAsync(
+                connection,
+                transaction,
+                "CREATE INDEX IF NOT EXISTS \"IX_ReviewCards_IsAtRisk_NextReviewAt\" ON \"ReviewCards\" (\"IsAtRisk\", \"NextReviewAt\");",
+                ct);
+
+            const string createLearningSignalsSql = """
+                CREATE TABLE IF NOT EXISTS "LearningSignals" (
+                    "Id" TEXT NOT NULL CONSTRAINT "PK_LearningSignals" PRIMARY KEY,
+                    "SourceModule" TEXT NOT NULL,
+                    "TargetEntityType" TEXT NOT NULL,
+                    "TargetEntityId" TEXT NOT NULL,
+                    "Severity" INTEGER NOT NULL DEFAULT 1,
+                    "DetailJson" TEXT NULL,
+                    "IsResolved" INTEGER NOT NULL DEFAULT 0,
+                    "CreatedAtUtc" TEXT NOT NULL,
+                    "CreatedAt" TEXT NOT NULL,
+                    "UpdatedAt" TEXT NULL
+                );
+                """;
+            await ExecuteSqlAsync(connection, transaction, createLearningSignalsSql, ct);
+
+            await ExecuteSqlAsync(
+                connection,
+                transaction,
+                "CREATE INDEX IF NOT EXISTS \"IX_LearningSignals_Target\" ON \"LearningSignals\" (\"TargetEntityType\", \"TargetEntityId\", \"IsResolved\");",
+                ct);
+            await ExecuteSqlAsync(
+                connection,
+                transaction,
+                "CREATE INDEX IF NOT EXISTS \"IX_LearningSignals_CreatedAtUtc\" ON \"LearningSignals\" (\"CreatedAtUtc\");",
+                ct);
+
+            await transaction.CommitAsync(ct);
+            logger.LogInformation("Applied v3 schema migration (ReviewCards IsAtRisk/ConsecutiveCleanRecalls + LearningSignals).");
         }
         catch
         {

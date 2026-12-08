@@ -1,4 +1,5 @@
 using Lexora.Domain.Entities;
+using Lexora.Domain.Entities.Learning;
 using Lexora.Domain.Entities.MemoryTips;
 using Lexora.Domain.Entities.Phrases;
 using Lexora.Domain.Entities.Test;
@@ -35,6 +36,7 @@ public class LexoraDbContext : DbContext
     public DbSet<ConversationPhrase> ConversationPhrases => Set<ConversationPhrase>();
     public DbSet<MemoryTip> MemoryTips => Set<MemoryTip>();
     public DbSet<ItemCalibration> ItemCalibrations => Set<ItemCalibration>();
+    public DbSet<LearningSignal> LearningSignals => Set<LearningSignal>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -358,6 +360,26 @@ public class LexoraDbContext : DbContext
             b.HasIndex(ic => ic.WordId).IsUnique().HasFilter("\"WordId\" IS NOT NULL");
             b.HasIndex(ic => ic.GrammarRuleId).IsUnique().HasFilter("\"GrammarRuleId\" IS NOT NULL");
             b.HasIndex(ic => ic.DifficultyB);
+        });
+
+        // LearningSignal (v2.0 Closed-Loop Error & At-Risk Tracking) configuration
+        modelBuilder.Entity<LearningSignal>(b =>
+        {
+            b.HasKey(ls => ls.Id);
+            b.Property(ls => ls.SourceModule).IsRequired().HasMaxLength(64);
+            b.Property(ls => ls.TargetEntityType).IsRequired().HasMaxLength(64);
+            b.Property(ls => ls.Severity).HasDefaultValue(1);
+            b.Property(ls => ls.IsResolved).HasDefaultValue(false);
+            b.HasIndex(ls => new { ls.TargetEntityType, ls.TargetEntityId, ls.IsResolved })
+                .HasDatabaseName("IX_LearningSignals_Target");
+            b.HasIndex(ls => ls.CreatedAtUtc)
+                .HasDatabaseName("IX_LearningSignals_CreatedAtUtc");
+        });
+
+        modelBuilder.Entity<ReviewCard>(b =>
+        {
+            b.HasIndex(rc => new { rc.IsAtRisk, rc.NextReviewAt })
+                .HasDatabaseName("IX_ReviewCards_IsAtRisk_NextReviewAt");
         });
     }
 }

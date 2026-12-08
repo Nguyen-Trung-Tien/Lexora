@@ -2,6 +2,9 @@ namespace Lexora.Application.DTOs;
 
 public record UserPreferences
 {
+    public const int CurrentSchemaVersion = 1;
+
+    public int SchemaVersion { get; init; } = CurrentSchemaVersion;
     public int ThemeIndex { get; init; } = 0; // 0 = System, 1 = Light, 2 = Dark
     public string LanguageCode { get; init; } = "vi-VN";
     public bool AutoPlayAudio { get; init; } = false;

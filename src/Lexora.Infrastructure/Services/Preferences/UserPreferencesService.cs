@@ -71,23 +71,58 @@ public class UserPreferencesService : IUserPreferencesService
 
     private UserPreferences LoadPreferencesFromFile()
     {
+        if (!File.Exists(_settingsFilePath))
+        {
+            return new UserPreferences();
+        }
+
         try
         {
-            if (File.Exists(_settingsFilePath))
+            var json = File.ReadAllText(_settingsFilePath);
+            var loaded = JsonSerializer.Deserialize<UserPreferences>(json, JsonOptions);
+            if (loaded != null)
             {
-                var json = File.ReadAllText(_settingsFilePath);
-                var loaded = JsonSerializer.Deserialize<UserPreferences>(json, JsonOptions);
-                if (loaded != null)
-                {
-                    return loaded;
-                }
+                return loaded.SchemaVersion < UserPreferences.CurrentSchemaVersion
+                    ? loaded with { SchemaVersion = UserPreferences.CurrentSchemaVersion }
+                    : loaded;
             }
+
+            BackupCorruptedSettings("Deserialized null preferences.");
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to load preferences from {Path}, using defaults.", _settingsFilePath);
+            _logger.LogWarning(ex, "Corrupted preferences file at {Path}; backing up and restoring defaults.", _settingsFilePath);
+            BackupCorruptedSettings(ex.Message);
         }
 
-        return new UserPreferences();
+        var defaults = new UserPreferences();
+        try
+        {
+            var defaultJson = JsonSerializer.Serialize(defaults, JsonOptions);
+            File.WriteAllText(_settingsFilePath, defaultJson);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Could not persist default preferences after recovery at {Path}.", _settingsFilePath);
+        }
+
+        return defaults;
+    }
+
+    private void BackupCorruptedSettings(string reason)
+    {
+        try
+        {
+            if (!File.Exists(_settingsFilePath)) return;
+
+            var timestamp = DateTime.UtcNow.ToString("yyyyMMddHHmmss");
+            var backupPath = $"{_settingsFilePath}.corrupted.{timestamp}.bak";
+            File.Copy(_settingsFilePath, backupPath, overwrite: true);
+            _logger.LogWarning("Backed up corrupted settings ({Reason}) to {BackupPath}.", reason, backupPath);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to back up corrupted settings file at {Path}.", _settingsFilePath);
+        }
     }
 }

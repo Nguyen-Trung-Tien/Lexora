@@ -21,17 +21,21 @@ public static class DependencyInjection
             dbPath = Path.Combine(lexoraDir, "lexora.db");
         }
 
-        var connectionString = $"Data Source={dbPath};Default Timeout=15;Cache=Shared;Foreign Keys=True;";
+        var connectionString = $"Data Source={dbPath};Default Timeout=15;Foreign Keys=True;";
 
-        services.AddDbContext<LexoraDbContext>(options =>
-        {
-            options.UseSqlite(connectionString);
-        });
+        services.AddSingleton<SqlitePragmaConnectionInterceptor>();
 
-        services.AddDbContextFactory<LexoraDbContext>(options =>
+        services.AddDbContext<LexoraDbContext>((sp, options) =>
         {
-            options.UseSqlite(connectionString);
-        }, ServiceLifetime.Scoped);
+            options.UseSqlite(connectionString)
+                   .AddInterceptors(sp.GetRequiredService<SqlitePragmaConnectionInterceptor>());
+        }, contextLifetime: ServiceLifetime.Scoped, optionsLifetime: ServiceLifetime.Singleton);
+
+        services.AddDbContextFactory<LexoraDbContext>((sp, options) =>
+        {
+            options.UseSqlite(connectionString)
+                   .AddInterceptors(sp.GetRequiredService<SqlitePragmaConnectionInterceptor>());
+        }, ServiceLifetime.Singleton);
 
         // Repositories & Unit of Work
         services.AddScoped(typeof(IRepository<>), typeof(Repository<>));

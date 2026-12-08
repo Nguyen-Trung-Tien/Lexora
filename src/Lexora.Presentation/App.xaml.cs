@@ -41,106 +41,114 @@ public partial class App : Microsoft.UI.Xaml.Application
 
     public App()
     {
-        AppDomain.CurrentDomain.UnhandledException += (s, e) =>
+        try
         {
-            LogCrash("AppDomain.UnhandledException", e.ExceptionObject as Exception, e.ExceptionObject?.ToString());
-        };
-        TaskScheduler.UnobservedTaskException += (s, e) =>
-        {
-            LogCrash("TaskScheduler.UnobservedTaskException", e.Exception);
-            e.SetObserved();
-        };
-        UnhandledException += (s, e) =>
-        {
-            LogCrash("Xaml.UnhandledException", e.Exception, e.Message);
-            e.Handled = true;
-            if (!_isShuttingDown && e.Exception != null)
+            AppDomain.CurrentDomain.UnhandledException += (s, e) =>
             {
-                try
+                LogCrash("AppDomain.UnhandledException", e.ExceptionObject as Exception, e.ExceptionObject?.ToString(), flushSynchronously: true);
+            };
+            TaskScheduler.UnobservedTaskException += (s, e) =>
+            {
+                LogCrash("TaskScheduler.UnobservedTaskException", e.Exception);
+                e.SetObserved();
+            };
+            UnhandledException += (s, e) =>
+            {
+                LogCrash("Xaml.UnhandledException", e.Exception, e.Message);
+                e.Handled = true;
+                if (!_isShuttingDown && e.Exception != null)
                 {
-                    var errorService = _host?.Services?.GetService<IErrorHandlingService>();
-                    if (errorService != null)
+                    try
                     {
-                        _ = errorService.HandleExceptionAsync(e.Exception, "Application.UnhandledException", showDialog: true);
+                        var errorService = _host?.Services?.GetService<IErrorHandlingService>();
+                        if (errorService != null)
+                        {
+                            _ = errorService.HandleExceptionAsync(e.Exception, "Application.UnhandledException", showDialog: true);
+                        }
+                    }
+                    catch (ObjectDisposedException)
+                    {
+                        // Host is already tearing down during shutdown
                     }
                 }
-                catch (ObjectDisposedException)
+            };
+
+            InitializeComponent();
+
+            // Capture the UI-thread DispatcherQueue NOW — App() always runs on the UI thread.
+            // The factory lambda below closes over this value so WindowsAudioPlayerService
+            // always receives the correct UI DispatcherQueue regardless of which thread
+            // resolves the singleton for the first time.
+            var uiDispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread()
+                ?? throw new InvalidOperationException("App() must be called on the UI thread.");
+            UIDispatcherQueue = uiDispatcherQueue;
+
+            _host = Host.CreateDefaultBuilder()
+                .UseDefaultServiceProvider(options =>
                 {
-                    // Host is already tearing down during shutdown
-                }
-            }
-        };
-
-        InitializeComponent();
-
-        // Capture the UI-thread DispatcherQueue NOW — App() always runs on the UI thread.
-        // The factory lambda below closes over this value so WindowsAudioPlayerService
-        // always receives the correct UI DispatcherQueue regardless of which thread
-        // resolves the singleton for the first time.
-        var uiDispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread()
-            ?? throw new InvalidOperationException("App() must be called on the UI thread.");
-        UIDispatcherQueue = uiDispatcherQueue;
-
-        _host = Host.CreateDefaultBuilder()
-            .UseDefaultServiceProvider(options =>
-            {
 #if DEBUG
-                options.ValidateScopes = true;
-                options.ValidateOnBuild = true;
+                    options.ValidateScopes = true;
+                    options.ValidateOnBuild = true;
 #else
-                options.ValidateScopes = false;
-                options.ValidateOnBuild = false;
+                    options.ValidateScopes = false;
+                    options.ValidateOnBuild = false;
 #endif
-            })
-            .ConfigureLogging(logging =>
-            {
-                logging.ClearProviders();
-                logging.AddDebug();
-                logging.AddProvider(new Lexora.Infrastructure.Logging.RollingFileLoggerProvider());
-                logging.SetMinimumLevel(LogLevel.Information);
-            })
-            .ConfigureServices((context, services) =>
-            {
-                // Application and Infrastructure layers
-                services.AddApplication();
-                services.AddInfrastructure();
+                })
+                .ConfigureLogging(logging =>
+                {
+                    logging.ClearProviders();
+                    logging.AddDebug();
+                    logging.AddProvider(new Lexora.Infrastructure.Logging.RollingFileLoggerProvider());
+                    logging.SetMinimumLevel(LogLevel.Information);
+                })
+                .ConfigureServices((context, services) =>
+                {
+                    // Application and Infrastructure layers
+                    services.AddApplication();
+                    services.AddInfrastructure();
 
-                // Presentation Services
-                services.AddSingleton<INavigationService, NavigationService>();
-                services.AddSingleton<IThemeService, ThemeService>();
-                services.AddSingleton<ILocalizationService, LocalizationService>();
-                services.AddSingleton<IVoiceProvider, WindowsVoiceProvider>();
-                services.AddSingleton<IAudioPlayerService>(sp =>
-                    new WindowsAudioPlayerService(
-                        sp.GetRequiredService<IAudioStorageService>(),
-                        sp.GetRequiredService<IUserPreferencesService>(),
-                        sp.GetRequiredService<IPronunciationVoiceResolver>(),
-                        uiDispatcherQueue,
-                        sp.GetService<ILogger<WindowsAudioPlayerService>>()));
-                services.AddSingleton<ISoundFeedbackService, SoundFeedbackService>();
-                services.AddSingleton<IToastNotificationService, ToastNotificationService>();
-                services.AddSingleton<IErrorHandlingService, ErrorHandlingService>();
-                services.AddSingleton<IShellLauncherService, ShellLauncherService>();
-                services.AddSingleton<IStartupOrchestrator, StartupOrchestrator>();
-                services.AddSingleton<IShortcutManager, ShortcutManager>();
+                    // Presentation Services
+                    services.AddSingleton<INavigationService, NavigationService>();
+                    services.AddSingleton<IThemeService, ThemeService>();
+                    services.AddSingleton<ILocalizationService, LocalizationService>();
+                    services.AddSingleton<IVoiceProvider, WindowsVoiceProvider>();
+                    services.AddSingleton<IAudioPlayerService>(sp =>
+                        new WindowsAudioPlayerService(
+                            sp.GetRequiredService<IAudioStorageService>(),
+                            sp.GetRequiredService<IUserPreferencesService>(),
+                            sp.GetRequiredService<IPronunciationVoiceResolver>(),
+                            uiDispatcherQueue,
+                            sp.GetService<ILogger<WindowsAudioPlayerService>>()));
+                    services.AddSingleton<ISoundFeedbackService, SoundFeedbackService>();
+                    services.AddSingleton<IToastNotificationService, ToastNotificationService>();
+                    services.AddSingleton<IErrorHandlingService, ErrorHandlingService>();
+                    services.AddSingleton<IShellLauncherService, ShellLauncherService>();
+                    services.AddSingleton<IStartupOrchestrator, StartupOrchestrator>();
+                    services.AddSingleton<IShortcutManager, ShortcutManager>();
 
-                // ViewModels (Isolated IServiceScope per ViewModel to prevent DbContext concurrency collisions across cached pages)
-                AddIsolatedScopedViewModel<ShellViewModel>(services);
-                AddIsolatedScopedViewModel<DashboardViewModel>(services);
-                AddIsolatedScopedViewModel<RoadmapViewModel>(services);
-                AddIsolatedScopedViewModel<VocabularyViewModel>(services);
-                AddIsolatedScopedViewModel<ReviewViewModel>(services);
-                AddIsolatedScopedViewModel<TestViewModel>(services);
-                AddIsolatedScopedViewModel<GrammarViewModel>(services);
-                AddIsolatedScopedViewModel<HomophonesViewModel>(services);
-                AddIsolatedScopedViewModel<PhrasesViewModel>(services);
-                AddIsolatedScopedViewModel<MemoryTipsViewModel>(services);
-                AddIsolatedScopedViewModel<KnowledgeGraphViewModel>(services);
-                AddIsolatedScopedViewModel<LearningStorageViewModel>(services);
-                AddIsolatedScopedViewModel<SettingsViewModel>(services);
-                AddIsolatedScopedViewModel<HelpViewModel>(services);
-            })
-            .Build();
+                    // ViewModels (Isolated IServiceScope per ViewModel to prevent DbContext concurrency collisions across cached pages)
+                    AddIsolatedScopedViewModel<ShellViewModel>(services);
+                    AddIsolatedScopedViewModel<DashboardViewModel>(services);
+                    AddIsolatedScopedViewModel<RoadmapViewModel>(services);
+                    AddIsolatedScopedViewModel<VocabularyViewModel>(services);
+                    AddIsolatedScopedViewModel<ReviewViewModel>(services);
+                    AddIsolatedScopedViewModel<TestViewModel>(services);
+                    AddIsolatedScopedViewModel<GrammarViewModel>(services);
+                    AddIsolatedScopedViewModel<HomophonesViewModel>(services);
+                    AddIsolatedScopedViewModel<PhrasesViewModel>(services);
+                    AddIsolatedScopedViewModel<MemoryTipsViewModel>(services);
+                    AddIsolatedScopedViewModel<KnowledgeGraphViewModel>(services);
+                    AddIsolatedScopedViewModel<LearningStorageViewModel>(services);
+                    AddIsolatedScopedViewModel<SettingsViewModel>(services);
+                    AddIsolatedScopedViewModel<HelpViewModel>(services);
+                })
+                .Build();
+        }
+        catch (Exception ex)
+        {
+            LogCrash("App.ctor", ex, flushSynchronously: true);
+            throw;
+        }
     }
 
     protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
@@ -198,7 +206,9 @@ public partial class App : Microsoft.UI.Xaml.Application
     {
         if (page == null) return;
 
-        var viewModel = page.GetType().GetProperty("ViewModel")?.GetValue(page);
+        var viewModel = page is IScopedPage scopedPage
+            ? scopedPage.ScopedViewModel
+            : page.GetType().GetProperty("ViewModel")?.GetValue(page);
         if (viewModel == null) return;
 
         if (viewModel is IDisposable disposable)
@@ -227,26 +237,69 @@ public partial class App : Microsoft.UI.Xaml.Application
         try { _host.Dispose(); } catch { }
     }
 
-    public static void LogCrash(string source, Exception? ex, string? extra = null)
+    private static readonly System.Threading.Channels.Channel<string> CrashLogChannel =
+        System.Threading.Channels.Channel.CreateBounded<string>(new System.Threading.Channels.BoundedChannelOptions(64)
+        {
+            FullMode = System.Threading.Channels.BoundedChannelFullMode.DropOldest,
+            SingleReader = true
+        });
+    private static readonly object CrashFileLock = new();
+    private static readonly Task CrashWriterTask = Task.Run(ProcessCrashLogQueueAsync);
+
+    public static void LogCrash(string source, Exception? ex, string? extra = null, bool flushSynchronously = false)
+    {
+        try
+        {
+            var correlationId = Lexora.Infrastructure.Logging.CorrelationContext.Current ?? "system";
+            var redactedExtra = Lexora.Infrastructure.Logging.SensitiveDataRedactor.Redact(extra);
+            var redactedEx = ex == null ? string.Empty : Lexora.Infrastructure.Logging.SensitiveDataRedactor.Redact(ex.ToString());
+            var text = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] [cid:{correlationId}] [{source}] {redactedExtra}\n{ex?.GetType().FullName}: {Lexora.Infrastructure.Logging.SensitiveDataRedactor.Redact(ex?.Message)}\n{redactedEx}\n\n";
+
+            if (flushSynchronously)
+            {
+                WriteCrashEntryToFile(text);
+                return;
+            }
+
+            if (!CrashLogChannel.Writer.TryWrite(text))
+            {
+                WriteCrashEntryToFile(text);
+            }
+        }
+        catch { }
+    }
+
+    private static async Task ProcessCrashLogQueueAsync()
+    {
+        await foreach (var entry in CrashLogChannel.Reader.ReadAllAsync().ConfigureAwait(false))
+        {
+            WriteCrashEntryToFile(entry);
+        }
+    }
+
+    private static void WriteCrashEntryToFile(string text)
     {
         try
         {
             var logDir = System.IO.Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "Lexora");
+                "Lexora",
+                "logs");
             System.IO.Directory.CreateDirectory(logDir);
             var logPath = System.IO.Path.Combine(logDir, "crash.log");
 
-            var fileInfo = new System.IO.FileInfo(logPath);
-            if (fileInfo.Exists && fileInfo.Length > 2 * 1024 * 1024)
+            lock (CrashFileLock)
             {
-                var backupPath = System.IO.Path.Combine(logDir, "crash.old.log");
-                if (System.IO.File.Exists(backupPath)) System.IO.File.Delete(backupPath);
-                System.IO.File.Move(logPath, backupPath);
-            }
+                var fileInfo = new System.IO.FileInfo(logPath);
+                if (fileInfo.Exists && fileInfo.Length > 2 * 1024 * 1024)
+                {
+                    var backupPath = System.IO.Path.Combine(logDir, "crash.old.log");
+                    if (System.IO.File.Exists(backupPath)) System.IO.File.Delete(backupPath);
+                    System.IO.File.Move(logPath, backupPath);
+                }
 
-            var text = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] [{source}] {extra}\n{ex?.GetType().FullName}: {ex?.Message}\nStackTrace:\n{ex?.StackTrace}\nInnerException: {ex?.InnerException}\n\n";
-            System.IO.File.AppendAllText(logPath, text);
+                System.IO.File.AppendAllText(logPath, text);
+            }
         }
         catch { }
     }

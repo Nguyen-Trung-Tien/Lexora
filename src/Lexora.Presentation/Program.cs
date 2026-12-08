@@ -6,16 +6,40 @@ namespace Lexora.Presentation;
 public static class Program
 {
     private const string SingleInstanceKey = "Lexora_Desktop_SingleInstance_Key";
+    private const string FallbackMutexName = @"Local\Lexora_Desktop_SingleInstance_Mutex";
 
     [STAThread]
     public static void Main(string[] args)
     {
-        WinRT.ComWrappersSupport.InitializeComWrappers();
-
-        bool isFirstInstance = DecideRedirection();
-        if (isFirstInstance)
+        try
         {
-            Microsoft.UI.Xaml.Application.Start((p) => new App());
+            WinRT.ComWrappersSupport.InitializeComWrappers();
+
+            using var instanceMutex = new Mutex(initiallyOwned: true, FallbackMutexName, out bool mutexCreatedNew);
+            bool isFirstInstance = DecideRedirection();
+            if (isFirstInstance)
+            {
+                try
+                {
+                    Microsoft.UI.Xaml.Application.Start((p) => new App());
+                }
+                finally
+                {
+                    if (mutexCreatedNew)
+                    {
+                        try { instanceMutex.ReleaseMutex(); } catch { }
+                    }
+                }
+            }
+            else if (mutexCreatedNew)
+            {
+                try { instanceMutex.ReleaseMutex(); } catch { }
+            }
+        }
+        catch (Exception ex)
+        {
+            App.LogCrash("Program.Main", ex, flushSynchronously: true);
+            throw;
         }
     }
 

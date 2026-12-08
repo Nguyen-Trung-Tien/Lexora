@@ -97,7 +97,26 @@ public sealed class RollingFileLoggerProvider : ILoggerProvider
             _writeLine = writeLine;
         }
 
-        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull
+        {
+            if (state is string correlation && !string.IsNullOrWhiteSpace(correlation))
+            {
+                return CorrelationContext.BeginScope(correlation);
+            }
+
+            if (state is IEnumerable<KeyValuePair<string, object?>> pairs)
+            {
+                foreach (var kvp in pairs)
+                {
+                    if (string.Equals(kvp.Key, "CorrelationId", StringComparison.OrdinalIgnoreCase) && kvp.Value != null)
+                    {
+                        return CorrelationContext.BeginScope(kvp.Value.ToString());
+                    }
+                }
+            }
+
+            return null;
+        }
 
         public bool IsEnabled(LogLevel logLevel)
             => logLevel != LogLevel.None && logLevel >= _minLevel;
@@ -111,12 +130,15 @@ public sealed class RollingFileLoggerProvider : ILoggerProvider
         {
             if (!IsEnabled(logLevel)) return;
 
-            var message = formatter(state, exception);
+            var message = SensitiveDataRedactor.Redact(formatter(state, exception));
+            var correlationId = CorrelationContext.Current ?? "system";
             var sb = new StringBuilder();
             sb.Append('[')
               .Append(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff"))
               .Append("] [")
               .Append(logLevel.ToString())
+              .Append("] [cid:")
+              .Append(correlationId)
               .Append("] [")
               .Append(_categoryName)
               .Append("] ")
@@ -126,7 +148,7 @@ public sealed class RollingFileLoggerProvider : ILoggerProvider
             {
                 sb.AppendLine()
                   .Append("  Exception: ")
-                  .Append(exception);
+                  .Append(SensitiveDataRedactor.Redact(exception.ToString()));
             }
 
             _writeLine(sb.ToString());

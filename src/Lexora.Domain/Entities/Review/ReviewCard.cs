@@ -28,5 +28,9 @@ public class ReviewCard : Entity
     public double LastElapsedDays { get; set; } = 0.0;
     public int AverageResponseTimeMs { get; set; } = 0;
 
+    // Closed-Loop v2.0 At-Risk tracking
+    public bool IsAtRisk { get; set; } = false;
+    public int ConsecutiveCleanRecalls { get; set; } = 0;
+
     public ICollection<StudyLog> StudyLogs { get; set; } = new List<StudyLog>();
 }
