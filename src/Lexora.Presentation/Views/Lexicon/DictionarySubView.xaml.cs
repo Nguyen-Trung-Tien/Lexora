@@ -32,7 +32,7 @@ public sealed partial class DictionarySubView : UserControl
         _confirmDialogService = App.Current.Services.GetRequiredService<IConfirmDialogService>();
         _toastService = App.Current.Services.GetRequiredService<IToastNotificationService>();
         _navigationService = App.Current.Services.GetRequiredService<INavigationService>();
-        _storageService = App.Current.Services.GetService<ILearningStorageService>();
+        _storageService = App.GetScopeProviderFor(viewModel).GetService<ILearningStorageService>();
 
         InitializeComponent();
 

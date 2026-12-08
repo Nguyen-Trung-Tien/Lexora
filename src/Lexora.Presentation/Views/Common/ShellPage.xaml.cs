@@ -111,19 +111,10 @@ public sealed partial class ShellPage : Page
         if (_isFocusModeActive == enabled) return;
         _isFocusModeActive = enabled;
 
-        if (enabled)
-        {
-            NavView.IsPaneOpen = false;
-            Motion.CompositionMotion.AnimateOpacity(NavView, 0.96f, Motion.MotionTokens.FocusMs);
-        }
-        else
-        {
-            Motion.CompositionMotion.AnimateOpacity(NavView, 1.0f, Motion.MotionTokens.FocusMs);
-            if (_preferencesService != null && NavView.DisplayMode == NavigationViewDisplayMode.Expanded)
-            {
-                NavView.IsPaneOpen = _preferencesService.GetPreferences().IsNavPaneOpen;
-            }
-        }
+        Motion.CompositionMotion.AnimateOpacity(
+            NavView,
+            enabled ? 0.96f : 1.0f,
+            Motion.MotionTokens.FocusMs);
     }
 
     private void OnListeningLabRequested(object? sender, EventArgs e)

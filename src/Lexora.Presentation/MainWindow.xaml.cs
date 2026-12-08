@@ -21,6 +21,7 @@ public sealed partial class MainWindow : Window
     private readonly ILocalizationService _localizationService;
     private readonly IUserPreferencesService _userPreferencesService;
     private CancellationTokenSource? _startupCts;
+    private bool _isWindowInactive;
 
     // Min window dimensions (prevents layout clipping on small screens)
     private const int MinWindowWidth = 960;
@@ -51,11 +52,13 @@ public sealed partial class MainWindow : Window
             {
                 ThemeResourceHelper.RefreshLiveBrushes();
                 UpdateTitleBarButtons();
+                UpdateTitleBarAppearance();
             };
             root.ActualThemeChanged += (s, e) =>
             {
                 ThemeResourceHelper.RefreshLiveBrushes();
                 UpdateTitleBarButtons();
+                UpdateTitleBarAppearance();
             };
 
             // Centralized keyboard shortcut router (PreviewKeyDown tunneling ensures Buttons/ListViews don't swallow Space/1-4/A-D)
@@ -169,6 +172,7 @@ public sealed partial class MainWindow : Window
         {
             RootFrame.RequestedTheme = theme;
         }
+        UpdateTitleBarAppearance();
     }
 
     private void SetWindowAndTaskbarIcon()
@@ -402,19 +406,18 @@ public sealed partial class MainWindow : Window
 
     private void OnWindowActivated(object sender, WindowActivatedEventArgs args)
     {
-        bool isInactive = args.WindowActivationState == WindowActivationState.Deactivated;
-        var titleFgKey = isInactive ? "LexoraTitleBarInactiveForegroundBrush" : "LexoraTitleBarActiveForegroundBrush";
-        var borderKey = isInactive ? "LexoraWindowInactiveBorderBrush" : "LexoraWindowActiveBorderBrush";
+        _isWindowInactive = args.WindowActivationState == WindowActivationState.Deactivated;
+        UpdateTitleBarAppearance();
+    }
 
-        if (Microsoft.UI.Xaml.Application.Current.Resources.TryGetValue(titleFgKey, out var fgObj) && fgObj is Brush fgBrush)
-        {
-            AppTitleTextBlock.Foreground = fgBrush;
-        }
-        if (Microsoft.UI.Xaml.Application.Current.Resources.TryGetValue(borderKey, out var borderObj) && borderObj is Brush borderBrush)
-        {
-            AppTitleBar.BorderBrush = borderBrush;
-        }
-        TitleBarCommandPaletteButton.Opacity = isInactive ? 0.65 : 1.0;
+    private void UpdateTitleBarAppearance()
+    {
+        var titleFgKey = _isWindowInactive ? "LexoraTitleBarInactiveForegroundBrush" : "LexoraTitleBarActiveForegroundBrush";
+        var borderKey = _isWindowInactive ? "LexoraWindowInactiveBorderBrush" : "LexoraWindowActiveBorderBrush";
+
+        AppTitleTextBlock.Foreground = ThemeResourceHelper.GetThemeBrush(titleFgKey);
+        AppTitleBar.BorderBrush = ThemeResourceHelper.GetThemeBrush(borderKey);
+        TitleBarCommandPaletteButton.Opacity = _isWindowInactive ? 0.65 : 1.0;
     }
 
     private void UpdateTitleBarPassthroughRegions()
