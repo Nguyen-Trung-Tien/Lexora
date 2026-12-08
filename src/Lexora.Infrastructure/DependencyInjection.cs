@@ -1,8 +1,12 @@
 using Lexora.Application.Interfaces;
+using Lexora.Application.Interfaces.Common;
+using Lexora.Application.Interfaces.Security;
 using Lexora.Domain.Interfaces;
 using Lexora.Infrastructure.Data;
 using Lexora.Infrastructure.Repositories;
 using Lexora.Infrastructure.Services;
+using Lexora.Infrastructure.Services.Common;
+using Lexora.Infrastructure.Services.Security;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -48,6 +52,7 @@ public static class DependencyInjection
         services.AddScoped<IConversationPhraseRepository, ConversationPhraseRepository>();
         services.AddScoped<IMemoryTipRepository, MemoryTipRepository>();
         services.AddScoped<IItemCalibrationRepository, ItemCalibrationRepository>();
+        services.AddScoped<ILearningSignalRepository, LearningSignalRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         // Initializer
@@ -70,6 +75,11 @@ public static class DependencyInjection
 
         // Release Notes Log Service
         services.AddSingleton<IReleaseNotesService, ReleaseNotesService>();
+
+        // Phase 2 OS Security & Async Background Engine
+        services.AddSingleton<IFileSystemGuard, FileSystemGuard>();
+        services.AddSingleton<ISecretStore, DpapiSecretStore>();
+        services.AddSingleton<IBackgroundTaskRunner>(_ => new BackgroundTaskRunner(maxConcurrency: 3));
 
         return services;
     }

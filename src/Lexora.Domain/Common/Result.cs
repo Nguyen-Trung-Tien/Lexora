@@ -71,3 +71,47 @@ public readonly struct Result
     public TResult Match<TResult>(Func<TResult> onSuccess, Func<AppError, TResult> onFailure)
         => IsSuccess ? onSuccess() : onFailure(_error!);
 }
+
+/// <summary>
+/// Typed two-parameter functional result wrapper Result&lt;T, TError&gt; (Phase 2).
+/// </summary>
+public readonly struct Result<T, TError>
+{
+    private readonly T? _value;
+    private readonly TError? _error;
+
+    private Result(T value)
+    {
+        IsSuccess = true;
+        _value = value;
+        _error = default;
+    }
+
+    private Result(TError error)
+    {
+        ArgumentNullException.ThrowIfNull(error);
+        IsSuccess = false;
+        _value = default;
+        _error = error;
+    }
+
+    public bool IsSuccess { get; }
+    public bool IsFailure => !IsSuccess;
+
+    public T Value => IsSuccess
+        ? _value!
+        : throw new InvalidOperationException($"Cannot access Value on a failed Result ({_error}).");
+
+    public TError Error => !IsSuccess
+        ? _error!
+        : throw new InvalidOperationException("Cannot access Error on a successful Result.");
+
+    public static Result<T, TError> Success(T value) => new(value);
+    public static Result<T, TError> Failure(TError error) => new(error);
+
+    public TResult Match<TResult>(Func<T, TResult> onSuccess, Func<TError, TResult> onFailure)
+        => IsSuccess ? onSuccess(_value!) : onFailure(_error!);
+
+    public Result<TNext, TError> Map<TNext>(Func<T, TNext> mapper)
+        => IsSuccess ? Result<TNext, TError>.Success(mapper(_value!)) : Result<TNext, TError>.Failure(_error!);
+}

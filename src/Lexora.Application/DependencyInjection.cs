@@ -1,10 +1,16 @@
 using Lexora.Application.Interfaces;
 using Lexora.Application.Interfaces.AI;
+using Lexora.Application.Interfaces.Learning;
 using Lexora.Application.Interfaces.MemoryTips;
+using Lexora.Application.Interfaces.Search;
+using Lexora.Application.Interfaces.Test;
 using Lexora.Application.Services;
 using Lexora.Application.Services.AI;
+using Lexora.Application.Services.Learning;
 using Lexora.Application.Services.MemoryTips;
 using Lexora.Application.Services.Phrases;
+using Lexora.Application.Services.Search;
+using Lexora.Application.Services.Test;
 using Lexora.Application.SpacedRepetition;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -47,6 +53,11 @@ public static class DependencyInjection
         services.AddScoped<IConversationPhraseService, ConversationPhraseService>();
         services.AddScoped<IMemoryTipService, MemoryTipService>();
         services.AddSingleton<IAiEnrichmentProvider, NullAiEnrichmentProvider>();
+
+        // Phase 2 Core v2.0 Services
+        services.AddScoped<IClosedLoopService, ClosedLoopService>();
+        services.AddScoped<IExamSimulationService, ExamSimulationService>();
+        services.AddScoped<ICommandSearchService, CommandSearchService>();
 
         return services;
     }

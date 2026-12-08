@@ -1,3 +1,4 @@
+using Lexora.Domain.Common;
 using Lexora.Presentation.Views.Common;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Dispatching;
@@ -82,6 +83,35 @@ public sealed class ErrorHandlingService : IErrorHandlingService
         {
             Interlocked.Exchange(ref _isShowingDialog, 0);
         }
+    }
+
+    public Task HandleAppErrorAsync(
+        AppError error,
+        string source,
+        bool showDialog = false)
+    {
+        ArgumentNullException.ThrowIfNull(error);
+
+        var key = string.IsNullOrWhiteSpace(error.LocalizationKey) ? error.Code : error.LocalizationKey;
+        var localized = _localizationService.GetString(key);
+        if (string.IsNullOrWhiteSpace(localized) || localized == key)
+        {
+            localized = _localizationService.GetString(ErrorCodes.InternalUnexpectedError);
+        }
+
+        _logger?.LogWarning(
+            "AppError in {Source}: Code={Code}, CorrelationId={CorrelationId}, Recoverable={IsRecoverable}",
+            source,
+            error.Code,
+            error.CorrelationId ?? "-",
+            error.IsRecoverable);
+
+        var formatted = string.IsNullOrWhiteSpace(error.CorrelationId)
+            ? localized
+            : $"{localized} ({error.CorrelationId})";
+
+        _toastService.ShowError(formatted, durationMs: showDialog ? 7500 : 5000);
+        return Task.CompletedTask;
     }
 
     private async Task ShowExceptionDialogOnUIThreadAsync(Exception exception, string source, string friendlyMessage)

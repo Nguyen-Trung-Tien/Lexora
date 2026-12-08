@@ -1,3 +1,5 @@
+using Lexora.Domain.Common;
+
 namespace Lexora.Presentation.Services;
 
 /// <summary>
@@ -13,4 +15,12 @@ public interface IErrorHandlingService
         string source,
         string? userMessage = null,
         bool showDialog = true);
+
+    /// <summary>
+    /// Resolves a structured <see cref="AppError"/> via localization and displays a user-facing notification.
+    /// </summary>
+    Task HandleAppErrorAsync(
+        AppError error,
+        string source,
+        bool showDialog = false);
 }

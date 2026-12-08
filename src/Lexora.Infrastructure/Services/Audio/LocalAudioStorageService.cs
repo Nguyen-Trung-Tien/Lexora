@@ -48,22 +48,28 @@ public class LocalAudioStorageService : IAudioStorageService
             throw new ArgumentException("Audio stream exceeds maximum allowable size (10MB).", nameof(audioStream));
         }
 
-        using (var fileStream = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None))
+        try
         {
-            var buffer = new byte[81920];
-            long totalRead = 0;
-            int bytesRead;
-            while ((bytesRead = await audioStream.ReadAsync(buffer, cancellationToken)) > 0)
+            using (var fileStream = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None))
             {
-                totalRead += bytesRead;
-                if (totalRead > maxAudioBytes)
+                var buffer = new byte[81920];
+                long totalRead = 0;
+                int bytesRead;
+                while ((bytesRead = await audioStream.ReadAsync(buffer, cancellationToken)) > 0)
                 {
-                    fileStream.Dispose();
-                    try { File.Delete(filePath); } catch { }
-                    throw new InvalidOperationException("Cached audio exceeds maximum allowable size (10MB).");
+                    totalRead += bytesRead;
+                    if (totalRead > maxAudioBytes)
+                    {
+                        throw new InvalidOperationException("Cached audio exceeds maximum allowable size (10MB).");
+                    }
+                    await fileStream.WriteAsync(buffer.AsMemory(0, bytesRead), cancellationToken);
                 }
-                await fileStream.WriteAsync(buffer.AsMemory(0, bytesRead), cancellationToken);
             }
+        }
+        catch
+        {
+            try { if (File.Exists(filePath)) File.Delete(filePath); } catch { }
+            throw;
         }
 
         return filePath;

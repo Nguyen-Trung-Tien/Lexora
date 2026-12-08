@@ -1,6 +1,10 @@
 using FluentAssertions;
 using Lexora.Application;
 using Lexora.Application.Interfaces;
+using Lexora.Application.Interfaces.Learning;
+using Lexora.Application.Interfaces.Search;
+using Lexora.Application.Interfaces.Security;
+using Lexora.Application.Interfaces.Test;
 using Lexora.Domain.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -25,8 +29,10 @@ public class DependencyInjectionResolutionTests
         services.AddScoped(_ => new Mock<IRoadmapRepository>().Object);
         services.AddScoped(_ => new Mock<IConversationPhraseRepository>().Object);
         services.AddScoped(_ => new Mock<IMemoryTipRepository>().Object);
+        services.AddScoped(_ => new Mock<ILearningSignalRepository>().Object);
         services.AddScoped(_ => new Mock<IUnitOfWork>().Object);
         services.AddSingleton(_ => new Mock<IVoiceProvider>().Object);
+        services.AddSingleton(_ => new Mock<IFileSystemGuard>().Object);
 
         // Register application services
         services.AddApplication();
@@ -57,6 +63,10 @@ public class DependencyInjectionResolutionTests
 
         var testService = scope.ServiceProvider.GetRequiredService<ITestService>();
         testService.Should().NotBeNull();
+
+        scope.ServiceProvider.GetRequiredService<IClosedLoopService>().Should().NotBeNull();
+        scope.ServiceProvider.GetRequiredService<IExamSimulationService>().Should().NotBeNull();
+        scope.ServiceProvider.GetRequiredService<ICommandSearchService>().Should().NotBeNull();
 
         var learningStorageService = scope.ServiceProvider.GetRequiredService<ILearningStorageService>();
         learningStorageService.Should().NotBeNull();

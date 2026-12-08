@@ -152,8 +152,9 @@ public class ReviewRepository : Repository<ReviewCard>, IReviewRepository
             .Include(rc => rc.Word)
                 .ThenInclude(w => w.Meanings)
                     .ThenInclude(m => m.Examples)
-            .Where(rc => rc.Lapses > 0 || rc.Status == LearningStatus.NotRemembered)
-            .OrderByDescending(rc => rc.Lapses)
+            .Where(rc => rc.IsAtRisk || rc.IsLeech || rc.Lapses > 0 || rc.Status == LearningStatus.NotRemembered)
+            .OrderByDescending(rc => rc.IsAtRisk)
+            .ThenByDescending(rc => rc.Lapses)
             .ThenBy(rc => rc.NextReviewAt)
             .Take(limit)
             .ToListAsync(cancellationToken);

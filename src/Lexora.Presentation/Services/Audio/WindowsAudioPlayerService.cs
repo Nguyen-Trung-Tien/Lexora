@@ -1,6 +1,7 @@
 using System.IO;
 using Lexora.Application.DTOs;
 using Lexora.Application.Interfaces;
+using Lexora.Domain.Common;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.UI.Dispatching;
@@ -18,8 +19,9 @@ namespace Lexora.Presentation.Services;
 ///   exclusively on the UI thread. All synthesis work is dispatched to the UI
 ///   thread via _dispatcherQueue. Only cache I/O uses ConfigureAwait(false).
 /// </summary>
-public class WindowsAudioPlayerService : IAudioPlayerService, IDisposable
+public class WindowsAudioPlayerService : IAudioPlaybackService, IDisposable
 {
+    private static readonly double[] DefaultSupportedRates = [0.75, 1.0, 1.25];
     private readonly IAudioStorageService _audioStorage;
     private readonly IUserPreferencesService _preferencesService;
     private readonly IPronunciationVoiceResolver _voiceResolver;
@@ -34,6 +36,10 @@ public class WindowsAudioPlayerService : IAudioPlayerService, IDisposable
     private int _playRequestVersion;
 
     public double PlaybackRate { get; set; } = 1.0;
+    public TimeSpan? LoopStart { get; private set; }
+    public TimeSpan? LoopEnd { get; private set; }
+    public bool IsLoopEnabled => LoopStart.HasValue && LoopEnd.HasValue && LoopEnd.Value > LoopStart.Value;
+    public IReadOnlyList<double> SupportedRates => DefaultSupportedRates;
 
     public event EventHandler<VoiceResolutionResult>? FallbackVoiceUsed;
 
@@ -50,6 +56,7 @@ public class WindowsAudioPlayerService : IAudioPlayerService, IDisposable
         _dispatcherQueue = dispatcherQueue;
         _logger = logger ?? NullLogger<WindowsAudioPlayerService>.Instance;
         _mediaPlayer = new MediaPlayer();
+        _mediaPlayer.PlaybackSession.PositionChanged += OnPlaybackPositionChanged;
 
         PlaybackRate = _preferencesService.GetPreferences().SpeechRate;
         _preferencesChangedHandler = (_, prefs) => PlaybackRate = prefs.SpeechRate;
@@ -249,10 +256,51 @@ public class WindowsAudioPlayerService : IAudioPlayerService, IDisposable
         }
     }
 
+    public Result<bool, AppError> SetLoopRange(TimeSpan start, TimeSpan end)
+    {
+        if (start < TimeSpan.Zero || end <= start)
+        {
+            return Result<bool, AppError>.Failure(AppError.Create(ErrorCodes.AudioInvalidLoopRange));
+        }
+
+        LoopStart = start;
+        LoopEnd = end;
+        return Result<bool, AppError>.Success(true);
+    }
+
+    public void ClearLoop()
+    {
+        LoopStart = null;
+        LoopEnd = null;
+    }
+
+    public Result<double, AppError> SetPlaybackRatePreset(double rate)
+    {
+        if (!DefaultSupportedRates.Any(r => Math.Abs(r - rate) < 0.001))
+        {
+            return Result<double, AppError>.Failure(AppError.Create(ErrorCodes.ValidationInvalidFormat));
+        }
+
+        PlaybackRate = rate;
+        _mediaPlayer.PlaybackSession.PlaybackRate = rate;
+        return Result<double, AppError>.Success(rate);
+    }
+
+    private void OnPlaybackPositionChanged(MediaPlaybackSession sender, object args)
+    {
+        if (!IsLoopEnabled || _disposed) return;
+
+        if (sender.Position >= LoopEnd!.Value)
+        {
+            sender.Position = LoopStart!.Value;
+        }
+    }
+
     public void Dispose()
     {
         if (_disposed) return;
         _disposed = true;
+        _mediaPlayer.PlaybackSession.PositionChanged -= OnPlaybackPositionChanged;
         _preferencesService.PreferencesChanged -= _preferencesChangedHandler;
         try { StopInternal(); } catch { }
         _mediaPlayer.Dispose();

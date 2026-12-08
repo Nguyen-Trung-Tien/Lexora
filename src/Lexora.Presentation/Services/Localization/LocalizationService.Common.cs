@@ -130,6 +130,44 @@ public partial class LocalizationService
         vi["Cefr_None"] = "Chưa phân loại";
         // Extended Learning Intelligence & CAT
         vi["Day_Unit"] = "ngày";
+        // Phase 2 ErrorCodes (vi-VN)
+        vi["LEX_DB_LOCKED"] = "Cơ sở dữ liệu đang bận. Vui lòng thử lại.";
+        vi["LEX_DB_MIGRATION_FAILED"] = "Nâng cấp cấu trúc cơ sở dữ liệu thất bại.";
+        vi["LEX_DB_BACKUP_INVALID"] = "Tệp sao lưu cơ sở dữ liệu không hợp lệ.";
+        vi["LEX_IO_PATH_BLOCKED"] = "Đường dẫn tệp không hợp lệ hoặc bị chặn vì lý do bảo mật.";
+        vi["LEX_IO_IMPORT_TOO_LARGE"] = "Tệp nhập vượt quá giới hạn dung lượng 20MB.";
+        vi["LEX_IO_CONFIG_CORRUPTED"] = "Tệp cấu hình bị hỏng.";
+        vi["LEX_SRS_INVALID_RATING"] = "Mức đánh giá ghi nhớ không hợp lệ.";
+        vi["LEX_SRS_CARD_NOT_FOUND"] = "Không tìm thấy thẻ ôn tập.";
+        vi["LEX_AUDIO_TTS_UNAVAILABLE"] = "Giọng đọc hệ thống hiện không khả dụng.";
+        vi["LEX_NET_OFFLINE"] = "Không có kết nối mạng.";
+        vi["IO_FILE_NOT_FOUND"] = "Không tìm thấy tệp được yêu cầu.";
+        vi["IO_FILE_LOCKED"] = "Tệp đang được sử dụng bởi tiến trình khác.";
+        vi["IO_PAYLOAD_TOO_LARGE"] = "Kích thước tệp vượt quá giới hạn cho phép (20MB).";
+        vi["IO_INVALID_FORMAT"] = "Định dạng tệp không hợp lệ.";
+        vi["IO_INVALID_SQLITE_HEADER"] = "Tệp không đúng định dạng cơ sở dữ liệu SQLite.";
+        vi["IO_PATH_TRAVERSAL_BLOCKED"] = "Đường dẫn không hợp lệ hoặc vượt ra ngoài thư mục cho phép.";
+        vi["OS_PERM_WRITE_DENIED"] = "Không có quyền ghi vào thư mục đích.";
+        vi["OS_PERM_DPAPI_FAILED"] = "Không thể mã hóa hoặc giải mã dữ liệu bảo mật trên hệ thống.";
+        vi["DB_CONNECTION_FAILED"] = "Không thể kết nối đến cơ sở dữ liệu.";
+        vi["DB_LOCK_TIMEOUT"] = "Hết thời gian chờ mở khóa cơ sở dữ liệu.";
+        vi["DB_CONSTRAINT_VIOLATION"] = "Dữ liệu vi phạm ràng buộc toàn vẹn.";
+        vi["CONFLICT_VERSION_MISMATCH"] = "Phát hiện xung đột phiên bản dữ liệu.";
+        vi["VALIDATION_EMPTY_INPUT"] = "Dữ liệu đầu vào không được để trống.";
+        vi["VALIDATION_DUPLICATE_ENTRY"] = "Dữ liệu đã tồn tại trong hệ thống.";
+        vi["VALIDATION_INVALID_FORMAT"] = "Dữ liệu không đúng định dạng yêu cầu.";
+        vi["SRS_INVALID_RATING"] = "Mức đánh giá SRS không hợp lệ.";
+        vi["SRS_CARD_NOT_FOUND"] = "Không tìm thấy thẻ ôn tập tương ứng.";
+        vi["EXAM_NO_QUESTIONS_AVAILABLE"] = "Không đủ câu hỏi phù hợp để tạo bài thi.";
+        vi["EXAM_SESSION_NOT_FOUND"] = "Không tìm thấy phiên thi thử.";
+        vi["EXAM_CHECKPOINT_CORRUPTED"] = "Dữ liệu khôi phục phiên thi bị hỏng.";
+        vi["AUDIO_TTS_UNAVAILABLE"] = "Không thể phát âm bằng giọng đọc hệ thống.";
+        vi["AUDIO_INVALID_LOOP_RANGE"] = "Khoảng lặp A-B không hợp lệ.";
+        vi["AUDIO_CACHE_FAILED"] = "Không thể lưu bộ nhớ đệm âm thanh.";
+        vi["UPDATE_NETWORK_OFFLINE"] = "Không thể kiểm tra cập nhật khi ngoại tuyến.";
+        vi["UPDATE_CHECK_FAILED"] = "Kiểm tra phiên bản mới thất bại.";
+        vi["INTERNAL_UNEXPECTED_ERROR"] = "Đã xảy ra lỗi hệ thống không mong muốn.";
+        vi["INTERNAL_TASK_CANCELLED"] = "Tác vụ đã được hủy theo yêu cầu.";
 
         // ==========================================
         // Common — en-US (English)
@@ -257,5 +295,43 @@ public partial class LocalizationService
         en["Cefr_None"] = "Unclassified";
         // Extended Learning Intelligence & CAT
         en["Day_Unit"] = "days";
+        // Phase 2 ErrorCodes (en-US)
+        en["LEX_DB_LOCKED"] = "The database is currently busy. Please try again.";
+        en["LEX_DB_MIGRATION_FAILED"] = "Database schema migration failed.";
+        en["LEX_DB_BACKUP_INVALID"] = "The database backup file is invalid.";
+        en["LEX_IO_PATH_BLOCKED"] = "File path is invalid or blocked for security reasons.";
+        en["LEX_IO_IMPORT_TOO_LARGE"] = "Import file exceeds the 20MB size limit.";
+        en["LEX_IO_CONFIG_CORRUPTED"] = "Configuration file is corrupted.";
+        en["LEX_SRS_INVALID_RATING"] = "Invalid spaced repetition rating.";
+        en["LEX_SRS_CARD_NOT_FOUND"] = "Review card not found.";
+        en["LEX_AUDIO_TTS_UNAVAILABLE"] = "System text-to-speech voice is unavailable.";
+        en["LEX_NET_OFFLINE"] = "No network connection available.";
+        en["IO_FILE_NOT_FOUND"] = "The requested file was not found.";
+        en["IO_FILE_LOCKED"] = "The file is currently locked by another process.";
+        en["IO_PAYLOAD_TOO_LARGE"] = "File size exceeds the allowed 20MB limit.";
+        en["IO_INVALID_FORMAT"] = "Invalid file format.";
+        en["IO_INVALID_SQLITE_HEADER"] = "File is not a valid SQLite database.";
+        en["IO_PATH_TRAVERSAL_BLOCKED"] = "File path is outside the allowed root directory.";
+        en["OS_PERM_WRITE_DENIED"] = "Write permission denied for the target directory.";
+        en["OS_PERM_DPAPI_FAILED"] = "Failed to encrypt or decrypt protected system data.";
+        en["DB_CONNECTION_FAILED"] = "Failed to connect to the database.";
+        en["DB_LOCK_TIMEOUT"] = "Database lock wait timed out.";
+        en["DB_CONSTRAINT_VIOLATION"] = "Data violates an integrity constraint.";
+        en["CONFLICT_VERSION_MISMATCH"] = "A data version conflict occurred.";
+        en["VALIDATION_EMPTY_INPUT"] = "Required input cannot be empty.";
+        en["VALIDATION_DUPLICATE_ENTRY"] = "A duplicate entry already exists.";
+        en["VALIDATION_INVALID_FORMAT"] = "Input format is invalid.";
+        en["SRS_INVALID_RATING"] = "Invalid SRS rating value.";
+        en["SRS_CARD_NOT_FOUND"] = "Corresponding review card was not found.";
+        en["EXAM_NO_QUESTIONS_AVAILABLE"] = "Not enough matching items to generate the exam.";
+        en["EXAM_SESSION_NOT_FOUND"] = "Exam simulation session was not found.";
+        en["EXAM_CHECKPOINT_CORRUPTED"] = "Saved exam checkpoint data is corrupted.";
+        en["AUDIO_TTS_UNAVAILABLE"] = "System speech synthesis is unavailable.";
+        en["AUDIO_INVALID_LOOP_RANGE"] = "Invalid A-B loop time range.";
+        en["AUDIO_CACHE_FAILED"] = "Failed to cache pronunciation audio.";
+        en["UPDATE_NETWORK_OFFLINE"] = "Cannot check for updates while offline.";
+        en["UPDATE_CHECK_FAILED"] = "Checking for updates failed.";
+        en["INTERNAL_UNEXPECTED_ERROR"] = "An unexpected internal error occurred.";
+        en["INTERNAL_TASK_CANCELLED"] = "The operation was cancelled.";
     }
 }
