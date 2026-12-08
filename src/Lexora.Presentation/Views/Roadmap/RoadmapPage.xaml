@@ -130,8 +130,7 @@
             <StackPanel
                 Padding="24"
                 HorizontalAlignment="Stretch"
-                Spacing="24"
-                helpers:AnimationHelper.EnableEntranceAnimation="True">
+                Spacing="24">
 
                 <!-- 1. Header & Pathway Controls -->
                 <InfoBar x:Name="StatusInfoBar"

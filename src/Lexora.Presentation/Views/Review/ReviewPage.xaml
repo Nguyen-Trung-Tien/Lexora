@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 <Page
     UseLayoutRounding="True"
     x:Class="Lexora.Presentation.Views.Review.ReviewPage"
@@ -209,7 +209,7 @@
                     <Grid ColumnDefinitions="*,Auto">
                         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                             <TextBlock Text="{x:Bind ViewModel.ActiveSessionTitle, Mode=OneWay}" FontWeight="Bold" FontSize="14" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                            <TextBlock Text="·" Foreground="{ThemeResource TextFillColorTertiaryBrush}" FontWeight="Bold" />
+                            <TextBlock Text="Â·" Foreground="{ThemeResource TextFillColorTertiaryBrush}" FontWeight="Bold" />
                             <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" VerticalAlignment="Center">
                                 <Run Text="{x:Bind Loc.GetString('Review_Progress')}" />
                                 <Run Text="{x:Bind ViewModel.CompletedCount, Mode=OneWay}" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
@@ -223,7 +223,7 @@
 
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                             <TextBlock Text="{x:Bind Loc.GetString('Review_Remaining')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
-                            <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="8,3">
+                            <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="8,2" MinHeight="20" UseLayoutRounding="True">
                                 <TextBlock Text="{x:Bind ViewModel.RemainingCount, Mode=OneWay}" FontWeight="Bold" Foreground="{ThemeResource AccentFillColorDefaultBrush}" FontSize="12" />
                             </Border>
                         </StackPanel>
@@ -306,19 +306,19 @@
                                             Visibility="{x:Bind ViewModel.IsTypingRecallActive, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                                     
                                     <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
-                                        <Border Background="{ThemeResource AccentFillColorDefaultBrush}" CornerRadius="12" Padding="8,3">
+                                        <Border Background="{ThemeResource AccentFillColorDefaultBrush}" CornerRadius="10" Padding="8,2" MinHeight="20" UseLayoutRounding="True">
                                             <TextBlock Text="{x:Bind ViewModel.CurrentCard.Level, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" FontWeight="Bold" />
                                         </Border>
-                                        <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="8,3">
+                                        <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="8,2" MinHeight="20" UseLayoutRounding="True">
                                             <TextBlock Text="{x:Bind ViewModel.CurrentCard.PrimaryPartOfSpeech, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                         </Border>
-                                        <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="8,3">
+                                        <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="8,2" MinHeight="20" UseLayoutRounding="True">
                                             <StackPanel Orientation="Horizontal" Spacing="4">
                                                 <FontIcon Glyph="&#xE765;" FontSize="11" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                                                 <TextBlock Text="{x:Bind Loc.GetString('Review_SpellingDrill')}" FontSize="11" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" FontWeight="SemiBold" />
                                             </StackPanel>
                                         </Border>
-                                        <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="8,3">
+                                        <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="8,2" MinHeight="20" UseLayoutRounding="True">
                                             <StackPanel Orientation="Horizontal" Spacing="4">
                                                 <FontIcon Glyph="&#xE9D9;" FontSize="10" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                                                 <TextBlock Text="{x:Bind ViewModel.CurrentCard.Confidence, Mode=OneWay}" FontSize="11" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" FontWeight="SemiBold" />
@@ -429,17 +429,17 @@
                                             Visibility="{x:Bind ViewModel.IsStandardFrontActive, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                                     <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
                                         <!-- Level Badge -->
-                                        <Border Background="{ThemeResource AccentFillColorDefaultBrush}" CornerRadius="12" Padding="8,3">
+                                        <Border Background="{ThemeResource AccentFillColorDefaultBrush}" CornerRadius="10" Padding="8,2" MinHeight="20" UseLayoutRounding="True">
                                             <TextBlock Text="{x:Bind ViewModel.CurrentCard.Level, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" FontWeight="Bold" />
                                         </Border>
 
                                         <!-- POS Badge -->
-                                        <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="8,3">
+                                        <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="8,2" MinHeight="20" UseLayoutRounding="True">
                                             <TextBlock Text="{x:Bind ViewModel.CurrentCard.PrimaryPartOfSpeech, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontWeight="Medium" />
                                         </Border>
 
                                         <!-- Confidence Badge -->
-                                        <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="8,3">
+                                        <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="8,2" MinHeight="20" UseLayoutRounding="True">
                                             <StackPanel Orientation="Horizontal" Spacing="4">
                                                 <FontIcon Glyph="&#xE9D9;" FontSize="10" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                                                 <TextBlock Text="{x:Bind ViewModel.CurrentCard.Confidence, Mode=OneWay}" FontSize="11" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" FontWeight="SemiBold" />
@@ -540,7 +540,7 @@
                                         Click="ShowAnswerButton_Click">
                                     <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                                         <TextBlock Text="{x:Bind Loc.GetString('Review_ShowMeaning')}" VerticalAlignment="Center" />
-                                        <Border Background="{ThemeResource TextOnAccentFillColorPrimaryBrush}" CornerRadius="12" Padding="8,3" VerticalAlignment="Center">
+                                        <Border Background="{ThemeResource TextOnAccentFillColorPrimaryBrush}" CornerRadius="10" Padding="8,2" MinHeight="20" UseLayoutRounding="True" VerticalAlignment="Center">
                                             <TextBlock Text="Space" FontSize="11" FontWeight="Bold" Foreground="{ThemeResource AccentFillColorDefaultBrush}" />
                                         </Border>
                                     </StackPanel>
@@ -868,7 +868,7 @@
                                    FontWeight="SemiBold" FontSize="14"
                                    VerticalAlignment="Center" />
                         <Border Background="{ThemeResource AccentFillColorDefaultBrush}"
-                                CornerRadius="12" Padding="8,2" VerticalAlignment="Center">
+                                CornerRadius="10" Padding="8,2" MinHeight="20" UseLayoutRounding="True" VerticalAlignment="Center">
                             <TextBlock Text="{x:Bind ViewModel.RecentLogs.Count, Mode=OneWay}"
                                        Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
                                        FontSize="11" FontWeight="Bold" />
@@ -887,7 +887,7 @@
                                 <!-- Rating badge with icon + label -->
                                 <Border Grid.Column="0"
                                         Background="{x:Bind Rating, Converter={StaticResource ReviewRatingToBrushConverter}}"
-                                        CornerRadius="12" Padding="8,3" Margin="0,0,14,0"
+                                        CornerRadius="10" Padding="8,2" MinHeight="20" UseLayoutRounding="True" Margin="0,0,14,0"
                                         VerticalAlignment="Center" MinWidth="72">
                                     <StackPanel Orientation="Horizontal" Spacing="5"
                                                 HorizontalAlignment="Center">
@@ -909,7 +909,7 @@
                                         <TextBlock Text="{x:Bind services:LocalizationHelper.FormatStatus(ResultingStatus)}"
                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                    FontSize="11" />
-                                        <TextBlock Text="·"
+                                        <TextBlock Text="Â·"
                                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                                                    FontSize="11" />
                                         <FontIcon Glyph="&#xE916;" FontSize="10"

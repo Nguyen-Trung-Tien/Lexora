@@ -15,11 +15,6 @@
     mc:Ignorable="d" UseLayoutRounding="True">
 
     <Grid RowDefinitions="Auto,*" Padding="24" RowSpacing="16">
-        <Grid.ChildrenTransitions>
-            <TransitionCollection>
-                <EntranceThemeTransition FromVerticalOffset="0" />
-            </TransitionCollection>
-        </Grid.ChildrenTransitions>
         
         <!-- Shimmer Skeleton Loading State -->
         <common:ShimmerSkeletonControl

@@ -92,12 +92,15 @@ public sealed partial class PracticeArenaPage : Page, ILocalizableView, IThemeAw
             return;
         }
 
-        var effect = newIndex >= _previousTabIndex
-            ? SlideNavigationTransitionEffect.FromRight
-            : SlideNavigationTransitionEffect.FromLeft;
+        bool isInitial = ArenaContentFrame.Content == null;
+        bool fromRight = newIndex >= _previousTabIndex;
         _previousTabIndex = newIndex;
 
-        ArenaContentFrame.Navigate(targetPage, parameter, new SlideNavigationTransitionInfo { Effect = effect });
+        ArenaContentFrame.Navigate(targetPage, parameter, new SuppressNavigationTransitionInfo());
+        if (!isInitial && ArenaContentFrame.Content is FrameworkElement contentEl)
+        {
+            Motion.CompositionMotion.AnimateTabEntrance(contentEl, fromRight);
+        }
         App.Current.Services.GetService<IShortcutManager>()?.SetCurrentPage(targetPage);
     }
 

@@ -72,7 +72,7 @@
                                    TextWrapping="Wrap" VerticalAlignment="Center" />
                         <Border x:Name="CurrentVersionBadge"
                                 Background="{ThemeResource AccentFillColorDefaultBrush}"
-                                CornerRadius="12" Padding="8,3" VerticalAlignment="Center" Visibility="Collapsed">
+                                CornerRadius="10" Padding="8,2" MinHeight="20" UseLayoutRounding="True" VerticalAlignment="Center" Visibility="Collapsed">
                             <TextBlock x:Name="CurrentVersionBadgeText" Text="Current"
                                        Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
                                        FontSize="10.5" FontWeight="Bold" />

@@ -1,4 +1,6 @@
 using FluentAssertions;
+using Lexora.Application.DTOs;
+using Lexora.Application.Interfaces;
 using Lexora.Infrastructure.Data;
 using Lexora.Presentation.Services;
 using Microsoft.Data.Sqlite;
@@ -106,6 +108,40 @@ public class StartupOrchestratorTests : IDisposable
         orchestrator.CurrentState.Should().Be(StartupState.LoadingError);
         orchestrator.LastError.Should().NotBeNull();
         orchestrator.StatusMessage.Should().Contain(orchestrator.LastError!.Message);
+    }
+
+    [Fact]
+    public async Task InitializeAppAsync_WhenPreferencesUseEnUs_ReportsEnglishStartupSteps()
+    {
+        var prefsMock = new Moq.Mock<IUserPreferencesService>();
+        prefsMock.Setup(p => p.GetPreferences()).Returns(new UserPreferences
+        {
+            ThemeIndex = 2,
+            LanguageCode = "en-US"
+        });
+
+        var loc = new LocalizationService(prefsMock.Object);
+        loc.CurrentLanguage.Should().Be("en-US");
+        loc.GetString("Splash_Tagline").Should().Be("INTELLIGENT VOCABULARY & SPACED REPETITION");
+        loc.GetString("Splash_Initializing").Should().Be("Initializing...");
+
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddDbContext<LexoraDbContext>(opt => opt.UseSqlite(_connection));
+        services.AddScoped<SqliteDatabaseInitializer>();
+        services.AddSingleton<IUserPreferencesService>(prefsMock.Object);
+        services.AddSingleton<ILocalizationService>(loc);
+        var provider = services.BuildServiceProvider();
+
+        var orchestrator = new StartupOrchestrator(provider, NullLogger<StartupOrchestrator>.Instance);
+        var reportedSteps = new List<string>();
+        var progress = new Progress<BootProgress>(p => reportedSteps.Add(p.StatusMessage));
+
+        await orchestrator.InitializeAppAsync(CancellationToken.None, progress);
+        await Task.Delay(50);
+
+        orchestrator.CurrentState.Should().Be(StartupState.Ready);
+        orchestrator.StatusMessage.Should().Be("Ready");
     }
 
     public void Dispose()

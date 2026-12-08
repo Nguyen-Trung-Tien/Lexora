@@ -72,6 +72,8 @@ public partial class LocalizationService
         vi["Action_More"] = "Thêm";
         // Newly Added Splash Screen
         vi["Splash_StepReady"] = "Sẵn sàng";
+        vi["Splash_Tagline"] = "HỌC TỪ VỰNG THÔNG MINH & LẶP LẠI NGẮT QUÃNG";
+        vi["Splash_Initializing"] = "Đang khởi tạo...";
         vi["Splash_StatusErrorFormat"] = "Lỗi khởi tạo: {0}";
         vi["Splash_StepVersionCheck"] = "Kiểm tra phiên bản";
         vi["Splash_StepSqliteWal"] = "Khởi chạy SQLite WAL";
@@ -248,6 +250,8 @@ public partial class LocalizationService
         en["Action_More"] = "More";
         // Newly Added Splash Screen
         en["Splash_StepReady"] = "Ready";
+        en["Splash_Tagline"] = "INTELLIGENT VOCABULARY & SPACED REPETITION";
+        en["Splash_Initializing"] = "Initializing...";
         en["Splash_StatusErrorFormat"] = "Initialization error: {0}";
         en["Splash_StepVersionCheck"] = "Checking version";
         en["Splash_StepSqliteWal"] = "Initializing SQLite WAL";

@@ -184,12 +184,49 @@ public sealed partial class SplashWindow : Window
 
             if (!File.Exists(settingsPath)) return ("System", "vi-VN");
 
-            using var stream = File.OpenRead(settingsPath);
-            using var doc = JsonDocument.Parse(stream);
+            var json = File.ReadAllText(settingsPath);
+            return ParsePreBootSettings(json);
+        }
+        catch
+        {
+            return ("System", "vi-VN");
+        }
+    }
+
+    internal static (string Theme, string Language) ParsePreBootSettings(string json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return ("System", "vi-VN");
+
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
             var root = doc.RootElement;
 
-            string theme = root.TryGetProperty("Theme", out var t) ? t.GetString() ?? "System" : "System";
-            string lang = root.TryGetProperty("Language", out var l) ? l.GetString() ?? "vi-VN" : "vi-VN";
+            string theme = "System";
+            if (root.TryGetProperty("ThemeIndex", out var themeIdxEl) && themeIdxEl.ValueKind == JsonValueKind.Number && themeIdxEl.TryGetInt32(out int themeIdx))
+            {
+                theme = themeIdx switch
+                {
+                    1 => "Light",
+                    2 => "Dark",
+                    _ => "System"
+                };
+            }
+            else if (root.TryGetProperty("Theme", out var t) && t.ValueKind == JsonValueKind.String)
+            {
+                theme = t.GetString() ?? "System";
+            }
+
+            string lang = "vi-VN";
+            if (root.TryGetProperty("LanguageCode", out var langCodeEl) && langCodeEl.ValueKind == JsonValueKind.String)
+            {
+                lang = langCodeEl.GetString() ?? "vi-VN";
+            }
+            else if (root.TryGetProperty("Language", out var l) && l.ValueKind == JsonValueKind.String)
+            {
+                lang = l.GetString() ?? "vi-VN";
+            }
+
             return (theme, lang);
         }
         catch

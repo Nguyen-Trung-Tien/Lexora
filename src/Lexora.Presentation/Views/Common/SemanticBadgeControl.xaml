@@ -10,6 +10,7 @@
 
     <Border x:Name="BadgeRoot"
             Style="{StaticResource LexoraPillBadgeStyle}"
+            UseLayoutRounding="True"
             VerticalAlignment="Center">
         <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
             <FontIcon x:Name="BadgeIcon"

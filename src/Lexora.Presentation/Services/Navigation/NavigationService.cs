@@ -127,9 +127,7 @@ public class NavigationService : INavigationService
         {
             _isNavigating = true;
             _currentTargetPageType = pageType;
-            transitionInfo ??= Helpers.AnimationHelper.IsAnimationsEnabled
-                ? new EntranceNavigationTransitionInfo()
-                : new SuppressNavigationTransitionInfo();
+            transitionInfo ??= new SuppressNavigationTransitionInfo();
             bool result = _frame.Navigate(pageType, parameter, transitionInfo);
             if (!result)
             {

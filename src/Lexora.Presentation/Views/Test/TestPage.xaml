@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 <Page
     UseLayoutRounding="True"
     x:Class="Lexora.Presentation.Views.Test.TestPage"
@@ -296,7 +296,7 @@
                                     <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <TextBlock Text="{x:Bind Loc.GetString('AdaptiveQuiz_CatModeTitle')}" FontWeight="Bold" FontSize="13" />
-                                            <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="8,3">
+                                            <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="8,2" MinHeight="20" UseLayoutRounding="True">
                                                 <TextBlock Text="{x:Bind Loc.GetString('AdaptiveQuiz_AiCalibrated')}" FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                                             </Border>
                                         </StackPanel>
@@ -463,14 +463,14 @@
                                                         <StackPanel Orientation="Horizontal" Spacing="8">
                                                             <TextBlock Text="{Binding Word.Term}" FontWeight="SemiBold" FontSize="14" />
                                                             <TextBlock Text="{Binding Word.PhoneticUs}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
-                                                            <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="8,3" VerticalAlignment="Center">
+                                                            <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="8,2" MinHeight="20" UseLayoutRounding="True" VerticalAlignment="Center">
                                                                 <TextBlock Text="{Binding Word.PrimaryPartOfSpeech}" FontSize="10" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                                             </Border>
                                                         </StackPanel>
                                                         <TextBlock Text="{Binding Word.PrimaryDefinition}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                                                     </StackPanel>
                                                     <Border Grid.Column="2" Background="{Binding Word.Level, Converter={StaticResource CefrToBrushConverter}}"
-                                                            CornerRadius="12" Padding="8,3" VerticalAlignment="Center">
+                                                            CornerRadius="10" Padding="8,2" MinHeight="20" UseLayoutRounding="True" VerticalAlignment="Center">
                                                         <TextBlock Text="{Binding Word.Level}" FontSize="10" FontWeight="Bold" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
                                                     </Border>
                                                 </Grid>
@@ -544,10 +544,10 @@
                         <!-- Question Type Badge, Adaptive Calibration Badge & Audio Button -->
                         <Grid ColumnDefinitions="*,Auto">
                             <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Left">
-                                <Border Background="{ThemeResource AccentFillColorDefaultBrush}" CornerRadius="12" Padding="8,3">
+                                <Border Background="{ThemeResource AccentFillColorDefaultBrush}" CornerRadius="10" Padding="8,2" MinHeight="20" UseLayoutRounding="True">
                                     <TextBlock Text="{x:Bind ViewModel.CurrentQuestion.QuestionType, Mode=OneWay}" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" FontSize="12" FontWeight="SemiBold" />
                                 </Border>
-                                <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="8,3"
+                                <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="8,2" MinHeight="20" UseLayoutRounding="True"
                                         Visibility="{x:Bind ViewModel.IsAdaptiveMode, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                                     <StackPanel Orientation="Horizontal" Spacing="4">
                                         <FontIcon Glyph="&#xE734;" FontSize="11" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
@@ -720,14 +720,14 @@
                         <Grid ColumnDefinitions="*,Auto">
                             <StackPanel Spacing="2">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Border Background="{ThemeResource AccentFillColorDefaultBrush}" CornerRadius="12" Padding="8,3">
+                                    <Border Background="{ThemeResource AccentFillColorDefaultBrush}" CornerRadius="10" Padding="8,2" MinHeight="20" UseLayoutRounding="True">
                                         <TextBlock Text="{x:Bind Loc.GetString('AdaptiveQuiz_CatCalibration')}" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" FontSize="11" FontWeight="Bold" />
                                     </Border>
                                     <TextBlock Text="{x:Bind Loc.GetString('AdaptiveQuiz_ReportTitle')}" Style="{ThemeResource SubtitleTextBlockStyle}" FontWeight="Bold" />
                                 </StackPanel>
                                 <TextBlock Text="{x:Bind Loc.GetString('AdaptiveQuiz_ReportDesc')}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" />
                             </StackPanel>
-                            <Border Grid.Column="1" Background="{ThemeResource ControlFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="8,3" VerticalAlignment="Center">
+                            <Border Grid.Column="1" Background="{ThemeResource ControlFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="8,2" MinHeight="20" UseLayoutRounding="True" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <TextBlock Text="{x:Bind Loc.GetString('AdaptiveQuiz_FinalCefr')}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                     <TextBlock Text="{x:Bind ViewModel.CalibratedLevelDisplay, Mode=OneWay}" FontSize="13" FontWeight="Bold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
@@ -819,14 +819,14 @@
                                             <StackPanel Orientation="Horizontal" Spacing="8">
                                                 <TextBlock Text="{x:Bind Term}" FontWeight="Bold" FontSize="15" />
                                                 <TextBlock Text="{x:Bind PhoneticUs}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
-                                                <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="8,3">
+                                                <Border Background="{ThemeResource ControlFillColorSecondaryBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="8,2" MinHeight="20" UseLayoutRounding="True">
                                                     <TextBlock Text="{x:Bind PrimaryPartOfSpeech}" FontSize="10" />
                                                 </Border>
                                             </StackPanel>
                                             <TextBlock Text="{x:Bind PrimaryDefinition}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" TextWrapping="Wrap" />
                                         </StackPanel>
 
-                                        <Border Grid.Column="2" Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}" BorderBrush="{ThemeResource SystemFillColorCriticalBrush}" BorderThickness="1" CornerRadius="12" Padding="8,3" VerticalAlignment="Center">
+                                        <Border Grid.Column="2" Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}" BorderBrush="{ThemeResource SystemFillColorCriticalBrush}" BorderThickness="1" CornerRadius="10" Padding="8,2" MinHeight="20" UseLayoutRounding="True" VerticalAlignment="Center">
                                             <TextBlock Text="{x:Bind services:LocalizationHelper.GetString('Test_NeedsReview')}" Foreground="{ThemeResource SystemFillColorCriticalBrush}" FontSize="11" FontWeight="SemiBold" />
                                         </Border>
                                     </Grid>
@@ -845,7 +845,7 @@
                                     <StackPanel Spacing="6">
                                         <Grid ColumnDefinitions="*,Auto">
                                             <TextBlock Text="{x:Bind Prompt}" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap" />
-                                            <Border Grid.Column="1" CornerRadius="12" Padding="8,3"
+                                            <Border Grid.Column="1" CornerRadius="10" Padding="8,2" MinHeight="20" UseLayoutRounding="True"
                                                     Background="{x:Bind IsCorrect, Converter={StaticResource CorrectnessToBrushConverter}}">
                                                 <TextBlock Text="{x:Bind services:LocalizationHelper.FormatCorrectness(IsCorrect)}" Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" FontSize="11" FontWeight="Bold" />
                                             </Border>

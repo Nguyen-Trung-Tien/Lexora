@@ -3,6 +3,7 @@ using Lexora.Presentation.Services;
 using Lexora.Presentation.Views.MemoryTips;
 using Lexora.Presentation.Views.Phrases;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Navigation;
@@ -96,15 +97,15 @@ public sealed partial class GrammarWorkspacePage : Page, ILocalizableView, IThem
             return;
         }
 
-        var transitionInfo = new SlideNavigationTransitionInfo
-        {
-            Effect = newIndex >= _previousTabIndex
-                ? SlideNavigationTransitionEffect.FromRight
-                : SlideNavigationTransitionEffect.FromLeft
-        };
+        bool isInitial = GrammarContentFrame.Content == null;
+        bool fromRight = newIndex >= _previousTabIndex;
         _previousTabIndex = newIndex;
 
-        GrammarContentFrame.Navigate(targetPage, parameter, transitionInfo);
+        GrammarContentFrame.Navigate(targetPage, parameter, new SuppressNavigationTransitionInfo());
+        if (!isInitial && GrammarContentFrame.Content is FrameworkElement contentEl)
+        {
+            Motion.CompositionMotion.AnimateTabEntrance(contentEl, fromRight);
+        }
         App.Current.Services.GetService<IShortcutManager>()?.SetCurrentPage(targetPage);
     }
 

@@ -13,8 +13,7 @@
     Background="Transparent"
     mc:Ignorable="d">
 
-    <Grid RowDefinitions="Auto,Auto,*" Padding="24" RowSpacing="16"
-          helpers:AnimationHelper.EnableEntranceAnimation="True">
+    <Grid RowDefinitions="Auto,Auto,*" Padding="24" RowSpacing="16">
         <ProgressBar Grid.Row="0"
                      IsIndeterminate="True"
                      VerticalAlignment="Bottom"

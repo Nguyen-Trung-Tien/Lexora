@@ -2,6 +2,7 @@ using Lexora.Application.Interfaces;
 using Lexora.Presentation.Services;
 using Lexora.Presentation.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 
@@ -18,6 +19,7 @@ public sealed partial class LexiconWorkspacePage : Page, ILocalizableView, IThem
     private LearningStorageSubView? _storageSubView;
     private HomophonesSubView? _homophonesSubView;
     private KnowledgeGraphSubView? _knowledgeGraphSubView;
+    private int _previousTabIndex;
 
     public LexiconWorkspacePage()
     {
@@ -77,14 +79,24 @@ public sealed partial class LexiconWorkspacePage : Page, ILocalizableView, IThem
     private void ShowSubView(string tag)
     {
         var scopeProvider = App.GetScopeProviderFor(VocabularyVm);
-        SubViewHost.Content = tag switch
+        (FrameworkElement subView, int newIndex) = tag switch
         {
-            "Topics" => GetOrCreateTopicsSubView(),
-            "LearningStorage" => _storageSubView ??= new LearningStorageSubView(scopeProvider.GetRequiredService<LearningStorageViewModel>()),
-            "Homophones" => _homophonesSubView ??= new HomophonesSubView(scopeProvider.GetRequiredService<HomophonesViewModel>()),
-            "KnowledgeGraph" => _knowledgeGraphSubView ??= new KnowledgeGraphSubView(scopeProvider.GetRequiredService<KnowledgeGraphViewModel>()),
-            _ => _dictionarySubView ??= new DictionarySubView(VocabularyVm)
+            "Topics" => ((FrameworkElement)GetOrCreateTopicsSubView(), 1),
+            "Homophones" => (_homophonesSubView ??= new HomophonesSubView(scopeProvider.GetRequiredService<HomophonesViewModel>()), 2),
+            "LearningStorage" => (_storageSubView ??= new LearningStorageSubView(scopeProvider.GetRequiredService<LearningStorageViewModel>()), 3),
+            "KnowledgeGraph" => (_knowledgeGraphSubView ??= new KnowledgeGraphSubView(scopeProvider.GetRequiredService<KnowledgeGraphViewModel>()), 4),
+            _ => (_dictionarySubView ??= new DictionarySubView(VocabularyVm), 0)
         };
+
+        bool isInitial = SubViewHost.Content == null;
+        bool fromRight = newIndex >= _previousTabIndex;
+        _previousTabIndex = newIndex;
+        SubViewHost.Content = subView;
+
+        if (!isInitial)
+        {
+            Motion.CompositionMotion.AnimateTabEntrance(subView, fromRight);
+        }
     }
 
     private TopicsSubView GetOrCreateTopicsSubView()

@@ -48,8 +48,10 @@
                            Foreground="{ThemeResource LexoraTextPrimaryBrush}"
                            VerticalAlignment="Center" />
                 <Border Background="{ThemeResource LexoraAccentSubtleBgBrush}"
-                        CornerRadius="4"
+                        CornerRadius="6"
                         Padding="6,2"
+                        MinHeight="20"
+                        UseLayoutRounding="True"
                         VerticalAlignment="Center">
                     <TextBlock Text="2.0"
                                Typography.NumeralAlignment="Tabular"

@@ -68,6 +68,45 @@ public static class CompositionMotion
     }
 
     // -------------------------------------------------------------------------
+    // Group 1b: Unified Workspace Tab Transition (120ms, horizontal 16px slide + opacity)
+    // -------------------------------------------------------------------------
+    public static void AnimateTabEntrance(FrameworkElement? element, bool fromRight, int durationMs = MotionTokens.FastMs)
+    {
+        if (element == null) return;
+
+        var visual = ElementCompositionPreview.GetElementVisual(element);
+        ElementCompositionPreview.SetIsTranslationEnabled(element, true);
+
+        if (!MotionTokens.IsAnimationsEnabled || durationMs <= 0)
+        {
+            visual.Opacity = 1f;
+            visual.Properties.InsertVector3("Translation", Vector3.Zero);
+            return;
+        }
+
+        float offsetX = fromRight ? 16f : -16f;
+        var compositor = visual.Compositor;
+        var easing = compositor.CreateCubicBezierEasingFunction(MotionTokens.EaseOutControl1, MotionTokens.EaseOutControl2);
+        var duration = TimeSpan.FromMilliseconds(durationMs);
+
+        visual.Opacity = 0f;
+        visual.Properties.InsertVector3("Translation", new Vector3(offsetX, 0f, 0f));
+
+        var fade = compositor.CreateScalarKeyFrameAnimation();
+        fade.InsertKeyFrame(0f, 0f);
+        fade.InsertKeyFrame(1f, 1f, easing);
+        fade.Duration = duration;
+
+        var slide = compositor.CreateVector3KeyFrameAnimation();
+        slide.InsertKeyFrame(0f, new Vector3(offsetX, 0f, 0f));
+        slide.InsertKeyFrame(1f, Vector3.Zero, easing);
+        slide.Duration = duration;
+
+        visual.StartAnimation(nameof(visual.Opacity), fade);
+        visual.StartAnimation("Translation", slide);
+    }
+
+    // -------------------------------------------------------------------------
     // Group 2: Bento Grid Staggered Entrance (35ms/card, max 5, once per session)
     // -------------------------------------------------------------------------
     public static void AnimateStaggeredEntrance(IReadOnlyList<FrameworkElement> cards, ref bool hasPlayedInSession)
@@ -352,15 +391,12 @@ public static class CompositionMotion
     {
         if (element == null) return;
         var visual = ElementCompositionPreview.GetElementVisual(element);
-        if (element.ActualWidth > 0 && element.ActualHeight > 0)
-        {
-            visual.CenterPoint = new Vector3((float)(element.ActualWidth / 2.0), (float)(element.ActualHeight / 2.0), 0f);
-        }
+        ElementCompositionPreview.SetIsTranslationEnabled(element, true);
 
         if (!MotionTokens.IsAnimationsEnabled)
         {
             visual.Opacity = 1f;
-            visual.Scale = Vector3.One;
+            visual.Properties.InsertVector3("Translation", Vector3.Zero);
             return;
         }
 
@@ -369,30 +405,26 @@ public static class CompositionMotion
         var duration = TimeSpan.FromMilliseconds(MotionTokens.SplashLogoMs);
 
         visual.Opacity = 0f;
-        visual.Scale = new Vector3(0.92f, 0.92f, 1f);
+        visual.Properties.InsertVector3("Translation", new Vector3(0f, 6f, 0f));
 
         var fade = compositor.CreateScalarKeyFrameAnimation();
         fade.InsertKeyFrame(0f, 0f);
         fade.InsertKeyFrame(1f, 1f, easing);
         fade.Duration = duration;
 
-        var scale = compositor.CreateVector3KeyFrameAnimation();
-        scale.InsertKeyFrame(0f, new Vector3(0.92f, 0.92f, 1f));
-        scale.InsertKeyFrame(1f, Vector3.One, easing);
-        scale.Duration = duration;
+        var slide = compositor.CreateVector3KeyFrameAnimation();
+        slide.InsertKeyFrame(0f, new Vector3(0f, 6f, 0f));
+        slide.InsertKeyFrame(1f, Vector3.Zero, easing);
+        slide.Duration = duration;
 
         visual.StartAnimation(nameof(visual.Opacity), fade);
-        visual.StartAnimation(nameof(visual.Scale), scale);
+        visual.StartAnimation("Translation", slide);
     }
 
     public static void AnimateSplashExit(FrameworkElement? element)
     {
         if (element == null) return;
         var visual = ElementCompositionPreview.GetElementVisual(element);
-        if (element.ActualWidth > 0 && element.ActualHeight > 0)
-        {
-            visual.CenterPoint = new Vector3((float)(element.ActualWidth / 2.0), (float)(element.ActualHeight / 2.0), 0f);
-        }
 
         if (!MotionTokens.IsAnimationsEnabled)
         {
@@ -408,12 +440,7 @@ public static class CompositionMotion
         fade.InsertKeyFrame(1f, 0f, easing);
         fade.Duration = duration;
 
-        var scale = compositor.CreateVector3KeyFrameAnimation();
-        scale.InsertKeyFrame(1f, new Vector3(1.03f, 1.03f, 1f), easing);
-        scale.Duration = duration;
-
         visual.StartAnimation(nameof(visual.Opacity), fade);
-        visual.StartAnimation(nameof(visual.Scale), scale);
     }
 
     public static void StartShimmerSweep(FrameworkElement? shimmerBar, double containerWidth)
