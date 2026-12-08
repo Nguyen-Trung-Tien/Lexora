@@ -363,7 +363,7 @@ public sealed partial class LearningStorageSubView : UserControl
             var res = await DialogHelper.ShowDialogAsync(dialog, XamlRoot);
             if (res == ContentDialogResult.Primary && combo.SelectedItem is WordDto selectedWord)
             {
-                await ViewModel.AddWordsToStorageAsync([selectedWord.Id], noteBox.Text);
+                await ViewModel.AddWordsToStorageAsync((Guid[])[selectedWord.Id], noteBox.Text);
                 SyncCollectionState();
                 _toastService.ShowSuccess(Loc.GetString("Storage_Toast_Added"));
             }

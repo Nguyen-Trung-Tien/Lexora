@@ -124,7 +124,7 @@ public partial class RoadmapViewModel : ObservableObject, IDisposable
 
     public ILocalizationService Loc => _localizationService;
 
-    public IReadOnlyList<ExamTarget> ExamTargets { get; } =
+    public IReadOnlyList<ExamTarget> ExamTargets { get; } = (ExamTarget[])
     [
         ExamTarget.Toeic,
         ExamTarget.Ielts,

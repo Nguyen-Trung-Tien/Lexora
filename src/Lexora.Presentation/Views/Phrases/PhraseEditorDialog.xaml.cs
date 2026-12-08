@@ -54,8 +54,8 @@ public sealed partial class PhraseEditorDialog : ContentDialog
 
     private void PopulateCategories(IReadOnlyList<string>? availableCategories)
     {
-        var items = (availableCategories ?? [])
-            .Concat(["Workplace & Office", "Business & TOEIC", "Academic & IELTS Speaking", "Travel & Airport", "Daily Life & Social", "VSTEP Practical Situations"])
+        var items = (availableCategories ?? (string[])[])
+            .Concat((string[])["Workplace & Office", "Business & TOEIC", "Academic & IELTS Speaking", "Travel & Airport", "Daily Life & Social", "VSTEP Practical Situations"])
             .Where(c => !string.IsNullOrWhiteSpace(c))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(c => c, StringComparer.OrdinalIgnoreCase)

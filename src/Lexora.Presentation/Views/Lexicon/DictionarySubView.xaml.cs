@@ -588,7 +588,7 @@ public sealed partial class DictionarySubView : UserControl
 
     private async void ContextAssignTopic_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is FrameworkElement { Tag: WordDto w }) await OpenAssignTopicDialogAsync([w.Id]);
+        if (sender is FrameworkElement { Tag: WordDto w }) await OpenAssignTopicDialogAsync((Guid[])[w.Id]);
     }
 
     private async void ContextMoveToStorage_Click(object sender, RoutedEventArgs e)
