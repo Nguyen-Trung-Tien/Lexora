@@ -31,6 +31,7 @@ public sealed partial class ShellPage : Page
     private readonly IThemeService _themeService;
     private readonly IBackgroundTaskCoordinator? _taskCoordinator;
     private readonly IUserPreferencesService? _preferencesService;
+    private readonly ShortcutManager? _shortcutManager;
     private readonly Dictionary<Type, bool> _pageThemeStates = new();
     private bool _isFocusModeActive;
 
@@ -65,6 +66,7 @@ public sealed partial class ShellPage : Page
 
         if (App.Current.Services.GetService<IShortcutManager>() is ShortcutManager sm)
         {
+            _shortcutManager = sm;
             sm.GlobalSearchRequested += OnGlobalSearchRequested;
             sm.ListeningLabRequested += OnListeningLabRequested;
         }
@@ -78,10 +80,10 @@ public sealed partial class ShellPage : Page
             {
                 _taskCoordinator.ProgressUpdated -= OnBackgroundTaskProgressUpdated;
             }
-            if (App.Current.Services.GetService<IShortcutManager>() is ShortcutManager smClean)
+            if (_shortcutManager != null)
             {
-                smClean.GlobalSearchRequested -= OnGlobalSearchRequested;
-                smClean.ListeningLabRequested -= OnListeningLabRequested;
+                _shortcutManager.GlobalSearchRequested -= OnGlobalSearchRequested;
+                _shortcutManager.ListeningLabRequested -= OnListeningLabRequested;
             }
             ViewModel.Dispose();
         };

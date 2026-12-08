@@ -28,9 +28,9 @@ public sealed partial class SplashWindow : Window
         InitializeComponent();
 
         var (themeSetting, langSetting) = ReadPreBootSettings();
-        ApplyPreBootTheme(themeSetting);
+        bool isDark = ApplyPreBootTheme(themeSetting);
         ApplyInitialLocalizedText(langSetting);
-        ConfigureBorderlessPresenterAndCenter();
+        ConfigureBorderlessPresenterAndCenter(isDark);
 
         RootGrid.Loaded += OnRootGridLoaded;
     }
@@ -59,7 +59,7 @@ public sealed partial class SplashWindow : Window
 
     public Task<bool> ShowErrorAndAwaitRetryAsync(string errorMessage)
     {
-        _retryTcs = new TaskCompletionSource<bool>();
+        _retryTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
 
         void Apply()
         {
@@ -89,7 +89,7 @@ public sealed partial class SplashWindow : Window
     private void ExitButton_Click(object sender, RoutedEventArgs e)
         => _retryTcs?.TrySetResult(false);
 
-    private void ConfigureBorderlessPresenterAndCenter()
+    private void ConfigureBorderlessPresenterAndCenter(bool isDark)
     {
         var appWindow = AppWindow;
         appWindow.SetPresenter(AppWindowPresenterKind.Overlapped);
@@ -102,6 +102,8 @@ public sealed partial class SplashWindow : Window
         }
 
         var hwnd = WindowNative.GetWindowHandle(this);
+        ApplyDwmWindowFrame(hwnd, isDark);
+
         uint dpi = GetDpiForWindow(hwnd);
         double scale = dpi > 0 ? dpi / 96.0 : 1.0;
 
@@ -115,7 +117,27 @@ public sealed partial class SplashWindow : Window
         appWindow.MoveAndResize(new RectInt32(x, y, widthPx, heightPx));
     }
 
-    private void ApplyPreBootTheme(string themeSetting)
+    private static void ApplyDwmWindowFrame(IntPtr hwnd, bool isDark)
+    {
+        try
+        {
+            int useDark = isDark ? 1 : 0;
+            _ = DwmSetWindowAttribute(hwnd, DwmwaUseImmersiveDarkMode, ref useDark, sizeof(int));
+
+            int cornerPref = DwmwcpRound;
+            _ = DwmSetWindowAttribute(hwnd, DwmwaWindowCornerPreference, ref cornerPref, sizeof(int));
+
+            // Match DWM border color to theme (COLORREF: 0x00BBGGRR) so there is no bright white hairline in dark mode
+            uint borderColor = isDark ? 0x00332C26u : 0x00DFDCD8u;
+            _ = DwmSetWindowAttribute(hwnd, DwmwaBorderColor, ref borderColor, sizeof(uint));
+        }
+        catch
+        {
+            // Ignore on older Windows builds that do not support these DWM attributes
+        }
+    }
+
+    private bool ApplyPreBootTheme(string themeSetting)
     {
         bool isDark = string.Equals(themeSetting, "Dark", StringComparison.OrdinalIgnoreCase);
         if (string.Equals(themeSetting, "System", StringComparison.OrdinalIgnoreCase) || string.IsNullOrWhiteSpace(themeSetting))
@@ -136,6 +158,8 @@ public sealed partial class SplashWindow : Window
                 ? Color.FromArgb(255, 28, 31, 38)
                 : Color.FromArgb(255, 243, 245, 248));
         }
+
+        return isDark;
     }
 
     private void ApplyInitialLocalizedText(string language)
@@ -174,6 +198,17 @@ public sealed partial class SplashWindow : Window
         }
     }
 
+    private const int DwmwaUseImmersiveDarkMode = 20;
+    private const int DwmwaWindowCornerPreference = 33;
+    private const int DwmwaBorderColor = 34;
+    private const int DwmwcpRound = 2;
+
     [DllImport("user32.dll")]
     private static extern uint GetDpiForWindow(IntPtr hwnd);
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int dwAttribute, ref int pvAttribute, int cbAttribute);
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int dwAttribute, ref uint pvAttribute, int cbAttribute);
 }

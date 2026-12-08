@@ -9,10 +9,7 @@
     mc:Ignorable="d">
 
     <Grid x:Name="RootGrid"
-          UseLayoutRounding="True"
-          BorderBrush="{ThemeResource LexoraHairlineBorderBrush}"
-          BorderThickness="1"
-          CornerRadius="8">
+          UseLayoutRounding="True">
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />

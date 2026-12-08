@@ -61,6 +61,8 @@ public sealed partial class ToastOverlayControl : UserControl
     private readonly ObservableCollection<ToastCardItem> _visibleToasts = new();
     private readonly Queue<ToastNotification> _pendingQueue = new();
     private readonly DispatcherTimer _tickTimer;
+    private IToastNotificationService? _toastService;
+    private IThemeService? _themeService;
     private long _lastTickTimestamp;
 
     public ToastOverlayControl()
@@ -84,23 +86,27 @@ public sealed partial class ToastOverlayControl : UserControl
     {
         if (App.Current?.Services?.GetService<IToastNotificationService>() is { } toastService)
         {
+            _toastService = toastService;
             toastService.ToastRequested += OnToastRequested;
         }
         if (App.Current?.Services?.GetService<IThemeService>() is { } themeService)
         {
+            _themeService = themeService;
             themeService.ThemeChanged += OnThemeChanged;
         }
     }
 
     private void ToastOverlayControl_Unloaded(object sender, RoutedEventArgs e)
     {
-        if (App.Current?.Services?.GetService<IToastNotificationService>() is { } toastService)
+        if (_toastService != null)
         {
-            toastService.ToastRequested -= OnToastRequested;
+            _toastService.ToastRequested -= OnToastRequested;
+            _toastService = null;
         }
-        if (App.Current?.Services?.GetService<IThemeService>() is { } themeService)
+        if (_themeService != null)
         {
-            themeService.ThemeChanged -= OnThemeChanged;
+            _themeService.ThemeChanged -= OnThemeChanged;
+            _themeService = null;
         }
         _tickTimer.Stop();
     }

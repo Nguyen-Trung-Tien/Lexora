@@ -168,69 +168,162 @@ public partial class App : Microsoft.UI.Xaml.Application
 
     private async Task LaunchWithSplashAsync(Views.SplashWindow splashWindow)
     {
-        try
+        while (true)
         {
-            var progress = new Progress<BootProgress>(p => splashWindow.ReportProgress(p));
-
-            // 1. Build DI container off the UI thread so SplashWindow renders smoothly at 60fps
-            _host ??= await Task.Run(() => BuildServiceHost(UIDispatcherQueue));
-
-            var orchestrator = Services.GetRequiredService<IStartupOrchestrator>();
-
-            // 2. Run real initialization (SQLite WAL, migrations, FSRS warmup) with retry support
-            while (true)
+            MainWindow? createdMainWindow = null;
+            try
             {
-                await orchestrator.InitializeAppAsync(CancellationToken.None, progress);
-                if (orchestrator.CurrentState == StartupState.Ready)
+                _isShuttingDown = false;
+                var progress = new Progress<BootProgress>(p => splashWindow.ReportProgress(p));
+
+                // 1. Build DI container off the UI thread so SplashWindow renders smoothly at 60fps
+                _host ??= await Task.Run(() => BuildServiceHost(UIDispatcherQueue));
+
+                var orchestrator = Services.GetRequiredService<IStartupOrchestrator>();
+
+                // 2. Run real initialization (SQLite WAL, migrations, FSRS warmup) with retry support
+                while (true)
                 {
-                    break;
+                    await orchestrator.InitializeAppAsync(CancellationToken.None, progress);
+                    if (orchestrator.CurrentState == StartupState.Ready)
+                    {
+                        break;
+                    }
+
+                    var errorMsg = orchestrator.LastError?.Message ?? orchestrator.StatusMessage;
+                    bool retryInit = await splashWindow.ShowErrorAndAwaitRetryAsync(errorMsg);
+                    if (!retryInit)
+                    {
+                        await RunOnUIThreadAsync(() =>
+                        {
+                            splashWindow.Close();
+                            Exit();
+                        });
+                        return;
+                    }
                 }
 
-                var errorMsg = orchestrator.LastError?.Message ?? orchestrator.StatusMessage;
-                bool retry = await splashWindow.ShowErrorAndAwaitRetryAsync(errorMsg);
+                // 3. Create MainWindow (Opacity=0), initialize Theme, pre-navigate ShellPage on the UI thread
+                await RunOnUIThreadAsync(() =>
+                {
+                    if (SynchronizationContext.Current == null)
+                    {
+                        SynchronizationContext.SetSynchronizationContext(
+                            new Microsoft.UI.Dispatching.DispatcherQueueSynchronizationContext(UIDispatcherQueue));
+                    }
+
+                    var mainWindow = new MainWindow();
+                    createdMainWindow = mainWindow;
+                    _window = mainWindow;
+
+                    var themeService = Services.GetRequiredService<IThemeService>();
+                    themeService.Initialize(mainWindow);
+
+                    mainWindow.NavigateToShellAndPrepareReveal();
+                    mainWindow.Activate();
+                });
+
+                // Allow ShellPage visual tree to settle before cross-fading
+                await Task.Yield();
+
+                // 4. Concurrent 180ms cross-fade: MainWindow 0->1 while SplashWindow fades out & scales 1.0->1.03
+                await RunOnUIThreadAsync(() => Task.WhenAll(
+                    createdMainWindow!.RevealMainWindowAsync(),
+                    splashWindow.PlayExitTransitionAsync()));
+
+                await RunOnUIThreadAsync(() =>
+                {
+                    createdMainWindow!.Closed += (_, _) => DisposeTrackedScopes();
+                    splashWindow.Close();
+                });
+                return;
+            }
+            catch (Exception ex)
+            {
+                LogCrash("App.LaunchWithSplashAsync", ex, flushSynchronously: true);
+
+                if (createdMainWindow != null)
+                {
+                    var windowToClose = createdMainWindow;
+                    try
+                    {
+                        await RunOnUIThreadAsync(() =>
+                        {
+                            if (ReferenceEquals(_window, windowToClose))
+                            {
+                                _window = null;
+                            }
+                            windowToClose.Close();
+                        });
+                    }
+                    catch { }
+                }
+
+                bool retry = await splashWindow.ShowErrorAndAwaitRetryAsync(ex.Message);
                 if (!retry)
                 {
-                    splashWindow.Close();
-                    Exit();
+                    await RunOnUIThreadAsync(() =>
+                    {
+                        splashWindow.Close();
+                        Exit();
+                    });
                     return;
                 }
             }
-
-            // 3. Create MainWindow (Opacity=0), initialize Theme, pre-navigate ShellPage
-            var mainWindow = new MainWindow();
-            _window = mainWindow;
-            mainWindow.Closed += (_, _) => DisposeTrackedScopes();
-
-            var themeService = Services.GetRequiredService<IThemeService>();
-            themeService.Initialize(mainWindow);
-
-            mainWindow.NavigateToShellAndPrepareReveal();
-            mainWindow.Activate();
-
-            // Allow ShellPage visual tree to settle before cross-fading
-            await Task.Yield();
-
-            // 4. Concurrent 180ms cross-fade: MainWindow 0->1 while SplashWindow fades out & scales 1.0->1.03
-            await Task.WhenAll(
-                mainWindow.RevealMainWindowAsync(),
-                splashWindow.PlayExitTransitionAsync());
-
-            splashWindow.Close();
         }
-        catch (Exception ex)
+    }
+
+    private Task RunOnUIThreadAsync(Action action)
+    {
+        if (UIDispatcherQueue.HasThreadAccess)
         {
-            LogCrash("App.LaunchWithSplashAsync", ex, flushSynchronously: true);
-            bool retry = await splashWindow.ShowErrorAndAwaitRetryAsync(ex.Message);
-            if (retry)
-            {
-                await LaunchWithSplashAsync(splashWindow);
-            }
-            else
-            {
-                splashWindow.Close();
-                Exit();
-            }
+            action();
+            return Task.CompletedTask;
         }
+
+        var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (!UIDispatcherQueue.TryEnqueue(() =>
+        {
+            try
+            {
+                action();
+                tcs.SetResult();
+            }
+            catch (Exception ex)
+            {
+                tcs.SetException(ex);
+            }
+        }))
+        {
+            tcs.SetException(new InvalidOperationException("Failed to enqueue work onto the UI thread."));
+        }
+        return tcs.Task;
+    }
+
+    private Task RunOnUIThreadAsync(Func<Task> asyncAction)
+    {
+        if (UIDispatcherQueue.HasThreadAccess)
+        {
+            return asyncAction();
+        }
+
+        var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (!UIDispatcherQueue.TryEnqueue(async () =>
+        {
+            try
+            {
+                await asyncAction();
+                tcs.SetResult();
+            }
+            catch (Exception ex)
+            {
+                tcs.SetException(ex);
+            }
+        }))
+        {
+            tcs.SetException(new InvalidOperationException("Failed to enqueue work onto the UI thread."));
+        }
+        return tcs.Task;
     }
 
     private static void AddIsolatedScopedViewModel<TViewModel>(IServiceCollection services)
@@ -293,7 +386,8 @@ public partial class App : Microsoft.UI.Xaml.Application
                 try { scope.Dispose(); } catch { }
             }
         }
-        try { _host?.Dispose(); } catch { }
+        var host = Interlocked.Exchange(ref _host, null);
+        try { host?.Dispose(); } catch { }
     }
 
     private static readonly System.Threading.Channels.Channel<string> CrashLogChannel =
