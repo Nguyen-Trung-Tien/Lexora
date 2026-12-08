@@ -75,3 +75,20 @@ When presenting a `ContentDialog`:
 
 - All live search inputs (e.g., in `VocabularyPage` and `GrammarPage`) must use a 250ms debounce mechanism (via `DispatcherTimer` or Rx throttle) coupled with a `CancellationTokenSource`.
 - Rapid keystrokes must cancel previous running queries to prevent UI stutter and database contention.
+
+---
+
+## 5. Lexora v2.0 UI Invariants (Theme A, 0-Emoji, 5 States, 3 Breakpoints)
+
+1. **Theme A (Deep Slate Mica + Academic Cobalt)**:
+   - Use `{ThemeResource ...}` tokens defined in `Themes/DesignSystem.xaml` (see [`docs/05-design-system-ui-spec.md`](../../docs/05-design-system-ui-spec.md)).
+   - Apply `Typography.NumeralAlignment="Tabular"` (`tabular-nums`) to all SRS counters, streaks, timers, and KPI cards.
+2. **Zero-Emoji Policy**:
+   - **0 Unicode emojis** in XAML, C#, or `LocalizationService.*.cs`. Use `FontIcon` (`Segoe Fluent Icons`) or `SymbolIcon` exclusively.
+3. **5 Mandatory UI States**:
+   - Every Hub and async view MUST implement: `Loading` (`ShimmerSkeletonControl`), `Empty` (`EmptyStateControl`), `Error` (`InfoBar` with `AppError.Code` + Retry), `Partial/Degraded`, and `Ready`.
+4. **3 Window Breakpoints & Virtualization**:
+   - Support `Compact (< 900 DIP)`, `Medium (900–1279 DIP)`, and `Expanded (>= 1280 DIP)` via `VisualStateManager` / `AdaptiveTrigger`.
+   - Any list or collection $> 50$ items MUST use UI Virtualization (`ListView` or virtualized `ItemsRepeater`).
+5. **Explicit Page Lifecycle & Leak Prevention**:
+   - Use explicit `IScopedPage` contracts rather than reflection (`GetProperty("ViewModel")`), disable `NavigationCacheMode` on heavy Hubs, and unsubscribe all singleton events in `Unloaded`.

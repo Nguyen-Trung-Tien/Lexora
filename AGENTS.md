@@ -345,13 +345,11 @@ Lexora/
 │   ├── README.md                             # Release notes guidelines & authoring rules
 │   ├── template.md                           # Standard release note markdown template
 │   └── v1.9.0.md                             # Current release notes log (v1.9.0, v1.8.0, v1.7.0, ...)
-├── docs/                                     # Architecture, specs & documentation hub
-│   ├── adr/                                  # Architecture Decision Records (ADRs)
-│   ├── architecture.md                       # System architecture & Clean Architecture layout
-│   ├── api_and_services.md                   # Application services and DTO contracts
-│   ├── database_schema.md                    # SQLite schema, tables & indexes
-│   ├── spaced_repetition.md                  # SM-2 & FSRS algorithm specifications
-│   └── testing_and_qa.md                     # Automated test suites guide
+├── docs/                                     # Architecture, v2.0 specs (00–07) & documentation hub
+│   ├── adr/                                  # Architecture Decision Records (ADR-0001..0007)
+│   ├── 00-overview.md .. 07-roadmap-and-quality-gates.md # Lexora v2.0 Docs-First suite
+│   ├── 05-design-system-ui-spec.md           # Locked Theme A (Deep Slate Mica + Academic Cobalt)
+│   └── 06-page-by-page-blueprint.md          # 6-Hub navigation, 3 breakpoints & 5 UI states
 ├── roadmap/                                  # Strategic roadmap & backlog tracking
 │   ├── milestones.md                         # Milestone definitions, releases & exit criteria
 │   └── backlog.md                            # Categorized backlog & acceptance criteria

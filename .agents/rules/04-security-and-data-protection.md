@@ -62,3 +62,16 @@ When restoring a database backup:
    - Validate UTF-8 encoding; reject corrupted byte streams.
 3. **Transaction Isolation**:
    - Execute batch inserts in a single transaction using `IUnitOfWork.SaveChangesAsync()`. If any entity validation fails, roll back the entire batch to preserve referential integrity.
+
+---
+
+## 4. Lexora v2.0 Migration, Supply-Chain & Error Boundaries
+
+1. **WAL-Safe Pre-Migration Backup**:
+   - Never rely on raw `File.Copy` on an open WAL database. Always execute `PRAGMA wal_checkpoint(TRUNCATE);` followed by `SqliteConnection.BackupDatabase(...)` before running `VersionedSqliteMigrator` schema upgrades.
+2. **Central Package Management & `NuGetAudit`**:
+   - Manage all NuGet versions in `Directory.Packages.props`.
+   - Enforce `NuGetAuditMode=all` and `NuGetAuditLevel=moderate` (fail build on `NU1902;NU1903;NU1904`) in `Directory.Build.props`.
+3. **`Result<T, AppError>` & `CancellationToken`**:
+   - New v2.0 boundaries return `Result<T, AppError>` with `ERROR_CODES` mapped to `vi-VN` $\leftrightarrow$ `en-US` in `LocalizationService`.
+   - Every async I/O, DB, Audio, Import/Export, and Update method MUST accept and honor `CancellationToken`.

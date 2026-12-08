@@ -15,7 +15,7 @@ All code in `Lexora.slnx` must build cleanly with:
 
 ```text
 tests/
-├── Lexora.Tests.Unit/          # 540 Unit Tests
+├── Lexora.Tests.Unit/          # 570 Unit Tests
 │   ├── AdaptiveQuizServiceTests.cs
 │   ├── ConversationPhraseServiceTests.cs
 │   ├── ExportImportServiceTests.cs
@@ -53,7 +53,7 @@ tests/
 ### 2.1. Unit Test Rules (`Lexora.Tests.Unit`)
 - Must run completely in-memory without accessing the local disk, network, or live SQLite files.
 - Verify purely mathematical models (SM-2 & FSRS calculations, Ease Factor bounds, rating impacts), DTO transformations, boundary security filters, and business rules.
-- Fast execution target: All 540 unit tests must execute in **< 10 seconds**.
+- Fast execution target: All 570 unit tests must execute in **< 10 seconds**.
 
 ### 2.2. Integration Test Rules (`Lexora.Tests.Integration`)
 - Test repositories, EF Core entity mappings, foreign key cascades, and database transactions.
@@ -97,4 +97,5 @@ dotnet build Lexora.slnx
 dotnet test Lexora.slnx
 ```
 
-Both commands must complete with **Exit Code 0** before any code is marked done or committed.
+Both commands must complete with **Exit Code 0** (647 / 647 tests passing) before any code is marked done or committed.
+For Docs-First phases (e.g., Phase 0), verify zero unrequested changes under `src/` and `tests/`, intact relative links in `docs/`, and an untouched 647/647 test baseline.
