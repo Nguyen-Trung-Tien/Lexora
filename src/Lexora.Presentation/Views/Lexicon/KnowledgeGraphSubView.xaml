@@ -44,12 +44,37 @@
         <!-- LEFT: Search + CEFR Filter + Virtualized Concepts -->
         <Border Grid.Column="0" Style="{StaticResource LexoraCardStyle}" Padding="14">
             <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
-                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
                     <TextBox x:Name="SearchBox"
                              Grid.Column="0"
                              PlaceholderText="{x:Bind Loc.GetString('KG_SearchPlaceholder')}"
                              TextChanged="SearchBox_TextChanged" />
-                    <Button Grid.Column="1" Click="Refresh_Click" Style="{StaticResource LexoraStandardButtonStyle}">
+                    <Button Grid.Column="1"
+                            Click="SmartImport_Click"
+                            Style="{StaticResource LexoraStandardButtonStyle}"
+                            ToolTipService.ToolTip="{x:Bind Loc.GetString('Vocab_SmartImport')}">
+                        <FontIcon Glyph="&#xE8B5;" FontSize="13" />
+                    </Button>
+                    <DropDownButton Grid.Column="2"
+                                    Style="{StaticResource LexoraStandardButtonStyle}"
+                                    ToolTipService.ToolTip="{x:Bind Loc.GetString('Vocab_Export')}">
+                        <FontIcon Glyph="&#xEDE1;" FontSize="13" />
+                        <DropDownButton.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedRight" helpers:ThemeSyncHelper.SyncTheme="True">
+                                <MenuFlyoutItem Text="{x:Bind Loc.GetString('Grammar_ExportJson')}" Click="ExportJson_Click">
+                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8A5;" /></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem Text="{x:Bind Loc.GetString('Grammar_ExportCsv')}" Click="ExportCsv_Click">
+                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8A5;" /></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem Text="{x:Bind Loc.GetString('KnowledgeGraph_ExportMarkdown')}" Click="ExportMarkdown_Click">
+                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8A5;" /></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                            </MenuFlyout>
+                        </DropDownButton.Flyout>
+                    </DropDownButton>
+                    <Button Grid.Column="3" Click="Refresh_Click" Style="{StaticResource LexoraStandardButtonStyle}"
+                            ToolTipService.ToolTip="{x:Bind Loc.GetString('Action_Refresh')}">
                         <FontIcon Glyph="&#xE72C;" FontSize="13" />
                     </Button>
                 </Grid>

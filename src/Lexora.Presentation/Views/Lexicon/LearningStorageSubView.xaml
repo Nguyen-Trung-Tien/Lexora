@@ -9,8 +9,14 @@
     xmlns:ui="using:Lexora.Presentation.Controls.Ui"
     xmlns:helpers="using:Lexora.Presentation.Helpers"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    KeyboardAcceleratorPlacementMode="Hidden"
     UseLayoutRounding="True"
     mc:Ignorable="d">
+
+    <UserControl.KeyboardAccelerators>
+        <KeyboardAccelerator Key="Delete" Invoked="DeleteItemAccelerator_Invoked" />
+        <KeyboardAccelerator Key="F5" Invoked="RefreshAccelerator_Invoked" />
+    </UserControl.KeyboardAccelerators>
 
     <Grid ColumnSpacing="16" Padding="20,16">
         <VisualStateManager.VisualStateGroups>
@@ -43,13 +49,21 @@
 
         <!-- LEFT: Search + Filter + Virtualized Storage List -->
         <Border x:Name="MasterPane" Grid.Column="0" Style="{StaticResource LexoraCardStyle}" Padding="14">
-            <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
-                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+            <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="10">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
                     <TextBox x:Name="SearchBox"
                              Grid.Column="0"
                              PlaceholderText="{x:Bind Loc.GetString('Storage_SearchPlaceholder')}"
                              TextChanged="SearchBox_TextChanged" />
-                    <Button Grid.Column="1" Click="Refresh_Click" Style="{StaticResource LexoraStandardButtonStyle}">
+                    <ToggleButton x:Name="SelectModeToggle"
+                                  Grid.Column="1"
+                                  Click="SelectModeToggle_Click"
+                                  Padding="8,6"
+                                  ToolTipService.ToolTip="{x:Bind Loc.GetString('Action_SelectMultiple')}">
+                        <FontIcon Glyph="&#xE762;" FontSize="13" />
+                    </ToggleButton>
+                    <Button Grid.Column="2" Click="Refresh_Click" Style="{StaticResource LexoraStandardButtonStyle}"
+                            ToolTipService.ToolTip="{x:Bind Loc.GetString('Action_Refresh')}">
                         <FontIcon Glyph="&#xE72C;" FontSize="13" />
                     </Button>
                 </Grid>
@@ -85,11 +99,46 @@
                     </StackPanel>
                 </ScrollViewer>
 
+                <!-- Contextual Action Bar (Selection Mode) -->
+                <Border x:Name="SelectionActionBar"
+                        Grid.Row="3"
+                        Style="{StaticResource LexoraSubtleCardStyle}"
+                        Padding="10,8"
+                        Visibility="Collapsed">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <TextBlock x:Name="SelectedCountText"
+                                   Grid.Column="0"
+                                   Style="{StaticResource LexoraTabularTextStyle}"
+                                   FontWeight="SemiBold"
+                                   FontSize="12"
+                                   VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                            <Button Click="SelectAll_Click" Style="{StaticResource LexoraCompactButtonStyle}">
+                                <TextBlock Text="{x:Bind Loc.GetString('Action_SelectAll')}" FontSize="11.5" />
+                            </Button>
+                            <Button Click="ClearSelection_Click" Style="{StaticResource LexoraCompactButtonStyle}">
+                                <TextBlock Text="{x:Bind Loc.GetString('Action_ClearSelection')}" FontSize="11.5" />
+                            </Button>
+                            <Button x:Name="BulkDeleteButton"
+                                    Click="BulkDelete_Click"
+                                    Style="{StaticResource LexoraDangerButtonStyle}"
+                                    Padding="8,4"
+                                    IsEnabled="False">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <FontIcon Glyph="&#xE74D;" FontSize="11.5" />
+                                    <TextBlock Text="{x:Bind Loc.GetString('Action_DeleteSelected')}" FontSize="11.5" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
                 <shared:VirtualizedCollectionView
                     x:Name="StorageCollectionView"
-                    Grid.Row="3"
+                    Grid.Row="4"
                     ItemsSource="{x:Bind ViewModel.StorageItems, Mode=OneWay}"
                     SelectedItem="{x:Bind ViewModel.SelectedItem, Mode=TwoWay}"
+                    SelectionChanged="StorageCollectionView_SelectionChanged"
                     EmptyIconGlyph="&#xE728;"
                     EmptyTitle="{x:Bind Loc.GetString('Storage_EmptyTitle')}"
                     EmptyDescription="{x:Bind Loc.GetString('Storage_EmptyDesc')}"

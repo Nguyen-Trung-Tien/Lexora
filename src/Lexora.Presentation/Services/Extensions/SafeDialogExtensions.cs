@@ -80,7 +80,7 @@ public static class SafeDialogExtensions
                 }
 
                 // Always prioritize the top-level main window root over temporary/closing popup roots
-                var stableRoot = App.Current?.MainWindow?.Content?.XamlRoot ?? preferredRoot ?? dialog.XamlRoot;
+                var stableRoot = Helpers.DialogHelper.ResolveXamlRoot(preferredRoot) ?? dialog.XamlRoot;
                 if (stableRoot != null)
                 {
                     dialog.XamlRoot = stableRoot;
@@ -93,19 +93,8 @@ public static class SafeDialogExtensions
                     return ContentDialogResult.None;
                 }
 
-                // Automatically synchronize dialog RequestedTheme with active visual theme (Light / Dark)
-                if (dialog.RequestedTheme == ElementTheme.Default)
-                {
-                    var themeService = App.Current?.Services?.GetService<IThemeService>();
-                    if (themeService != null && themeService.CurrentTheme != ElementTheme.Default)
-                    {
-                        dialog.RequestedTheme = themeService.CurrentTheme;
-                    }
-                    else if ((preferredRoot?.Content ?? App.Current?.MainWindow?.Content) is FrameworkElement fe && fe.ActualTheme != ElementTheme.Default)
-                    {
-                        dialog.RequestedTheme = fe.ActualTheme;
-                    }
-                }
+                // Always synchronize dialog RequestedTheme with the concrete active theme (Light / Dark)
+                Helpers.DialogHelper.PrepareDialog(dialog, stableRoot);
 
                 // Guarantee absolute centering within the window/XamlRoot
                 dialog.HorizontalAlignment = HorizontalAlignment.Center;

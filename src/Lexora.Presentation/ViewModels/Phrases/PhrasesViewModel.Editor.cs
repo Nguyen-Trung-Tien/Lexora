@@ -149,6 +149,47 @@ public partial class PhrasesViewModel
         }
     }
 
+    public async Task<int> DeleteSelectedPhrasesAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken = default)
+    {
+        var idList = ids.Where(id => id != Guid.Empty).Distinct().ToList();
+        if (idList.Count == 0 || IsSubmitting) return 0;
+
+        IsSubmitting = true;
+        int deletedCount = 0;
+        try
+        {
+            StopAudio();
+            foreach (var id in idList)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                await phraseService.DeleteAsync(id);
+                _allFilteredPhrases.RemoveAll(p => p.Id == id);
+                var existing = Phrases.FirstOrDefault(p => p.Id == id);
+                if (existing != null) Phrases.Remove(existing);
+                deletedCount++;
+            }
+
+            if (SelectedPhrase != null && idList.Contains(SelectedPhrase.Id))
+            {
+                SelectedPhrase = Phrases.FirstOrDefault();
+            }
+
+            RefreshCurrentPageSlice();
+            UpdateSummaryCounters();
+            SetStatus(localizationService.GetString("Phrases_DeleteSuccess"), isError: false);
+            return deletedCount;
+        }
+        catch (Exception ex)
+        {
+            SetStatus($"{localizationService.GetString("Phrases_ErrorDelete")}: {ex.Message}", isError: true);
+            return deletedCount;
+        }
+        finally
+        {
+            IsSubmitting = false;
+        }
+    }
+
     [RelayCommand]
     public void CopyText(string? text)
     {

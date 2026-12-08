@@ -195,4 +195,35 @@ public class LocalizationServiceTests
         _loc.SetLanguage("en-US");
         _loc.GetString(key).Should().Be(expectedEn);
     }
+
+    [Theory]
+    [InlineData("Hub_CommandCenter")]
+    [InlineData("Hub_Lexicon")]
+    [InlineData("Hub_Review")]
+    [InlineData("Hub_Practice")]
+    [InlineData("Hub_Grammar")]
+    [InlineData("Hub_RoadmapSystem")]
+    [InlineData("Hub_Settings")]
+    [InlineData("Shared_Confirm")]
+    [InlineData("Shared_Cancel")]
+    [InlineData("Shared_FilteredEmptyTitle")]
+    [InlineData("Palette_Category_Navigation")]
+    [InlineData("TitleBar_CommandPaletteHint")]
+    [InlineData("Progress_Completed")]
+    [InlineData("Progress_Cancelled")]
+    [InlineData("Progress_Failed")]
+    [InlineData("Phrases_Subtitle")]
+    [InlineData("Topics_WordUnitShort")]
+    public void RestoredHubAndSharedKeys_MustResolveInBothLocales(string key)
+    {
+        _loc.SetLanguage("vi-VN");
+        var viValue = _loc.GetString(key);
+        viValue.Should().NotBeNullOrWhiteSpace();
+        viValue.Should().NotBe(key);
+
+        _loc.SetLanguage("en-US");
+        var enValue = _loc.GetString(key);
+        enValue.Should().NotBeNullOrWhiteSpace();
+        enValue.Should().NotBe(key);
+    }
 }

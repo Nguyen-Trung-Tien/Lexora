@@ -82,25 +82,25 @@ public class ThemeService : IThemeService
         // Update all live theme brushes so DataTemplates, converters, and cached views repaint immediately
         ThemeResourceHelper.RefreshLiveBrushes();
 
+        var resolvedPopupTheme = theme == ElementTheme.Default
+            ? Helpers.DialogHelper.ResolveActualTheme(_window?.Content?.XamlRoot)
+            : theme;
+
         // Dynamically propagate theme change to any currently open modal ContentDialog
         if (SafeDialogExtensions.CurrentlyActiveDialog is { } activeDialog)
         {
-            activeDialog.RequestedTheme = theme;
+            activeDialog.RequestedTheme = resolvedPopupTheme;
         }
 
         // Propagate theme change to any open Popups (MenuFlyout, TeachingTip, ComboBox dropdown, etc.)
         if (_window?.Content?.XamlRoot is { } xamlRoot)
         {
-            var popupTheme = theme == ElementTheme.Default && _window.Content is FrameworkElement rootFe && rootFe.ActualTheme != ElementTheme.Default
-                ? rootFe.ActualTheme
-                : theme;
-
             foreach (var popup in VisualTreeHelper.GetOpenPopupsForXamlRoot(xamlRoot))
             {
-                popup.RequestedTheme = popupTheme;
+                popup.RequestedTheme = resolvedPopupTheme;
                 if (popup.Child is FrameworkElement child)
                 {
-                    child.RequestedTheme = popupTheme;
+                    child.RequestedTheme = resolvedPopupTheme;
                 }
             }
         }

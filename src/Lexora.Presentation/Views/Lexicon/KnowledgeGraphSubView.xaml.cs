@@ -1,11 +1,19 @@
+using System.IO;
 using Lexora.Application.DTOs;
+using Lexora.Application.DTOs.Common;
+using Lexora.Application.Interfaces.Security;
+using Lexora.Domain.Common;
 using Lexora.Domain.Enums;
 using Lexora.Presentation.Controls.Shared;
+using Lexora.Presentation.Helpers;
 using Lexora.Presentation.Services;
 using Lexora.Presentation.ViewModels;
+using Lexora.Presentation.Views.KnowledgeGraph;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Windows.Storage.Pickers;
+using WinRT.Interop;
 
 namespace Lexora.Presentation.Views.Lexicon;
 
@@ -202,7 +210,107 @@ public sealed partial class KnowledgeGraphSubView : UserControl
             }
 
             var flyout = new Flyout { Content = panel };
+            ThemeSyncHelper.SetSyncTheme(flyout, true);
             flyout.ShowAt(anchor);
+        }
+    }
+
+    private async void SmartImport_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var xamlRoot = DialogHelper.ResolveXamlRoot(XamlRoot) ?? XamlRoot;
+            var dialog = new KnowledgeGraphImportDialog();
+            await DialogHelper.ShowDialogAsync(dialog, xamlRoot);
+            if (dialog.WasCommitted)
+            {
+                await ViewModel.LoadCatalogPageAsync(ViewModel.CurrentPage);
+                if (ViewModel.CurrentCenterWordId.HasValue)
+                {
+                    await ViewModel.LoadGraphAsync(ViewModel.CurrentCenterWordId.Value, addToHistory: false);
+                }
+                SyncCollectionState();
+            }
+        }
+        catch (Exception ex)
+        {
+            App.Current.Services.GetService<IToastNotificationService>()?.ShowError(ex.Message);
+        }
+    }
+
+    private async void ExportJson_Click(object sender, RoutedEventArgs e) => await ExportGraphAsync("json", ".json");
+    private async void ExportCsv_Click(object sender, RoutedEventArgs e) => await ExportGraphAsync("csv", ".csv");
+    private async void ExportMarkdown_Click(object sender, RoutedEventArgs e) => await ExportGraphAsync("md", ".md");
+
+    private async Task ExportGraphAsync(string format, string extension)
+    {
+        var toast = App.Current.Services.GetService<IToastNotificationService>();
+        try
+        {
+            var picker = new FileSavePicker
+            {
+                SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
+                SuggestedFileName = $"Lexora_SemanticGraph_{DateTime.Now:yyyyMMdd}"
+            };
+            picker.FileTypeChoices.Add($"Knowledge Graph Export ({extension})", [extension]);
+
+            if (App.Current.MainWindow != null)
+            {
+                InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(App.Current.MainWindow));
+            }
+
+            var file = await picker.PickSaveFileAsync();
+            if (file == null) return;
+
+            var guard = App.Current.Services.GetService<IFileSystemGuard>();
+            var dir = Path.GetDirectoryName(file.Path);
+            if (guard != null && !string.IsNullOrWhiteSpace(dir))
+            {
+                var dirCheck = guard.ValidateDirectoryWriteAccess(dir);
+                if (dirCheck.IsFailure)
+                {
+                    var errLocalizer = App.Current.Services.GetService<IErrorMessageLocalizer>();
+                    toast?.ShowError(errLocalizer?.GetLocalizedMessage(dirCheck.Error) ?? dirCheck.Error.Detail ?? dirCheck.Error.Code);
+                    return;
+                }
+            }
+
+            var coordinator = App.Current.Services.GetService<IBackgroundTaskCoordinator>();
+            async Task<Result<string, AppError>> RunExportAsync(IProgress<BackgroundTaskProgress>? taskProgress, CancellationToken ct)
+            {
+                taskProgress?.Report(new BackgroundTaskProgress(Guid.Empty, Loc.GetString("Vocab_Export"), BackgroundTaskState.Running, 30));
+                var content = await ViewModel.ExportAsync(format);
+                await File.WriteAllTextAsync(file.Path, content, ct);
+                taskProgress?.Report(new BackgroundTaskProgress(Guid.Empty, Loc.GetString("Vocab_Export"), BackgroundTaskState.Running, 100));
+                return Result<string, AppError>.Success(file.Path);
+            }
+
+            if (coordinator != null)
+            {
+                var result = await coordinator.RunTrackedAsync(Loc.GetString("Vocab_Export"), RunExportAsync);
+                if (result.IsSuccess)
+                {
+                    toast?.ShowSuccess(Loc.GetString("Msg_ExportSuccess"));
+                }
+                else if (result.Error.Code != ErrorCodes.InternalTaskCancelled)
+                {
+                    var errLocalizer = App.Current.Services.GetService<IErrorMessageLocalizer>();
+                    toast?.ShowError(errLocalizer?.GetLocalizedMessage(result.Error) ?? result.Error.Detail ?? result.Error.Code);
+                }
+            }
+            else
+            {
+                await RunExportAsync(null, CancellationToken.None);
+                toast?.ShowSuccess(Loc.GetString("Msg_ExportSuccess"));
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Cancelled
+        }
+        catch (Exception ex)
+        {
+            toast?.ShowError(ex.Message);
         }
     }
 }

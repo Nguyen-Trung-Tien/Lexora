@@ -25,14 +25,19 @@
                             <FontIcon Glyph="&#xE82D;" />
                         </SelectorBarItem.Icon>
                     </SelectorBarItem>
-                    <SelectorBarItem x:Name="TabStorage" Tag="LearningStorage" Text="{x:Bind Loc.GetString('Lexicon_TabStorage')}">
+                    <SelectorBarItem x:Name="TabTopics" Tag="Topics" Text="{x:Bind Loc.GetString('Lexicon_TabTopics')}">
                         <SelectorBarItem.Icon>
-                            <FontIcon Glyph="&#xE728;" />
+                            <FontIcon Glyph="&#xE8EC;" />
                         </SelectorBarItem.Icon>
                     </SelectorBarItem>
                     <SelectorBarItem x:Name="TabHomophones" Tag="Homophones" Text="{x:Bind Loc.GetString('Lexicon_TabHomophones')}">
                         <SelectorBarItem.Icon>
                             <FontIcon Glyph="&#xE768;" />
+                        </SelectorBarItem.Icon>
+                    </SelectorBarItem>
+                    <SelectorBarItem x:Name="TabStorage" Tag="LearningStorage" Text="{x:Bind Loc.GetString('Lexicon_TabStorage')}">
+                        <SelectorBarItem.Icon>
+                            <FontIcon Glyph="&#xE728;" />
                         </SelectorBarItem.Icon>
                     </SelectorBarItem>
                     <SelectorBarItem x:Name="TabKnowledgeGraph" Tag="KnowledgeGraph" Text="{x:Bind Loc.GetString('Lexicon_TabKnowledgeGraph')}">

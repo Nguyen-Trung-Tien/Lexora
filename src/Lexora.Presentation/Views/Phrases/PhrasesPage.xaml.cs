@@ -130,6 +130,20 @@ public sealed partial class PhrasesPage : Page, ILocalizableView, IThemeAwareVie
 
     private void OnPhraseListSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        if (_isSelectionMode)
+        {
+            foreach (var added in e.AddedItems.OfType<ConversationPhraseDto>())
+            {
+                _selectedPhraseIds.Add(added.Id);
+            }
+            foreach (var removed in e.RemovedItems.OfType<ConversationPhraseDto>())
+            {
+                _selectedPhraseIds.Remove(removed.Id);
+            }
+            UpdatePhraseSelectionSummary();
+            return;
+        }
+
         if (ViewModel.SelectedPhrase is null || MasterListView.SelectedItem is null)
         {
             return;
@@ -205,25 +219,101 @@ public sealed partial class PhrasesPage : Page, ILocalizableView, IThemeAwareVie
         _isOpeningDialog = true;
         try
         {
-            var confirm = new ContentDialog
-            {
-                Title = Loc.GetString("Phrases_DeleteConfirmTitle"),
-                Content = string.Format(Loc.GetString("Phrases_DeleteConfirmMsg"), phrase.PromptSentence),
-                PrimaryButtonText = Loc.GetString("Action_Delete"),
-                CloseButtonText = Loc.GetString("Action_Cancel"),
-                DefaultButton = ContentDialogButton.Close
-            };
+            var confirmService = App.Current.Services.GetRequiredService<Controls.Shared.IConfirmDialogService>();
+            var xamlRoot = Helpers.DialogHelper.ResolveXamlRoot(this.XamlRoot) ?? this.XamlRoot;
+            bool confirmed = await confirmService.ShowConfirmAsync(
+                xamlRoot,
+                Loc.GetString("Phrases_DeleteConfirmTitle"),
+                string.Format(Loc.GetString("Phrases_DeleteConfirmMsg"), phrase.PromptSentence),
+                Loc.GetString("Action_Delete"),
+                Loc.GetString("Action_Cancel"),
+                isDanger: true);
 
-            var result = await confirm.ShowAsyncSafe(this.XamlRoot);
-            if (result == ContentDialogResult.Primary)
+            if (confirmed)
             {
-                await Task.Yield();
                 await ViewModel.DeletePhraseAsync(phrase);
             }
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"[PhrasesPage] OnDeleteSelectedClick error: {ex.Message}");
+        }
+        finally
+        {
+            _isOpeningDialog = false;
+        }
+    }
+
+    private readonly HashSet<Guid> _selectedPhraseIds = new();
+    private bool _isSelectionMode;
+
+    private void OnSelectModeToggleClick(object sender, RoutedEventArgs e)
+    {
+        _isSelectionMode = SelectModeToggle.IsChecked == true;
+        MasterListView.SelectionMode = _isSelectionMode ? ListViewSelectionMode.Multiple : ListViewSelectionMode.Single;
+        SelectionActionBar.Visibility = _isSelectionMode ? Visibility.Visible : Visibility.Collapsed;
+        if (!_isSelectionMode)
+        {
+            _selectedPhraseIds.Clear();
+        }
+        UpdatePhraseSelectionSummary();
+    }
+
+    private void OnSelectAllClick(object sender, RoutedEventArgs e)
+    {
+        _selectedPhraseIds.Clear();
+        foreach (var p in ViewModel.Phrases)
+        {
+            _selectedPhraseIds.Add(p.Id);
+        }
+        MasterListView.SelectAll();
+        UpdatePhraseSelectionSummary();
+    }
+
+    private void OnClearSelectionClick(object sender, RoutedEventArgs e)
+    {
+        _selectedPhraseIds.Clear();
+        MasterListView.SelectedItems.Clear();
+        UpdatePhraseSelectionSummary();
+    }
+
+    private void UpdatePhraseSelectionSummary()
+    {
+        int count = _selectedPhraseIds.Count;
+        SelectedCountText.Text = string.Format(Loc.GetString("Selection_SelectedCount"), count);
+        BulkDeleteButton.IsEnabled = count > 0;
+    }
+
+    private async void OnBulkDeleteClick(object sender, RoutedEventArgs e)
+    {
+        if (_selectedPhraseIds.Count == 0 || ViewModel.IsSubmitting || _isOpeningDialog) return;
+        _isOpeningDialog = true;
+        try
+        {
+            var ids = _selectedPhraseIds.ToList();
+            var confirmService = App.Current.Services.GetRequiredService<Controls.Shared.IConfirmDialogService>();
+            var xamlRoot = Helpers.DialogHelper.ResolveXamlRoot(this.XamlRoot) ?? this.XamlRoot;
+            bool confirmed = await confirmService.ShowConfirmAsync(
+                xamlRoot,
+                Loc.GetString("Action_DeleteSelected"),
+                string.Format(Loc.GetString("Phrases_BulkDeleteConfirmMessage"), ids.Count),
+                Loc.GetString("Action_Delete"),
+                Loc.GetString("Action_Cancel"),
+                isDanger: true);
+
+            if (!confirmed) return;
+
+            await ViewModel.DeleteSelectedPhrasesAsync(ids);
+            _selectedPhraseIds.Clear();
+            SelectModeToggle.IsChecked = false;
+            _isSelectionMode = false;
+            MasterListView.SelectionMode = ListViewSelectionMode.Single;
+            SelectionActionBar.Visibility = Visibility.Collapsed;
+            UpdatePhraseSelectionSummary();
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[PhrasesPage] OnBulkDeleteClick error: {ex.Message}");
         }
         finally
         {

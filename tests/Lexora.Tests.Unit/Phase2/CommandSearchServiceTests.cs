@@ -64,4 +64,26 @@ public class CommandSearchServiceTests
         result.IsFailure.Should().BeTrue();
         result.Error.Code.Should().Be(ErrorCodes.InternalTaskCancelled);
     }
+
+    [Theory]
+    [InlineData("topic", "Hub_Lexicon_Topics")]
+    [InlineData("homophone", "Hub_Lexicon_Homophones")]
+    [InlineData("phrase", "Hub_Grammar_Phrases")]
+    [InlineData("mnemonic", "Hub_Grammar_MemoryTips")]
+    [InlineData("help", "Hub_Help")]
+    public async Task SearchAsync_ContainsRestoredHubNavigationRoutes(string query, string expectedRoute)
+    {
+        _vocabRepo.Setup(r => r.SearchAsync(query, null, null, null, null, null, 0, It.IsAny<int>(), null, true, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<Word>());
+        _grammarRepo.Setup(r => r.GetFilteredPagedAsync(0, It.IsAny<int>(), null, null, null, query, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<GrammarRule>());
+        _phraseRepo.Setup(r => r.GetFilteredAsync(null, null, null, query, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<ConversationPhrase>());
+
+        var sut = CreateSut();
+        var result = await sut.SearchAsync(query, maxResults: 20);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Select(x => x.RouteOrActionId).Should().Contain(expectedRoute);
+    }
 }

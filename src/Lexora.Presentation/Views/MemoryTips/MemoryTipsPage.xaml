@@ -78,6 +78,17 @@
                         </StackPanel>
                     </Button>
 
+                    <!-- Multi-Select Toggle Button -->
+                    <ToggleButton x:Name="SelectModeToggle"
+                                  Click="SelectModeToggle_Click"
+                                  CornerRadius="{ThemeResource ControlCornerRadius}" Padding="10,5"
+                                  ToolTipService.ToolTip="{x:Bind Loc.GetString('Action_SelectMultiple')}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE762;" FontSize="12" />
+                            <TextBlock Text="{x:Bind Loc.GetString('Action_SelectMultiple')}" FontSize="12" />
+                        </StackPanel>
+                    </ToggleButton>
+
                     <!-- Refresh Button -->
                     <Button x:Name="BtnRefresh" Click="BtnRefresh_Click"
                             Width="32" Height="32" Padding="0" CornerRadius="{ThemeResource ControlCornerRadius}"
@@ -263,11 +274,45 @@
                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                         BorderThickness="1"
                         Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
-                    <Grid RowDefinitions="*,Auto">
-                        
+                    <Grid RowDefinitions="Auto,*,Auto">
+                        <!-- Contextual Selection Action Bar -->
+                        <Border x:Name="SelectionActionBar"
+                                Grid.Row="0"
+                                Style="{StaticResource LexoraSubtleCardStyle}"
+                                Padding="10,8"
+                                Margin="12,10,12,0"
+                                Visibility="Collapsed">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                <TextBlock x:Name="SelectedCountText"
+                                           Grid.Column="0"
+                                           Style="{StaticResource LexoraTabularTextStyle}"
+                                           FontWeight="SemiBold"
+                                           FontSize="12"
+                                           VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                                    <Button Click="SelectAll_Click" Style="{StaticResource LexoraCompactButtonStyle}">
+                                        <TextBlock Text="{x:Bind Loc.GetString('Action_SelectAll')}" FontSize="11.5" />
+                                    </Button>
+                                    <Button Click="ClearSelection_Click" Style="{StaticResource LexoraCompactButtonStyle}">
+                                        <TextBlock Text="{x:Bind Loc.GetString('Action_ClearSelection')}" FontSize="11.5" />
+                                    </Button>
+                                    <Button x:Name="BulkDeleteButton"
+                                            Click="BulkDelete_Click"
+                                            Style="{StaticResource LexoraDangerButtonStyle}"
+                                            Padding="8,4"
+                                            IsEnabled="False">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <FontIcon Glyph="&#xE74D;" FontSize="11.5" />
+                                            <TextBlock Text="{x:Bind Loc.GetString('Action_DeleteSelected')}" FontSize="11.5" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
                         <!-- List of Memory Tips -->
                         <ListView x:Name="TipsListView"
-                                  Grid.Row="0"
+                                  Grid.Row="1"
                                   Padding="12,10,12,12"
                                   ItemsSource="{x:Bind ViewModel.Tips, Mode=OneWay}"
                                   SelectedItem="{x:Bind ViewModel.SelectedTip, Mode=TwoWay}"
@@ -344,7 +389,7 @@
                                                   Visibility="{x:Bind ViewModel.HasNoTips, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
                         <!-- Compact Pagination Bar in Left Column -->
-                        <Border Grid.Row="1"
+                        <Border Grid.Row="2"
                                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                                 BorderThickness="0,1,0,0"
                                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"

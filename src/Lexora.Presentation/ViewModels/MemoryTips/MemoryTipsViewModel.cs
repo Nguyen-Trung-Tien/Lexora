@@ -178,6 +178,43 @@ public partial class MemoryTipsViewModel(
         }
     }
 
+    public async Task<int> DeleteSelectedTipsAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken = default)
+    {
+        var idList = ids.Where(id => id != Guid.Empty).Distinct().ToList();
+        if (idList.Count == 0 || IsSubmitting) return 0;
+
+        IsSubmitting = true;
+        int deletedCount = 0;
+        try
+        {
+            foreach (var id in idList)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (await _tipService.DeleteAsync(id))
+                {
+                    deletedCount++;
+                    if (SelectedTip?.Id == id)
+                    {
+                        SelectedTip = null;
+                    }
+                }
+            }
+
+            await LoadTipsAsync();
+            ShowStatus(_localizationService.GetString("MemoryTips_DeleteSuccess"), isError: false);
+            return deletedCount;
+        }
+        catch (Exception ex)
+        {
+            ShowStatus(ex.Message, isError: true);
+            return deletedCount;
+        }
+        finally
+        {
+            IsSubmitting = false;
+        }
+    }
+
     public async Task OnTipCreatedOrUpdatedAsync(MemoryTipDto updatedOrNew)
     {
         SelectedTip = updatedOrNew;

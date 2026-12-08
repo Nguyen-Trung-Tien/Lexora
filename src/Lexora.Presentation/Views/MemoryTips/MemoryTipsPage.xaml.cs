@@ -294,12 +294,94 @@ public sealed partial class MemoryTipsPage : Page, ILocalizableView, IThemeAware
     private InfoBarSeverity GetInfoBarSeverity(bool isError) =>
         isError ? InfoBarSeverity.Error : InfoBarSeverity.Success;
 
+    private readonly HashSet<Guid> _selectedTipIds = new();
+    private bool _isSelectionMode;
+
     private void TipsListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        if (_isSelectionMode)
+        {
+            foreach (var added in e.AddedItems.OfType<MemoryTipDto>())
+            {
+                _selectedTipIds.Add(added.Id);
+            }
+            foreach (var removed in e.RemovedItems.OfType<MemoryTipDto>())
+            {
+                _selectedTipIds.Remove(removed.Id);
+            }
+            UpdateTipSelectionSummary();
+            return;
+        }
+
         if (TipsListView.SelectedItem is MemoryTipDto selected)
         {
             ViewModel.SelectedTip = selected;
         }
+    }
+
+    private void SelectModeToggle_Click(object sender, RoutedEventArgs e)
+    {
+        _isSelectionMode = SelectModeToggle.IsChecked == true;
+        TipsListView.SelectionMode = _isSelectionMode ? ListViewSelectionMode.Multiple : ListViewSelectionMode.Single;
+        SelectionActionBar.Visibility = _isSelectionMode ? Visibility.Visible : Visibility.Collapsed;
+        if (!_isSelectionMode)
+        {
+            _selectedTipIds.Clear();
+        }
+        UpdateTipSelectionSummary();
+    }
+
+    private void SelectAll_Click(object sender, RoutedEventArgs e)
+    {
+        _selectedTipIds.Clear();
+        foreach (var tip in ViewModel.Tips)
+        {
+            _selectedTipIds.Add(tip.Id);
+        }
+        TipsListView.SelectAll();
+        UpdateTipSelectionSummary();
+    }
+
+    private void ClearSelection_Click(object sender, RoutedEventArgs e)
+    {
+        _selectedTipIds.Clear();
+        TipsListView.SelectedItems.Clear();
+        UpdateTipSelectionSummary();
+    }
+
+    private void UpdateTipSelectionSummary()
+    {
+        int count = _selectedTipIds.Count;
+        SelectedCountText.Text = string.Format(Loc.GetString("Selection_SelectedCount"), count);
+        BulkDeleteButton.IsEnabled = count > 0;
+    }
+
+    private async void BulkDelete_Click(object sender, RoutedEventArgs e)
+    {
+        if (_selectedTipIds.Count == 0) return;
+        await Helpers.SafeEventHelper.ExecuteSafeAsync(async () =>
+        {
+            var ids = _selectedTipIds.ToList();
+            var confirmService = App.Current.Services.GetRequiredService<Controls.Shared.IConfirmDialogService>();
+            var xamlRoot = Helpers.DialogHelper.ResolveXamlRoot(this.XamlRoot) ?? this.XamlRoot;
+            bool confirmed = await confirmService.ShowConfirmAsync(
+                xamlRoot,
+                Loc.GetString("Action_DeleteSelected"),
+                string.Format(Loc.GetString("MemoryTips_BulkDeleteConfirmMessage"), ids.Count),
+                Loc.GetString("Action_Delete"),
+                Loc.GetString("Action_Cancel"),
+                isDanger: true);
+
+            if (!confirmed) return;
+
+            await ViewModel.DeleteSelectedTipsAsync(ids);
+            _selectedTipIds.Clear();
+            SelectModeToggle.IsChecked = false;
+            _isSelectionMode = false;
+            TipsListView.SelectionMode = ListViewSelectionMode.Single;
+            SelectionActionBar.Visibility = Visibility.Collapsed;
+            UpdateTipSelectionSummary();
+        }, nameof(BulkDelete_Click));
     }
 
     private void OnDetailCopyHookClick(object sender, RoutedEventArgs e)
@@ -422,17 +504,17 @@ public sealed partial class MemoryTipsPage : Page, ILocalizableView, IThemeAware
 
     private async Task ConfirmAndDeleteTipAsync(MemoryTipDto tip)
     {
-        var confirmDialog = new ContentDialog
-        {
-            Title = Loc.GetString("MemoryTips_DeleteConfirmTitle"),
-            Content = Loc.GetString("MemoryTips_DeleteConfirmMessage"),
-            PrimaryButtonText = Loc.GetString("Action_Delete"),
-            CloseButtonText = Loc.GetString("Action_Cancel"),
-            DefaultButton = ContentDialogButton.Close,
-        };
+        var confirmService = App.Current.Services.GetRequiredService<Controls.Shared.IConfirmDialogService>();
+        var xamlRoot = Helpers.DialogHelper.ResolveXamlRoot(this.XamlRoot) ?? this.XamlRoot;
+        bool confirmed = await confirmService.ShowConfirmAsync(
+            xamlRoot,
+            Loc.GetString("MemoryTips_DeleteConfirmTitle"),
+            Loc.GetString("MemoryTips_DeleteConfirmMessage"),
+            Loc.GetString("Action_Delete"),
+            Loc.GetString("Action_Cancel"),
+            isDanger: true);
 
-        var confirmResult = await confirmDialog.ShowAsyncSafe(this.XamlRoot);
-        if (confirmResult == ContentDialogResult.Primary)
+        if (confirmed)
         {
             await ViewModel.DeleteTipAsync(tip);
         }

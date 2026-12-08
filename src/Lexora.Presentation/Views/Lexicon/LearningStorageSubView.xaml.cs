@@ -1,10 +1,12 @@
 using Lexora.Application.DTOs;
 using Lexora.Presentation.Controls.Shared;
+using Lexora.Presentation.Helpers;
 using Lexora.Presentation.Services;
 using Lexora.Presentation.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 
 namespace Lexora.Presentation.Views.Lexicon;
 
@@ -14,6 +16,8 @@ public sealed partial class LearningStorageSubView : UserControl
     public ILocalizationService Loc { get; }
     private readonly IConfirmDialogService _confirmDialogService;
     private readonly IToastNotificationService _toastService;
+    private readonly HashSet<Guid> _selectedItemIds = new();
+    private bool _isSelectionMode;
     private DispatcherTimer? _searchDebounceTimer;
 
     public LearningStorageSubView(LearningStorageViewModel viewModel)
@@ -50,6 +54,7 @@ public sealed partial class LearningStorageSubView : UserControl
     public void OnLanguageChanged()
     {
         ViewModel.UpdateLanguageState();
+        UpdateSelectionSummary();
         Bindings.Update();
     }
 
@@ -137,11 +142,12 @@ public sealed partial class LearningStorageSubView : UserControl
         if (ViewModel.SelectedItem != null) await RemoveWithConfirmAsync(ViewModel.SelectedItem);
     }
 
-    private void StorageItem_RightTapped(object sender, Microsoft.UI.Xaml.Input.RightTappedRoutedEventArgs e)
+    private void StorageItem_RightTapped(object sender, RightTappedRoutedEventArgs e)
     {
         if (sender is not FrameworkElement { DataContext: LearningStorageItemDto item } anchor) return;
 
         var flyout = new MenuFlyout();
+        ThemeSyncHelper.SetSyncTheme(flyout, true);
         var playItem = new MenuFlyoutItem { Text = Loc.GetString("Vocab_PlayUsPronunciation"), Tag = item, Icon = new FontIcon { Glyph = "\uE767" } };
         playItem.Click += ContextPlayAudio_Click;
         var masteredItem = new MenuFlyoutItem { Text = Loc.GetString("Filter_Mastered"), Tag = item, Icon = new FontIcon { Glyph = "\uE73E" } };
@@ -154,6 +160,113 @@ public sealed partial class LearningStorageSubView : UserControl
         flyout.Items.Add(new MenuFlyoutSeparator());
         flyout.Items.Add(removeItem);
         flyout.ShowAt(anchor, e.GetPosition(anchor));
+    }
+
+    private void SelectModeToggle_Click(object sender, RoutedEventArgs e)
+    {
+        _isSelectionMode = SelectModeToggle.IsChecked == true;
+        StorageCollectionView.SelectionMode = _isSelectionMode ? ListViewSelectionMode.Multiple : ListViewSelectionMode.Single;
+        SelectionActionBar.Visibility = _isSelectionMode ? Visibility.Visible : Visibility.Collapsed;
+        if (!_isSelectionMode)
+        {
+            _selectedItemIds.Clear();
+        }
+        UpdateSelectionSummary();
+    }
+
+    private void SelectAll_Click(object sender, RoutedEventArgs e)
+    {
+        _selectedItemIds.Clear();
+        foreach (var item in ViewModel.StorageItems)
+        {
+            _selectedItemIds.Add(item.Id);
+        }
+        StorageCollectionView.SelectAll();
+        UpdateSelectionSummary();
+    }
+
+    private void ClearSelection_Click(object sender, RoutedEventArgs e)
+    {
+        _selectedItemIds.Clear();
+        StorageCollectionView.ClearSelection();
+        UpdateSelectionSummary();
+    }
+
+    private void StorageCollectionView_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_isSelectionMode) return;
+        foreach (var added in e.AddedItems.OfType<LearningStorageItemDto>())
+        {
+            _selectedItemIds.Add(added.Id);
+        }
+        foreach (var removed in e.RemovedItems.OfType<LearningStorageItemDto>())
+        {
+            _selectedItemIds.Remove(removed.Id);
+        }
+        UpdateSelectionSummary();
+    }
+
+    private void UpdateSelectionSummary()
+    {
+        int count = _selectedItemIds.Count;
+        SelectedCountText.Text = string.Format(Loc.GetString("Selection_SelectedCount"), count);
+        BulkDeleteButton.IsEnabled = count > 0;
+    }
+
+    private async void BulkDelete_Click(object sender, RoutedEventArgs e) => await BulkDeleteWithConfirmAsync();
+
+    private async void RefreshAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        await ViewModel.RefreshAllAsync();
+        SyncCollectionState();
+    }
+
+    private async void DeleteItemAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        if (_isSelectionMode && _selectedItemIds.Count > 0)
+        {
+            args.Handled = true;
+            await BulkDeleteWithConfirmAsync();
+        }
+        else if (ViewModel.SelectedItem != null)
+        {
+            args.Handled = true;
+            await RemoveWithConfirmAsync(ViewModel.SelectedItem);
+        }
+    }
+
+    private async Task BulkDeleteWithConfirmAsync()
+    {
+        if (_selectedItemIds.Count == 0) return;
+        try
+        {
+            var ids = _selectedItemIds.ToList();
+            var xamlRoot = DialogHelper.ResolveXamlRoot(XamlRoot) ?? XamlRoot;
+            bool confirmed = await _confirmDialogService.ShowConfirmAsync(
+                xamlRoot,
+                Loc.GetString("Action_DeleteSelected"),
+                string.Format(Loc.GetString("Storage_BulkDeleteConfirmMessage"), ids.Count),
+                Loc.GetString("Action_Delete"),
+                Loc.GetString("Action_Cancel"),
+                isDanger: true);
+
+            if (!confirmed) return;
+
+            await ViewModel.DeleteSelectedItemsAsync(ids);
+            _selectedItemIds.Clear();
+            SelectModeToggle.IsChecked = false;
+            _isSelectionMode = false;
+            StorageCollectionView.SelectionMode = ListViewSelectionMode.Single;
+            SelectionActionBar.Visibility = Visibility.Collapsed;
+            UpdateSelectionSummary();
+            SyncCollectionState();
+            _toastService.ShowSuccess(Loc.GetString("Msg_DeletedSuccessfully"));
+        }
+        catch (Exception ex)
+        {
+            _toastService.ShowError(ex.Message);
+        }
     }
 
     private async void ContextPlayAudio_Click(object sender, RoutedEventArgs e)

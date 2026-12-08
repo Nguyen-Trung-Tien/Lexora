@@ -183,4 +183,10 @@ public sealed partial class VirtualizedCollectionView : UserControl
     {
         SelectionChanged?.Invoke(this, e);
     }
+
+    public IList<object> SelectedItems => InnerListView.SelectedItems;
+
+    public void SelectAll() => InnerListView.SelectAll();
+
+    public void ClearSelection() => InnerListView.SelectedItems.Clear();
 }

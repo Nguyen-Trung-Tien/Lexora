@@ -86,6 +86,18 @@
                     </StackPanel>
                 </Button>
 
+                <!-- Multi-Select Toggle Button -->
+                <ToggleButton x:Name="SelectModeToggle"
+                              Click="OnSelectModeToggleClick"
+                              CornerRadius="{ThemeResource ControlCornerRadius}"
+                              Padding="10,6"
+                              ToolTipService.ToolTip="{x:Bind Loc.GetString('Action_SelectMultiple')}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon FontSize="13" Glyph="&#xE762;" />
+                        <TextBlock Text="{x:Bind Loc.GetString('Action_SelectMultiple')}" />
+                    </StackPanel>
+                </ToggleButton>
+
                 <!-- Import / Export DropDown -->
                 <DropDownButton Content="{x:Bind Loc.GetString('Phrases_ImportExportButton')}" CornerRadius="{ThemeResource ControlCornerRadius}" Padding="10,6">
                     <DropDownButton.Flyout>
@@ -391,6 +403,41 @@
                         Grid.Row="0"
                         IsIndeterminate="True"
                         Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                    <!-- Contextual Selection Action Bar -->
+                    <Border x:Name="SelectionActionBar"
+                            Grid.Row="0"
+                            Style="{StaticResource LexoraSubtleCardStyle}"
+                            Padding="10,8"
+                            Margin="8,8,8,0"
+                            Visibility="Collapsed">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                            <TextBlock x:Name="SelectedCountText"
+                                       Grid.Column="0"
+                                       Style="{StaticResource LexoraTabularTextStyle}"
+                                       FontWeight="SemiBold"
+                                       FontSize="12"
+                                       VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                                <Button Click="OnSelectAllClick" Style="{StaticResource LexoraCompactButtonStyle}">
+                                    <TextBlock Text="{x:Bind Loc.GetString('Action_SelectAll')}" FontSize="11.5" />
+                                </Button>
+                                <Button Click="OnClearSelectionClick" Style="{StaticResource LexoraCompactButtonStyle}">
+                                    <TextBlock Text="{x:Bind Loc.GetString('Action_ClearSelection')}" FontSize="11.5" />
+                                </Button>
+                                <Button x:Name="BulkDeleteButton"
+                                        Click="OnBulkDeleteClick"
+                                        Style="{StaticResource LexoraDangerButtonStyle}"
+                                        Padding="8,4"
+                                        IsEnabled="False">
+                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                        <FontIcon Glyph="&#xE74D;" FontSize="11.5" />
+                                        <TextBlock Text="{x:Bind Loc.GetString('Action_DeleteSelected')}" FontSize="11.5" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
 
                     <!-- Empty List Hint -->
                     <common:EmptyStateControl

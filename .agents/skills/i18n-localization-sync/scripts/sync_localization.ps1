@@ -97,21 +97,21 @@ if (Test-Path $appErrorPath) {
 $missingInEn = @($viKeys | Where-Object { -not $enKeys.Contains($_) })
 $missingInVi = @($enKeys | Where-Object { -not $viKeys.Contains($_) })
 
-# Optional: Check XAML key usages
+# Verify all GetString(...) and Loc['...'] key usages across XAML and C# exist in both vi-VN and en-US
 $missingInService = @()
-if ($CheckXaml) {
-    $presentationPath = "src/Lexora.Presentation"
-    $xamlFiles = Get-ChildItem -Path $presentationPath -Filter "*.xaml" -Recurse -File | 
+$presentationPath = "src/Lexora.Presentation"
+if (Test-Path $presentationPath) {
+    $sourceFiles = Get-ChildItem -Path $presentationPath -Include "*.xaml","*.cs" -Recurse -File |
         Where-Object { $_.FullName -notmatch '[\\/](bin|obj)[\\/]' }
 
-    foreach ($file in $xamlFiles) {
+    foreach ($file in $sourceFiles) {
         $xLines = Get-Content $file.FullName
         for ($i = 0; $i -lt $xLines.Count; $i++) {
             $xLine = $xLines[$i]
-            # Match Loc['Key'] or Loc.GetString('Key')
-            if ($xLine -match "(?:Loc\['|Loc\.GetString\(')([a-zA-Z0-9_]+)'") {
-                $usedKey = $matches[1]
-                if (-not $viKeys.Contains($usedKey) -and -not $enKeys.Contains($usedKey)) {
+            $matchesAll = [regex]::Matches($xLine, '(?:GetString\(["'']|Loc\[["''])([a-zA-Z0-9_]+)["'']')
+            foreach ($m in $matchesAll) {
+                $usedKey = $m.Groups[1].Value
+                if (-not $viKeys.Contains($usedKey) -or -not $enKeys.Contains($usedKey)) {
                     $missingInService += [PSCustomObject]@{
                         Key     = $usedKey
                         File    = $file.FullName.Replace((Get-Location).Path + "\", "")

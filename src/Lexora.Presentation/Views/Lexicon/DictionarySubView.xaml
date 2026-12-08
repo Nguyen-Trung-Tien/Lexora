@@ -63,9 +63,9 @@
                 Grid.Column="0"
                 Style="{StaticResource LexoraCardStyle}"
                 Padding="14">
-            <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
+            <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="10">
                 <!-- Search + Primary Actions -->
-                <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="6">
                     <TextBox x:Name="SearchBox"
                              Grid.Column="0"
                              PlaceholderText="{x:Bind Loc.GetString('Vocab_SearchPlaceholder')}"
@@ -82,7 +82,32 @@
                             ToolTipService.ToolTip="{x:Bind Loc.GetString('Vocab_SmartImport')}">
                         <FontIcon Glyph="&#xE8B5;" FontSize="13" />
                     </Button>
-                    <Button Grid.Column="3"
+                    <DropDownButton Grid.Column="3"
+                                    Style="{StaticResource LexoraStandardButtonStyle}"
+                                    ToolTipService.ToolTip="{x:Bind Loc.GetString('Vocab_Export')}">
+                        <FontIcon Glyph="&#xEDE1;" FontSize="13" />
+                        <DropDownButton.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedRight" helpers:ThemeSyncHelper.SyncTheme="True">
+                                <MenuFlyoutItem Text="{x:Bind Loc.GetString('Vocab_ExportCsv')}" Click="ExportCsv_Click">
+                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8A5;" /></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem Text="{x:Bind Loc.GetString('Vocab_ExportJson')}" Click="ExportJson_Click">
+                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8A5;" /></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                                <MenuFlyoutItem Text="{x:Bind Loc.GetString('Vocab_ExportAnki')}" Click="ExportAnkiTsv_Click">
+                                    <MenuFlyoutItem.Icon><FontIcon Glyph="&#xE8A5;" /></MenuFlyoutItem.Icon>
+                                </MenuFlyoutItem>
+                            </MenuFlyout>
+                        </DropDownButton.Flyout>
+                    </DropDownButton>
+                    <ToggleButton x:Name="SelectModeToggle"
+                                  Grid.Column="4"
+                                  Click="SelectModeToggle_Click"
+                                  Padding="8,6"
+                                  ToolTipService.ToolTip="{x:Bind Loc.GetString('Action_SelectMultiple')}">
+                        <FontIcon Glyph="&#xE762;" FontSize="13" />
+                    </ToggleButton>
+                    <Button Grid.Column="5"
                             Click="Refresh_Click"
                             Style="{StaticResource LexoraStandardButtonStyle}"
                             ToolTipService.ToolTip="{x:Bind Loc.GetString('Action_Refresh')}">
@@ -129,10 +154,84 @@
                     </Grid>
                 </StackPanel>
 
+                <!-- Topic Filter Banner + Contextual Selection Action Bar -->
+                <StackPanel Grid.Row="2" Spacing="6">
+                    <Border x:Name="TopicFilterBanner"
+                            Style="{StaticResource LexoraSubtleCardStyle}"
+                            Padding="10,6"
+                            Visibility="Collapsed">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <TextBlock x:Name="TopicFilterBannerText"
+                                       Grid.Column="0"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" />
+                            <Button Grid.Column="1"
+                                    Click="ClearTopicFilter_Click"
+                                    Style="{StaticResource LexoraCompactButtonStyle}">
+                                <FontIcon Glyph="&#xE711;" FontSize="11" />
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <Border x:Name="SelectionActionBar"
+                            Style="{StaticResource LexoraSubtleCardStyle}"
+                            Padding="10,8"
+                            Visibility="Collapsed">
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                <TextBlock x:Name="SelectedCountText"
+                                           Grid.Column="0"
+                                           Style="{StaticResource LexoraTabularTextStyle}"
+                                           FontWeight="SemiBold"
+                                           FontSize="12"
+                                           VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                                    <Button Click="SelectAll_Click" Style="{StaticResource LexoraCompactButtonStyle}">
+                                        <TextBlock Text="{x:Bind Loc.GetString('Action_SelectAll')}" FontSize="11.5" />
+                                    </Button>
+                                    <Button Click="ClearSelection_Click" Style="{StaticResource LexoraCompactButtonStyle}">
+                                        <TextBlock Text="{x:Bind Loc.GetString('Action_ClearSelection')}" FontSize="11.5" />
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Button x:Name="AssignTopicSelectedButton" Click="AssignTopicSelected_Click" Style="{StaticResource LexoraCompactButtonStyle}" IsEnabled="False">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <FontIcon Glyph="&#xE8EC;" FontSize="11.5" />
+                                            <TextBlock Text="{x:Bind Loc.GetString('Vocab_AssignTopic')}" FontSize="11.5" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="MoveToStorageSelectedButton" Click="MoveToStorageSelected_Click" Style="{StaticResource LexoraCompactButtonStyle}" IsEnabled="False">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <FontIcon Glyph="&#xE728;" FontSize="11.5" />
+                                            <TextBlock Text="{x:Bind Loc.GetString('Storage_AddWord')}" FontSize="11.5" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="ExportSelectedButton" Click="ExportSelected_Click" Style="{StaticResource LexoraCompactButtonStyle}" IsEnabled="False">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <FontIcon Glyph="&#xEDE1;" FontSize="11.5" />
+                                            <TextBlock Text="{x:Bind Loc.GetString('Vocab_Export')}" FontSize="11.5" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="BulkDeleteButton" Click="BulkDelete_Click" Style="{StaticResource LexoraDangerButtonStyle}" Padding="8,4" IsEnabled="False">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <FontIcon Glyph="&#xE74D;" FontSize="11.5" />
+                                            <TextBlock Text="{x:Bind Loc.GetString('Action_DeleteSelected')}" FontSize="11.5" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
                 <!-- Virtualized Collection View (5 UI States) -->
                 <shared:VirtualizedCollectionView
                     x:Name="WordsCollectionView"
-                    Grid.Row="2"
+                    Grid.Row="3"
                     State="{x:Bind ViewModel.CollectionState, Mode=OneWay}"
                     ItemsSource="{x:Bind ViewModel.Words, Mode=OneWay}"
                     SelectedItem="{x:Bind ViewModel.SelectedWord, Mode=TwoWay}"
@@ -173,7 +272,7 @@
                 </shared:VirtualizedCollectionView>
 
                 <!-- Pagination Footer (tabular-nums) -->
-                <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                <Grid Grid.Row="4" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                     <Button Grid.Column="0"
                             Click="PrevPage_Click"
                             IsEnabled="{x:Bind ViewModel.HasPreviousPage, Mode=OneWay}"

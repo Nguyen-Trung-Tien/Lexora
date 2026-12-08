@@ -1,7 +1,12 @@
+using System.IO;
 using Lexora.Application.DTOs;
+using Lexora.Application.DTOs.Common;
 using Lexora.Application.Interfaces;
+using Lexora.Application.Interfaces.Security;
+using Lexora.Domain.Common;
 using Lexora.Domain.Enums;
 using Lexora.Presentation.Controls.Shared;
+using Lexora.Presentation.Helpers;
 using Lexora.Presentation.Services;
 using Lexora.Presentation.ViewModels;
 using Lexora.Presentation.Views.Review;
@@ -10,6 +15,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Windows.Storage.Pickers;
+using WinRT.Interop;
 
 namespace Lexora.Presentation.Views.Lexicon;
 
@@ -21,6 +28,10 @@ public sealed partial class DictionarySubView : UserControl
     private readonly IToastNotificationService _toastService;
     private readonly INavigationService _navigationService;
     private readonly ILearningStorageService? _storageService;
+    private readonly IBackgroundTaskCoordinator? _taskCoordinator;
+    private readonly IFileSystemGuard? _fileSystemGuard;
+    private readonly HashSet<Guid> _selectedWordIds = new();
+    private bool _isSelectionMode;
     private DispatcherTimer? _searchDebounceTimer;
     private bool _isInitializingFilters;
     private bool _isCompactShowingDetail;
@@ -33,6 +44,8 @@ public sealed partial class DictionarySubView : UserControl
         _toastService = App.Current.Services.GetRequiredService<IToastNotificationService>();
         _navigationService = App.Current.Services.GetRequiredService<INavigationService>();
         _storageService = App.GetScopeProviderFor(viewModel).GetService<ILearningStorageService>();
+        _taskCoordinator = App.Current.Services.GetService<IBackgroundTaskCoordinator>();
+        _fileSystemGuard = App.Current.Services.GetService<IFileSystemGuard>();
 
         InitializeComponent();
 
@@ -43,6 +56,7 @@ public sealed partial class DictionarySubView : UserControl
         Loaded += async (_, _) =>
         {
             PopulateFilterCombos();
+            SyncTopicFilterBanner();
             UpdateCompactPaneState(ActualWidth);
             if (ViewModel.Words.Count == 0 && ViewModel.LoadError == null)
             {
@@ -64,7 +78,31 @@ public sealed partial class DictionarySubView : UserControl
     public void OnLanguageChanged()
     {
         PopulateFilterCombos();
+        SyncTopicFilterBanner();
+        UpdateSelectionSummary();
         Bindings.Update();
+    }
+
+    public void SyncTopicFilterBanner()
+    {
+        if (ViewModel.SelectedTopicId is { } topicId && topicId != Guid.Empty)
+        {
+            var topic = ViewModel.AvailableTopics.FirstOrDefault(t => t.Id == topicId);
+            var topicName = topic?.Name ?? ViewModel.ContextUnits.FirstOrDefault(u => u.Id == topicId)?.Name ?? string.Empty;
+            TopicFilterBannerText.Text = string.Format(Loc.GetString("Vocab_FilteringByTopic"), topicName);
+            TopicFilterBanner.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            TopicFilterBanner.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private async void ClearTopicFilter_Click(object sender, RoutedEventArgs e)
+    {
+        ViewModel.SelectedTopicId = null;
+        SyncTopicFilterBanner();
+        await ViewModel.LoadWordsAsync();
     }
 
     private void PopulateFilterCombos()
@@ -170,6 +208,20 @@ public sealed partial class DictionarySubView : UserControl
 
     private void WordsCollectionView_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        if (_isSelectionMode)
+        {
+            foreach (var added in e.AddedItems.OfType<WordDto>())
+            {
+                _selectedWordIds.Add(added.Id);
+            }
+            foreach (var removed in e.RemovedItems.OfType<WordDto>())
+            {
+                _selectedWordIds.Remove(removed.Id);
+            }
+            UpdateSelectionSummary();
+            return;
+        }
+
         if (ViewModel.SelectedWord != null && DetailPane != null)
         {
             Motion.CompositionMotion.AnimatePageEntrance(DetailPane, offsetY: 8f, durationMs: Motion.MotionTokens.FastMs);
@@ -180,6 +232,47 @@ public sealed partial class DictionarySubView : UserControl
             _isCompactShowingDetail = true;
             UpdateCompactPaneState(ActualWidth);
         }
+    }
+
+    private void SelectModeToggle_Click(object sender, RoutedEventArgs e)
+    {
+        _isSelectionMode = SelectModeToggle.IsChecked == true;
+        WordsCollectionView.SelectionMode = _isSelectionMode ? ListViewSelectionMode.Multiple : ListViewSelectionMode.Single;
+        SelectionActionBar.Visibility = _isSelectionMode ? Visibility.Visible : Visibility.Collapsed;
+        if (!_isSelectionMode)
+        {
+            _selectedWordIds.Clear();
+        }
+        UpdateSelectionSummary();
+    }
+
+    private void SelectAll_Click(object sender, RoutedEventArgs e)
+    {
+        _selectedWordIds.Clear();
+        foreach (var word in ViewModel.Words)
+        {
+            _selectedWordIds.Add(word.Id);
+        }
+        WordsCollectionView.SelectAll();
+        UpdateSelectionSummary();
+    }
+
+    private void ClearSelection_Click(object sender, RoutedEventArgs e)
+    {
+        _selectedWordIds.Clear();
+        WordsCollectionView.ClearSelection();
+        UpdateSelectionSummary();
+    }
+
+    private void UpdateSelectionSummary()
+    {
+        int count = _selectedWordIds.Count;
+        SelectedCountText.Text = string.Format(Loc.GetString("Selection_SelectedCount"), count);
+        bool hasSelection = count > 0;
+        AssignTopicSelectedButton.IsEnabled = hasSelection;
+        MoveToStorageSelectedButton.IsEnabled = hasSelection;
+        ExportSelectedButton.IsEnabled = hasSelection;
+        BulkDeleteButton.IsEnabled = hasSelection;
     }
 
     private async void WordsCollectionView_RetryRequested(object sender, RoutedEventArgs e) => await ViewModel.LoadWordsAsync();
@@ -209,9 +302,16 @@ public sealed partial class DictionarySubView : UserControl
 
     private async void DeleteWordAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        if (ViewModel.SelectedWord == null) return;
-        args.Handled = true;
-        await DeleteWordWithConfirmAsync(ViewModel.SelectedWord);
+        if (_isSelectionMode && _selectedWordIds.Count > 0)
+        {
+            args.Handled = true;
+            await BulkDeleteWithConfirmAsync();
+        }
+        else if (ViewModel.SelectedWord != null)
+        {
+            args.Handled = true;
+            await DeleteWordWithConfirmAsync(ViewModel.SelectedWord);
+        }
     }
 
     private async void RefreshAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
@@ -238,12 +338,190 @@ public sealed partial class DictionarySubView : UserControl
     {
         try
         {
-            var xamlRoot = App.Current.MainWindow?.Content?.XamlRoot ?? this.XamlRoot;
-            var dialog = new SmartImportDialog(format => ViewModel.GetSampleTemplate(format)) { XamlRoot = xamlRoot };
-            await dialog.ShowAsyncSafe(xamlRoot);
+            var xamlRoot = DialogHelper.ResolveXamlRoot(XamlRoot) ?? XamlRoot;
+            var dialog = new SmartImportDialog(format => ViewModel.GetSampleTemplate(format));
+            await DialogHelper.ShowDialogAsync(dialog, xamlRoot);
             if (dialog.WasCommitted)
             {
                 await ViewModel.LoadWordsAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            _toastService.ShowError(ex.Message);
+        }
+    }
+
+    private async void ExportCsv_Click(object sender, RoutedEventArgs e)
+        => await ExportDictionaryAsync("csv", "CSV Vocabulary File", ".csv");
+
+    private async void ExportJson_Click(object sender, RoutedEventArgs e)
+        => await ExportDictionaryAsync("json", "JSON Vocabulary File", ".json");
+
+    private async void ExportAnkiTsv_Click(object sender, RoutedEventArgs e)
+        => await ExportDictionaryAsync("tsv", "Anki Flashcard Deck (.tsv)", ".tsv");
+
+    private async void ExportSelected_Click(object sender, RoutedEventArgs e)
+    {
+        if (_selectedWordIds.Count == 0) return;
+        await ExportDictionaryAsync("csv", "CSV Selected Vocabulary", ".csv", _selectedWordIds.ToList());
+    }
+
+    private async Task ExportDictionaryAsync(string formatKey, string fileTypeLabel, string extension, IReadOnlyList<Guid>? wordIds = null)
+    {
+        try
+        {
+            var picker = new FileSavePicker
+            {
+                SuggestedStartLocation = PickerLocationId.DocumentsLibrary,
+                SuggestedFileName = $"lexora_vocabulary_{DateTime.Now:yyyyMMdd_HHmm}"
+            };
+            picker.FileTypeChoices.Add(fileTypeLabel, new List<string> { extension });
+
+            if (App.Current.MainWindow != null)
+            {
+                InitializeWithWindow.Initialize(picker, WindowNative.GetWindowHandle(App.Current.MainWindow));
+            }
+
+            var file = await picker.PickSaveFileAsync();
+            if (file == null) return;
+
+            var dir = Path.GetDirectoryName(file.Path);
+            if (_fileSystemGuard != null && !string.IsNullOrWhiteSpace(dir))
+            {
+                var dirCheck = _fileSystemGuard.ValidateDirectoryWriteAccess(dir);
+                if (dirCheck.IsFailure)
+                {
+                    var errLocalizer = App.Current.Services.GetService<IErrorMessageLocalizer>();
+                    _toastService.ShowError(errLocalizer?.GetLocalizedMessage(dirCheck.Error) ?? dirCheck.Error.Detail ?? dirCheck.Error.Code);
+                    return;
+                }
+            }
+
+            async Task<Result<string, AppError>> RunExportAsync(IProgress<BackgroundTaskProgress>? taskProgress, CancellationToken ct)
+            {
+                ct.ThrowIfCancellationRequested();
+                taskProgress?.Report(new BackgroundTaskProgress(Guid.Empty, Loc.GetString("Vocab_Export"), BackgroundTaskState.Running, 20));
+
+                var adapterProgress = new Progress<ProgressReport>(r =>
+                {
+                    double pct = r.Total > 0 ? Math.Clamp(r.Current * 100.0 / r.Total, 0, 95) : 50;
+                    taskProgress?.Report(new BackgroundTaskProgress(Guid.Empty, Loc.GetString("Vocab_Export"), BackgroundTaskState.Running, pct));
+                });
+
+                string content = formatKey switch
+                {
+                    "json" => await ViewModel.ExportToJsonAsync(wordIds, adapterProgress),
+                    "tsv" => await ViewModel.ExportToAnkiTsvAsync(wordIds, adapterProgress),
+                    _ => await ViewModel.ExportToCsvAsync(wordIds, adapterProgress)
+                };
+
+                ct.ThrowIfCancellationRequested();
+                await File.WriteAllTextAsync(file.Path, content, ct);
+                taskProgress?.Report(new BackgroundTaskProgress(Guid.Empty, Loc.GetString("Vocab_Export"), BackgroundTaskState.Running, 100));
+                return Result<string, AppError>.Success(file.Path);
+            }
+
+            if (_taskCoordinator != null)
+            {
+                var result = await _taskCoordinator.RunTrackedAsync(Loc.GetString("Vocab_Export"), RunExportAsync);
+                if (result.IsSuccess)
+                {
+                    _toastService.ShowSuccess(Loc.GetString("Msg_ExportSuccess"));
+                }
+                else if (result.Error.Code != ErrorCodes.InternalTaskCancelled)
+                {
+                    var errLocalizer = App.Current.Services.GetService<IErrorMessageLocalizer>();
+                    _toastService.ShowError(errLocalizer?.GetLocalizedMessage(result.Error) ?? result.Error.Detail ?? result.Error.Code);
+                }
+            }
+            else
+            {
+                var result = await RunExportAsync(null, CancellationToken.None);
+                if (result.IsSuccess)
+                {
+                    _toastService.ShowSuccess(Loc.GetString("Msg_ExportSuccess"));
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Cancelled by user via ProgressBanner
+        }
+        catch (Exception ex)
+        {
+            _toastService.ShowError(ex.Message);
+        }
+    }
+
+    private async void AssignTopicSelected_Click(object sender, RoutedEventArgs e)
+    {
+        if (_selectedWordIds.Count == 0) return;
+        await OpenAssignTopicDialogAsync(_selectedWordIds.ToList());
+    }
+
+    private async void MoveToStorageSelected_Click(object sender, RoutedEventArgs e)
+    {
+        if (_selectedWordIds.Count == 0 || _storageService == null) return;
+        try
+        {
+            foreach (var id in _selectedWordIds.ToList())
+            {
+                await _storageService.MoveWordToStorageAsync(id, StorageAdditionReason.Manual, note: null);
+            }
+            _toastService.ShowSuccess(Loc.GetString("Storage_AddedSuccess"));
+        }
+        catch (Exception ex)
+        {
+            _toastService.ShowError(ex.Message);
+        }
+    }
+
+    private async void BulkDelete_Click(object sender, RoutedEventArgs e) => await BulkDeleteWithConfirmAsync();
+
+    private async Task BulkDeleteWithConfirmAsync()
+    {
+        if (_selectedWordIds.Count == 0) return;
+        try
+        {
+            var ids = _selectedWordIds.ToList();
+            var xamlRoot = DialogHelper.ResolveXamlRoot(XamlRoot) ?? XamlRoot;
+            bool confirmed = await _confirmDialogService.ShowConfirmAsync(
+                xamlRoot,
+                Loc.GetString("Action_DeleteSelected"),
+                string.Format(Loc.GetString("Vocab_BulkDeleteConfirmMessage"), ids.Count),
+                Loc.GetString("Action_Delete"),
+                Loc.GetString("Action_Cancel"),
+                isDanger: true);
+
+            if (!confirmed) return;
+
+            await ViewModel.DeleteSelectedWordsAsync(ids);
+            _selectedWordIds.Clear();
+            SelectModeToggle.IsChecked = false;
+            _isSelectionMode = false;
+            WordsCollectionView.SelectionMode = ListViewSelectionMode.Single;
+            SelectionActionBar.Visibility = Visibility.Collapsed;
+            UpdateSelectionSummary();
+            _toastService.ShowSuccess(Loc.GetString("Msg_DeletedSuccessfully"));
+        }
+        catch (Exception ex)
+        {
+            _toastService.ShowError(ex.Message);
+        }
+    }
+
+    private async Task OpenAssignTopicDialogAsync(IReadOnlyList<Guid> wordIds)
+    {
+        try
+        {
+            var xamlRoot = DialogHelper.ResolveXamlRoot(XamlRoot) ?? XamlRoot;
+            var dialog = new AssignTopicDialog(ViewModel.AvailableTopics, wordIds.Count);
+            var result = await DialogHelper.ShowDialogAsync(dialog, xamlRoot);
+            if (result == ContentDialogResult.Primary && dialog.SelectedTopicId is { } topicId && topicId != Guid.Empty)
+            {
+                await ViewModel.AssignWordsToTopicAsync(topicId, wordIds);
+                _toastService.ShowSuccess(Loc.GetString("Msg_SavedSuccessfully"));
             }
         }
         catch (Exception ex)
@@ -280,8 +558,13 @@ public sealed partial class DictionarySubView : UserControl
         if (sender is not FrameworkElement { DataContext: WordDto word } anchor) return;
 
         var flyout = new MenuFlyout();
+        ThemeSyncHelper.SetSyncTheme(flyout, true);
         var editItem = new MenuFlyoutItem { Text = Loc.GetString("Action_Edit"), Tag = word, Icon = new FontIcon { Glyph = "\uE70F" } };
         editItem.Click += ContextEdit_Click;
+        var assignTopicItem = new MenuFlyoutItem { Text = Loc.GetString("Vocab_AssignTopic"), Tag = word, Icon = new FontIcon { Glyph = "\uE8EC" } };
+        assignTopicItem.Click += ContextAssignTopic_Click;
+        var storageItem = new MenuFlyoutItem { Text = Loc.GetString("Storage_AddWord"), Tag = word, Icon = new FontIcon { Glyph = "\uE728" } };
+        storageItem.Click += ContextMoveToStorage_Click;
         var ukItem = new MenuFlyoutItem { Text = Loc.GetString("Vocab_PlayUkPronunciation"), Tag = word, Icon = new FontIcon { Glyph = "\uE767" } };
         ukItem.Click += ContextPlayUk_Click;
         var usItem = new MenuFlyoutItem { Text = Loc.GetString("Vocab_PlayUsPronunciation"), Tag = word, Icon = new FontIcon { Glyph = "\uE767" } };
@@ -290,11 +573,28 @@ public sealed partial class DictionarySubView : UserControl
         deleteItem.Click += ContextDelete_Click;
 
         flyout.Items.Add(editItem);
+        flyout.Items.Add(assignTopicItem);
+        flyout.Items.Add(storageItem);
+        flyout.Items.Add(new MenuFlyoutSeparator());
         flyout.Items.Add(ukItem);
         flyout.Items.Add(usItem);
         flyout.Items.Add(new MenuFlyoutSeparator());
         flyout.Items.Add(deleteItem);
         flyout.ShowAt(anchor, e.GetPosition(anchor));
+    }
+
+    private async void ContextAssignTopic_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: WordDto w }) await OpenAssignTopicDialogAsync([w.Id]);
+    }
+
+    private async void ContextMoveToStorage_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: WordDto w } && _storageService != null)
+        {
+            await _storageService.MoveWordToStorageAsync(w.Id, StorageAdditionReason.Manual, note: null);
+            _toastService.ShowSuccess(Loc.GetString("Storage_AddedSuccess"));
+        }
     }
 
     private async void ContextEdit_Click(object sender, RoutedEventArgs e)

@@ -156,6 +156,29 @@ public partial class LocalizationService
         vi["UPDATE_CHECK_FAILED"] = "Kiểm tra phiên bản mới thất bại.";
         vi["INTERNAL_UNEXPECTED_ERROR"] = "Đã xảy ra lỗi hệ thống không mong muốn.";
         vi["INTERNAL_TASK_CANCELLED"] = "Tác vụ đã được hủy theo yêu cầu.";
+        vi["Selection_SelectedCount"] = "Đã chọn: {0}";
+        vi["Action_ClearSelection"] = "Bỏ chọn";
+        vi["Msg_ExportSuccess"] = "Xuất dữ liệu thành công!";
+        vi["Homophones_BulkDeleteConfirmMessage"] = "Bạn có chắc chắn muốn xóa {0} nhóm từ đồng âm đã chọn?";
+        vi["Storage_BulkDeleteConfirmMessage"] = "Bạn có chắc chắn muốn xóa {0} mục đã chọn khỏi Kho lưu trữ?";
+        vi["Phrases_BulkDeleteConfirmMessage"] = "Bạn có chắc chắn muốn xóa {0} mẫu câu đã chọn?";
+        vi["MemoryTips_BulkDeleteConfirmMessage"] = "Bạn có chắc chắn muốn xóa {0} mẹo ghi nhớ đã chọn?";
+        vi["Action_ConfirmDelete"] = "Xác nhận xóa";
+        vi["Progress_Completed"] = "Hoàn tất";
+        vi["Progress_Cancelled"] = "Đã hủy";
+        vi["Progress_Failed"] = "Thất bại";
+        vi["Shared_Confirm"] = "Xác nhận";
+        vi["Shared_Cancel"] = "Hủy";
+        vi["Shared_Copy"] = "Sao chép";
+        vi["Shared_Copied"] = "Đã sao chép";
+        vi["Shared_CorrelationIdLabel"] = "Mã đối chiếu:";
+        vi["Shared_EmptyDefaultTitle"] = "Chưa có dữ liệu";
+        vi["Shared_EmptyDefaultDesc"] = "Thêm mục mới để bắt đầu học tập.";
+        vi["Shared_ErrorDefaultTitle"] = "Không thể tải dữ liệu";
+        vi["Shared_FilteredEmptyTitle"] = "Không tìm thấy kết quả phù hợp";
+        vi["Shared_FilteredEmptyDesc"] = "Thử thay đổi từ khóa tìm kiếm hoặc đặt lại bộ lọc.";
+        vi["Shared_ResetFilters"] = "Đặt lại bộ lọc";
+        vi["Shared_Retry"] = "Thử lại";
 
         // ==========================================
         // Common — en-US (English)
@@ -309,5 +332,28 @@ public partial class LocalizationService
         en["UPDATE_CHECK_FAILED"] = "Checking for updates failed.";
         en["INTERNAL_UNEXPECTED_ERROR"] = "An unexpected internal error occurred.";
         en["INTERNAL_TASK_CANCELLED"] = "The operation was cancelled.";
+        en["Selection_SelectedCount"] = "Selected: {0}";
+        en["Action_ClearSelection"] = "Clear";
+        en["Msg_ExportSuccess"] = "Exported successfully!";
+        en["Homophones_BulkDeleteConfirmMessage"] = "Are you sure you want to delete {0} selected homophone groups?";
+        en["Storage_BulkDeleteConfirmMessage"] = "Are you sure you want to remove {0} selected items from Learning Storage?";
+        en["Phrases_BulkDeleteConfirmMessage"] = "Are you sure you want to delete {0} selected phrases?";
+        en["MemoryTips_BulkDeleteConfirmMessage"] = "Are you sure you want to delete {0} selected memory tips?";
+        en["Action_ConfirmDelete"] = "Confirm Delete";
+        en["Progress_Completed"] = "Completed";
+        en["Progress_Cancelled"] = "Cancelled";
+        en["Progress_Failed"] = "Failed";
+        en["Shared_Confirm"] = "Confirm";
+        en["Shared_Cancel"] = "Cancel";
+        en["Shared_Copy"] = "Copy";
+        en["Shared_Copied"] = "Copied";
+        en["Shared_CorrelationIdLabel"] = "Correlation ID:";
+        en["Shared_EmptyDefaultTitle"] = "No items yet";
+        en["Shared_EmptyDefaultDesc"] = "Add a new item to get started.";
+        en["Shared_ErrorDefaultTitle"] = "Unable to load data";
+        en["Shared_FilteredEmptyTitle"] = "No matching results";
+        en["Shared_FilteredEmptyDesc"] = "Try adjusting your search query or resetting filters.";
+        en["Shared_ResetFilters"] = "Reset Filters";
+        en["Shared_Retry"] = "Retry";
     }
 }

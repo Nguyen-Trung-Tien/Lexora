@@ -185,9 +185,23 @@ public partial class LocalizationService
         vi["Vocab_Help_Content"] = "Thêm từ mới (Ctrl+N), chuyển đổi giữa xem Danh sách và xem theo Chủ đề (Topic Units). Dùng nút Nhập/Xuất để đồng bộ với file CSV hoặc JSON.";
         // Phase 4 Lexicon Workspace
         vi["Lexicon_TabDictionary"] = "Từ điển";
+        vi["Lexicon_TabTopics"] = "Chủ đề";
         vi["Lexicon_TabStorage"] = "Kho lưu trữ";
         vi["Lexicon_TabHomophones"] = "Từ đồng âm";
         vi["Lexicon_TabKnowledgeGraph"] = "Đồ thị tri thức";
+        vi["Topics_SearchPlaceholder"] = "Tìm kiếm chủ đề...";
+        vi["Topics_AddTopic"] = "Thêm chủ đề";
+        vi["Topics_EmptyTitle"] = "Chưa có chủ đề nào";
+        vi["Topics_EmptyDesc"] = "Tạo chủ đề mới để phân loại từ vựng theo ngữ cảnh học tập.";
+        vi["Topics_TotalCount"] = "Tổng số chủ đề: {0}";
+        vi["Topics_WordUnitShort"] = "từ";
+        vi["Topics_ViewWords"] = "Xem từ thuộc chủ đề";
+        vi["Topics_DeleteConfirmMessage"] = "Bạn có chắc chắn muốn xóa chủ đề \"{0}\"? Từ vựng thuộc chủ đề này sẽ được giữ nguyên.";
+        vi["Topics_BulkDeleteConfirmMessage"] = "Bạn có chắc chắn muốn xóa {0} chủ đề đã chọn? Từ vựng thuộc các chủ đề này sẽ được giữ nguyên.";
+        vi["Vocab_FilteringByTopic"] = "Đang lọc theo chủ đề: {0}";
+        vi["Vocab_AssignTopic"] = "Gán chủ đề";
+        vi["Vocab_ExportAnki"] = "Xuất Anki (.tsv)";
+        vi["Vocab_BulkDeleteConfirmMessage"] = "Bạn có chắc chắn muốn xóa {0} từ vựng đã chọn?";
         vi["Filter_All"] = "Tất cả";
         vi["Filter_DueToday"] = "Đến hạn";
         vi["Filter_Weak"] = "Từ yếu";
@@ -410,9 +424,23 @@ public partial class LocalizationService
         en["Vocab_Help_Content"] = "Add words (Ctrl+N), switch between Data List and Topic Units. Use Import/Export to sync with CSV or JSON files with automated deduplication.";
         // Phase 4 Lexicon Workspace
         en["Lexicon_TabDictionary"] = "Dictionary";
+        en["Lexicon_TabTopics"] = "Topics";
         en["Lexicon_TabStorage"] = "Learning Storage";
         en["Lexicon_TabHomophones"] = "Homophones";
         en["Lexicon_TabKnowledgeGraph"] = "Knowledge Graph";
+        en["Topics_SearchPlaceholder"] = "Search topics...";
+        en["Topics_AddTopic"] = "Add Topic";
+        en["Topics_EmptyTitle"] = "No topics yet";
+        en["Topics_EmptyDesc"] = "Create a new topic to organize vocabulary by learning context.";
+        en["Topics_TotalCount"] = "Total topics: {0}";
+        en["Topics_WordUnitShort"] = "words";
+        en["Topics_ViewWords"] = "View Words in Topic";
+        en["Topics_DeleteConfirmMessage"] = "Are you sure you want to delete topic \"{0}\"? Words in this topic will be preserved.";
+        en["Topics_BulkDeleteConfirmMessage"] = "Are you sure you want to delete {0} selected topics? Words in these topics will be preserved.";
+        en["Vocab_FilteringByTopic"] = "Filtering by topic: {0}";
+        en["Vocab_AssignTopic"] = "Assign Topic";
+        en["Vocab_ExportAnki"] = "Export Anki (.tsv)";
+        en["Vocab_BulkDeleteConfirmMessage"] = "Are you sure you want to delete {0} selected words?";
         en["Filter_All"] = "All";
         en["Filter_DueToday"] = "Due Today";
         en["Filter_Weak"] = "Weak";

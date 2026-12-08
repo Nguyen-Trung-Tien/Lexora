@@ -14,6 +14,7 @@ public sealed partial class LexiconWorkspacePage : Page, ILocalizableView, IThem
     public ILocalizationService Loc { get; }
 
     private DictionarySubView? _dictionarySubView;
+    private TopicsSubView? _topicsSubView;
     private LearningStorageSubView? _storageSubView;
     private HomophonesSubView? _homophonesSubView;
     private KnowledgeGraphSubView? _knowledgeGraphSubView;
@@ -45,6 +46,7 @@ public sealed partial class LexiconWorkspacePage : Page, ILocalizableView, IThem
     {
         base.OnNavigatedFrom(e);
         _dictionarySubView?.Cleanup();
+        _topicsSubView?.Cleanup();
         _storageSubView?.Cleanup();
         _homophonesSubView?.Cleanup();
         _knowledgeGraphSubView?.Cleanup();
@@ -77,6 +79,7 @@ public sealed partial class LexiconWorkspacePage : Page, ILocalizableView, IThem
         var scopeProvider = App.GetScopeProviderFor(VocabularyVm);
         SubViewHost.Content = tag switch
         {
+            "Topics" => GetOrCreateTopicsSubView(),
             "LearningStorage" => _storageSubView ??= new LearningStorageSubView(scopeProvider.GetRequiredService<LearningStorageViewModel>()),
             "Homophones" => _homophonesSubView ??= new HomophonesSubView(scopeProvider.GetRequiredService<HomophonesViewModel>()),
             "KnowledgeGraph" => _knowledgeGraphSubView ??= new KnowledgeGraphSubView(scopeProvider.GetRequiredService<KnowledgeGraphViewModel>()),
@@ -84,13 +87,33 @@ public sealed partial class LexiconWorkspacePage : Page, ILocalizableView, IThem
         };
     }
 
+    private TopicsSubView GetOrCreateTopicsSubView()
+    {
+        if (_topicsSubView == null)
+        {
+            _topicsSubView = new TopicsSubView(VocabularyVm);
+            _topicsSubView.TopicSelectedForFilter += OnTopicSelectedForFilter;
+        }
+        return _topicsSubView;
+    }
+
+    private async void OnTopicSelectedForFilter(object? sender, Guid topicId)
+    {
+        VocabularyVm.SelectedTopicId = topicId;
+        SelectTabByTag("Dictionary");
+        await VocabularyVm.LoadWordsAsync();
+        _dictionarySubView?.SyncTopicFilterBanner();
+    }
+
     public void OnLanguageChanged()
     {
         TabDictionary.Text = Loc.GetString("Lexicon_TabDictionary");
+        TabTopics.Text = Loc.GetString("Lexicon_TabTopics");
         TabStorage.Text = Loc.GetString("Lexicon_TabStorage");
         TabHomophones.Text = Loc.GetString("Lexicon_TabHomophones");
         TabKnowledgeGraph.Text = Loc.GetString("Lexicon_TabKnowledgeGraph");
         _dictionarySubView?.OnLanguageChanged();
+        _topicsSubView?.OnLanguageChanged();
         _storageSubView?.OnLanguageChanged();
         _homophonesSubView?.OnLanguageChanged();
         _knowledgeGraphSubView?.OnLanguageChanged();

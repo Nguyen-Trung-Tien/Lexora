@@ -9,6 +9,7 @@ public partial class LocalizationService
         // ==========================================
         vi["Phrases_HeaderTitle"] = "Cụm từ Giao tiếp & Phản xạ Hội thoại";
         vi["Phrases_HeaderSubtitle"] = "Luyện mẫu câu thực tế TOEIC, IELTS, VSTEP theo sắc thái, biến thể và ghi nhớ ngắt quãng SM-2";
+        vi["Phrases_Subtitle"] = "Luyện mẫu câu giao tiếp & phản xạ hội thoại theo ngữ cảnh";
         vi["Phrases_StatFavorites"] = "Yêu thích:";
         vi["Phrases_FilterAll"] = "Tất cả";
         vi["Phrases_FilterFavorites"] = "Yêu thích";
@@ -119,6 +120,7 @@ public partial class LocalizationService
         // ==========================================
         en["Phrases_HeaderTitle"] = "Conversation Phrases & Dialogue Fluency";
         en["Phrases_HeaderSubtitle"] = "Master practical TOEIC, IELTS & VSTEP dialogues with tone registers, variations, and SM-2 spaced recall";
+        en["Phrases_Subtitle"] = "Practice practical conversation dialogues and situational responses";
         en["Phrases_StatFavorites"] = "Favorites:";
         en["Phrases_FilterAll"] = "All";
         en["Phrases_FilterFavorites"] = "Favorites";

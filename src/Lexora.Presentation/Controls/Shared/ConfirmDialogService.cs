@@ -1,3 +1,4 @@
+using Lexora.Presentation.Helpers;
 using Lexora.Presentation.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -19,12 +20,8 @@ public sealed class ConfirmDialogService(ILocalizationService localizationServic
     {
         ArgumentNullException.ThrowIfNull(xamlRoot);
 
-        // Guard against WinUI 3 ContentDialog async reentrancy if a previous dialog is closing
-        await Task.Yield();
-
         var dialog = new ContentDialog
         {
-            XamlRoot = xamlRoot,
             Title = title,
             Content = new ScrollViewer
             {
@@ -42,17 +39,12 @@ public sealed class ConfirmDialogService(ILocalizationService localizationServic
             DefaultButton = isDanger ? ContentDialogButton.Close : ContentDialogButton.Primary
         };
 
-        if (Microsoft.UI.Xaml.Application.Current.Resources.TryGetValue("LexoraContentDialogStyle", out var styleObj) && styleObj is Style dialogStyle)
-        {
-            dialog.Style = dialogStyle;
-        }
-
         if (isDanger && Microsoft.UI.Xaml.Application.Current.Resources.TryGetValue("LexoraDangerButtonStyle", out var dangerStyleObj) && dangerStyleObj is Style dangerStyle)
         {
             dialog.PrimaryButtonStyle = dangerStyle;
         }
 
-        var result = await dialog.ShowAsync();
+        var result = await DialogHelper.ShowDialogAsync(dialog, xamlRoot);
         return result == ContentDialogResult.Primary;
     }
 }

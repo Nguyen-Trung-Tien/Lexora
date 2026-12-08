@@ -229,6 +229,43 @@ public partial class HomophonesViewModel
         }
     }
 
+    public async Task<int> DeleteGroupsAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken = default)
+    {
+        var idList = ids.Where(id => id != Guid.Empty).Distinct().ToList();
+        if (idList.Count == 0 || IsSubmitting) return 0;
+
+        IsSubmitting = true;
+        int deletedCount = 0;
+        try
+        {
+            foreach (var id in idList)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (await _homophoneService.DeleteGroupAsync(id, cancellationToken))
+                {
+                    deletedCount++;
+                    var existing = _allFilteredGroups.FirstOrDefault(g => g.Id == id);
+                    if (existing != null)
+                    {
+                        _allFilteredGroups.Remove(existing);
+                    }
+                }
+            }
+
+            TotalCount = _allFilteredGroups.Count;
+            if (CurrentPage > TotalPages)
+            {
+                CurrentPage = Math.Max(1, TotalPages);
+            }
+            RefreshCurrentPageSlice();
+            return deletedCount;
+        }
+        finally
+        {
+            IsSubmitting = false;
+        }
+    }
+
     public async Task<string> ExportAsync(string format, CancellationToken cancellationToken = default)
     {
         return format.ToLowerInvariant() switch
